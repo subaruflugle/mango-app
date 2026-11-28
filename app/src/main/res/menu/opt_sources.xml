@@ -18,6 +18,7 @@
 
 	<item
 		android:id="@+id/action_no_nsfw"
+		android:visible="false"
 		android:checkable="true"
 		android:title="@string/disable_nsfw"
 		app:showAsAction="never" />

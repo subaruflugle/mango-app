@@ -1,1 +1,1 @@
-Manga reader with online catalogues
+Mango is a free and open-source manga reader for Android.

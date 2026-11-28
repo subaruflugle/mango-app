@@ -3,50 +3,6 @@
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:title="@string/privacy_and_content">
-	<PreferenceCategory android:title="@string/adult_content">
-
-		<SwitchPreferenceCompat
-			android:defaultValue="false"
-			android:icon="@drawable/ic_sfw"
-			android:key="no_nsfw"
-			android:summary="@string/disable_nsfw_summary"
-			android:title="@string/disable_nsfw" />
-
-		<ListPreference
-			android:entries="@array/incognito_nsfw_options"
-			android:icon="@drawable/ic_incognito"
-			android:key="incognito_nsfw"
-			android:title="@string/incognito_for_nsfw"
-			app:useSimpleSummaryProvider="true" />
-
-		<SwitchPreferenceCompat
-			android:defaultValue="true"
-			android:icon="@drawable/ic_shortcut"
-			android:key="shortcuts_no_nsfw"
-			android:summary="@string/exclude_nsfw_from_shortcuts_summary"
-			android:title="@string/exclude_nsfw_from_shortcuts" />
-
-		<SwitchPreferenceCompat
-			android:defaultValue="false"
-			android:icon="@drawable/ic_notification"
-			android:key="tracker_no_nsfw"
-			android:summary="@string/disable_nsfw_notifications_summary"
-			android:title="@string/disable_nsfw_notifications" />
-
-		<SwitchPreferenceCompat
-			android:defaultValue="false"
-			android:icon="@drawable/ic_suggestion"
-			android:key="suggestions_exclude_nsfw"
-			android:summary="@string/exclude_nsfw_from_suggestions_summary"
-			android:title="@string/exclude_nsfw_from_suggestions" />
-
-		<SwitchPreferenceCompat
-			android:icon="@drawable/ic_discord"
-			android:key="discord_rpc_skip_nsfw"
-			android:summary="@string/rpc_skip_nsfw_summary"
-			android:title="@string/hide_nsfw_from_discord" />
-
-	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/app_security">
 

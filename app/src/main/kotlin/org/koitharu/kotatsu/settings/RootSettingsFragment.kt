@@ -38,7 +38,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		bindPreferenceSummary("userdata", R.string.create_or_restore_backup, R.string.periodic_backups)
 		bindPreferenceSummary("accounts", R.string.sync, R.string.tracking, R.string.community)
 		bindPreferenceSummary("notifications", R.string.new_chapters, R.string.suggestions)
-		bindPreferenceSummary("privacy", R.string.adult_content, R.string.app_security, R.string.your_activity)
+		bindPreferenceSummary("privacy", R.string.app_security, R.string.your_activity)
 		bindPreferenceSummary("network", R.string.mobile_data, R.string.proxy, R.string.dns_over_https)
 		findPreference<Preference>("about")?.summary = getString(R.string.app_version, BuildConfig.VERSION_NAME)
 		applyExpressiveIconBackgrounds()

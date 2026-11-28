@@ -131,7 +131,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 
 	var isNsfwContentDisabled: Boolean
-		get() = prefs.getBoolean(KEY_DISABLE_NSFW, false)
+		get() = prefs.getBoolean(KEY_DISABLE_NSFW, true)
 		set(value) = prefs.edit { putBoolean(KEY_DISABLE_NSFW, value) }
 
 	var appLocales: LocaleListCompat
@@ -228,7 +228,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_TRACKER_NOTIFICATIONS, true)
 
 	val isTrackerNsfwDisabled: Boolean
-		get() = prefs.getBoolean(KEY_TRACKER_NO_NSFW, false)
+		get() = prefs.getBoolean(KEY_TRACKER_NO_NSFW, true)
 
 	val trackerDownloadStrategy: TrackerDownloadStrategy
 		get() = prefs.getEnumValue(KEY_TRACKER_DOWNLOAD, TrackerDownloadStrategy.DISABLED)
@@ -451,7 +451,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_SUGGESTIONS_WIFI_ONLY, false)
 
 	val isSuggestionsExcludeNsfw: Boolean
-		get() = prefs.getBoolean(KEY_SUGGESTIONS_EXCLUDE_NSFW, false)
+		get() = prefs.getBoolean(KEY_SUGGESTIONS_EXCLUDE_NSFW, true)
 
 	val isSuggestionsIncludeDisabledSources: Boolean
 		get() = prefs.getBoolean(KEY_SUGGESTIONS_DISABLED_SOURCES, false)
@@ -625,7 +625,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_DISCORD_RPC, false)
 
 	val isDiscordRpcSkipNsfw: Boolean
-		get() = prefs.getBoolean(KEY_DISCORD_RPC_SKIP_NSFW, false)
+		get() = prefs.getBoolean(KEY_DISCORD_RPC_SKIP_NSFW, true)
 
 	var discordToken: String?
 		get() = prefs.getString(KEY_DISCORD_TOKEN, null)?.trim()?.nullIfEmpty()
