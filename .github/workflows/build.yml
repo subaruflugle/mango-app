@@ -23,6 +23,19 @@ jobs:
             git commit -q -m "Add Mango source tree as normal files"
             git push origin HEAD:main
           fi
+      - name: Apply source patch (one time)
+        run: |
+          if [ -f patch.zip ]; then
+            unzip -q -o patch.zip
+            xargs -a patch-delete.txt -r git rm -r -q --ignore-unmatch
+            xargs -a patch-delete.txt -r rm -rf
+            rm -f patch.zip patch-delete.txt
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Mango branding, README, NOTICE"
+            git push origin HEAD:main
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
