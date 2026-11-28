@@ -71,11 +71,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() {
 			val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
 			return if (raw.isNullOrEmpty()) {
-				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.LOCAL, NavItem.FEED)
+				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.SOURCES, NavItem.FEED)
 			} else {
-				raw.mapNotNull { x -> NavItem.entries.find(x) }
-					.filter { it != NavItem.SOURCES && it != NavItem.EXPLORE }
-					.ifEmpty { listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.LOCAL) }
+				withSourcesTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) })
 			}
 		}
 		set(value) {
