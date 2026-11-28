@@ -485,7 +485,6 @@
     <string name="last_successful_backup">Son başarılı yedekleme: %s</string>
     <string name="sources_catalog">Kaynak kataloğu</string>
     <string name="content_type_manga">Manga</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="catalog">Katalog</string>
     <string name="reader_optimize">Bellek kullanımını düşür (beta)</string>
     <string name="manage_sources">Kaynakları yönet</string>

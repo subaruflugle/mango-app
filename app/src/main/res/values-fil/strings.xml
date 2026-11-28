@@ -486,7 +486,6 @@
     <string name="sources_catalog">Katalugo ng mga source</string>
     <string name="content_type_manga">Manga</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Mga Comic</string>
     <string name="catalog">Katalogo</string>
     <string name="manage_sources">Pamahalaan ang mga source</string>

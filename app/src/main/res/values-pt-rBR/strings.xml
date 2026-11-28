@@ -486,7 +486,6 @@
     <string name="content_type_manga">Obra</string>
     <string name="error_multiple_states_not_supported">A filtragem por múltiplas situações não é suportada por esta fonte</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Quadrinhos</string>
     <string name="catalog">Catálogo</string>
     <string name="reader_optimize">Reduzir o consumo de memória (beta)</string>

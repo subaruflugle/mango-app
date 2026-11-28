@@ -517,7 +517,6 @@
     <string name="last_successful_backup">Ostatnia pomyślna kopia zapasowa: %s</string>
     <string name="lock_screen_rotation">Zablokuj obracanie ekranu</string>
     <string name="content_type_manga">Manga</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="state">Stan</string>
     <string name="error_multiple_genres_not_supported">Filtrowanie według wielu gatunków nie jest obsługiwane przez to źródło mangi</string>
     <string name="error_search_not_supported">Wyszukiwanie nie jest wspierane przez to źródło mangi</string>

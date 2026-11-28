@@ -382,7 +382,6 @@
     <string name="settings_apply_restart_required">Riavvia l\'applicazione per applicare queste modifiche</string>
     <string name="backup_frequency">Frequenza creazione backup</string>
     <string name="data_and_privacy">Dati e privacy</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="clear_source_cookies_summary">Pulisci cookies solo per dominio specifico. Nella maggior parte dei casi invaliderà l\'autorizzazione</string>
     <string name="downloads_wifi_only_summary">Smetti di scaricare quando si passa a rete mobile</string>
     <string name="suggest_new_sources">Suggerisci nuove fonti dopo aggiornamento dell\'app</string>

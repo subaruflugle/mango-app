@@ -487,7 +487,6 @@
     <string name="sources_catalog">Catálogo de las fuentes</string>
     <string name="content_type_manga">Manga</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Cómic</string>
     <string name="no_manga_sources_found">No se han encontrado fuentes de manga disponibles en su búsqueda</string>
     <string name="source_enabled">Fuente habilitada</string>

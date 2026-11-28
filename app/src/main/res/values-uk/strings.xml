@@ -487,7 +487,6 @@
     <string name="sources_catalog">Каталог джерел</string>
     <string name="content_type_manga">Манґа</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
-    <string name="content_type_hentai">Хентай</string>
     <string name="content_type_comics">Комікси</string>
     <string name="catalog">Каталог</string>
     <string name="manage_sources">Керування джерелами</string>

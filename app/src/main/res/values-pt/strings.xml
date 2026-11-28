@@ -478,7 +478,6 @@
     <string name="error_multiple_states_not_supported">A filtragem por múltiplos estados não é suportada por esta fonte</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
     <string name="backup_frequency">Frequência de criação de backup</string>
-    <string name="content_type_hentai">Hentai</string>
     <string name="error_filter_states_genre_not_supported">A filtragem por gênero e estado não é suportado por esta fonte</string>
     <string name="error_filter_locale_genre_not_supported">A filtragem por gênero e localidade não é suportada por esta fonte</string>
     <string name="periodic_backups_enable">Ativar backups periódicos</string>

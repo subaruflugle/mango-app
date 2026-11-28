@@ -489,7 +489,6 @@
     <string name="source_summary_pattern">%1$s，%2$s</string>
     <string name="sources_catalog">图源目录</string>
     <string name="source_enabled">图源已启用</string>
-    <string name="content_type_hentai">成人</string>
     <string name="no_manga_sources_found">未搜索到可用图源</string>
     <string name="no_manga_sources_catalog_text">此页面暂无可用图源，或可能已添加所有可用图源。
 \n敬请期待后续更新</string>

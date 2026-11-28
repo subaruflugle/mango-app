@@ -61,7 +61,7 @@ fun MangaSource.isNsfw(): Boolean = when (this) {
 val ContentType.titleResId
 	get() = when (this) {
 		ContentType.MANGA -> R.string.content_type_manga
-		ContentType.HENTAI -> R.string.content_type_hentai
+		ContentType.HENTAI -> R.string.content_type_other
 		ContentType.COMICS -> R.string.content_type_comics
 		ContentType.OTHER -> R.string.content_type_other
 		ContentType.MANHWA -> R.string.content_type_manhwa

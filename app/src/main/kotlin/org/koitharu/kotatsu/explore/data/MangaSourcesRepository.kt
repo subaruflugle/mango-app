@@ -64,7 +64,7 @@ class MangaSourcesRepository @Inject constructor(
 
 	/** The sources of the parsers in use. Not a list to keep: newer parsers can come with others, at any time. */
 	val allMangaSources: Set<ParserMangaSource>
-		get() = ActiveParsers.workingSources
+		get() = emptySet() // Mango ships without any online sources
 
 	suspend fun getEnabledSources(): List<MangaSource> {
 		assimilateNewSources()
@@ -320,7 +320,7 @@ class MangaSourcesRepository @Inject constructor(
 	}
 
 	suspend fun isSetupRequired(): Boolean {
-		return settings.sourcesVersion == 0 && dao.findAllEnabledNames().isEmpty()
+		return false // no source selection screen in Mango
 	}
 
 	suspend fun setIsPinned(sources: Collection<MangaSource>, isPinned: Boolean): ReversibleHandle {

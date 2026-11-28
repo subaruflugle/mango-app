@@ -554,7 +554,6 @@
     <string name="last_successful_backup">கடைசி வெற்றிகரமான காப்புப்பிரதி: %s</string>
     <string name="speed_value">எக்ச்%.1f எஃப்</string>
     <string name="content_type_manga">மங்கா</string>
-    <string name="content_type_hentai">என்டாய்</string>
     <string name="content_type_comics">காமிக்ச்</string>
     <string name="no_manga_sources_catalog_text">இந்த பிரிவில் எந்த ஆதாரங்களும் கிடைக்கவில்லை, அல்லது இவை அனைத்தும் ஏற்கனவே சேர்க்கப்பட்டிருக்கலாம்.\n காத்திருங்கள்</string>
     <string name="no_manga_sources_found">உங்கள் வினவலால் கிடைக்கக்கூடிய மங்கா ஆதாரங்கள் எதுவும் இல்லை</string>

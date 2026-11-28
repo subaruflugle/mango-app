@@ -497,7 +497,6 @@
     <string name="main_screen_sections">أقسام الشاشه الرئيسيه</string>
     <string name="content_type_other">آخر</string>
     <string name="content_type_comics">كوميكس</string>
-    <string name="content_type_hentai">هينتاي</string>
     <string name="items_limit_exceeded">لا يمكن اضافة المزيد من العناصر</string>
     <string name="directories">المجلدات</string>
     <string name="manage_sources">مصادر المانجات</string>
@@ -805,4 +804,5 @@
     <string name="suggestions_disabled_sources_summary">"اضهار الاقتراحات من كل مصادر المانقا  شامل المعطلين."</string>
     <string name="error_non_file_uri">لا يمكن استخدام المسار المحدد لأنه لا يشير إلى ملف أو دليل.</string>
     <string name="manga_override_hint">ستؤثر هذه التغييرات على كيفية عرض المانجا في التطبيق.</string>
+    <string name="by_source">المصدر</string>
 </resources>
