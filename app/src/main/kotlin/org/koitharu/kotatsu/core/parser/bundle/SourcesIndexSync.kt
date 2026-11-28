@@ -80,7 +80,7 @@ class SourcesIndexSync @Inject constructor(
 			response.body.string()
 		}
 		val sites = parseSites(body)
-		if (sites.isEmpty()) {
+		if (sites.length() == 0) {
 			return
 		}
 		// Sources are matched by their title and language, which is how the index names them
