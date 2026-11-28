@@ -11,7 +11,18 @@ jobs:
       MANGO_VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir src && unzip -q 1-src.zip -d src
+      - name: Unpack source tree into the repo (one time)
+        run: |
+          if [ -f 1-src.zip ]; then
+            unzip -q -o 1-src.zip -x '.github/FUNDING.yml'
+            git rm -q --cached 1-src.zip
+            rm 1-src.zip
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Add Mango source tree as normal files"
+            git push origin HEAD:main
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,13 +38,12 @@ jobs:
           echo "MANGO_KEYSTORE=$RUNNER_TEMP/mango.jks" >> $GITHUB_ENV
           echo "MANGO_KEY_ALIAS=mango" >> $GITHUB_ENV
           echo "MANGO_KS_PASS=${{ secrets.MANGO_KS_PASS }}" >> $GITHUB_ENV
-      - working-directory: src
-        run: |
+      - run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --console=plain
       - name: Verify APK
         run: |
-          APK=$(ls src/app/build/outputs/apk/release/*.apk | head -1)
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           cp "$APK" Mango.apk
           ls -la Mango.apk
           $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging Mango.apk | grep -E "^package|application-label:|application-icon-640|launchable-activity"
