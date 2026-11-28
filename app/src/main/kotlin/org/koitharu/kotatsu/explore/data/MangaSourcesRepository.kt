@@ -133,7 +133,7 @@ class MangaSourcesRepository @Inject constructor(
 			sources.retainAll { it.locale == locale }
 		}
 		if (excludeBroken) {
-			sources.removeAll { it.isBroken || it.name in org.koitharu.kotatsu.core.parser.bundle.SourcesIndexSync.brokenNames }
+			sources.removeAll { it.isBroken || it.name in org.koitharu.kotatsu.core.parser.bundle.SourcesIndexSync.brokenNames || it.name in org.koitharu.kotatsu.core.parser.bundle.SourcesHealthCheck.deadNames }
 		}
 		if (types.isNotEmpty()) {
 			sources.retainAll { it.contentType in types }

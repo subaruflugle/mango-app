@@ -125,7 +125,7 @@ object ActiveParsers {
 
 		val working: Set<ParserMangaSource> by lazy(LazyThreadSafetyMode.PUBLICATION) {
 			Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) {
-				it.isBroken || it.name in SourcesIndexSync.brokenNames
+				it.isBroken || it.name in SourcesIndexSync.brokenNames || it.name in SourcesHealthCheck.deadNames
 			})
 		}
 	}
