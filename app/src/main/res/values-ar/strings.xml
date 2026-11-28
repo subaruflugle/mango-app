@@ -283,7 +283,7 @@
     <string name="invalid_domain_message">مجال غير صالح</string>
     <string name="history_cleared">تم مسح سجل التصفح</string>
     <string name="bookmarks_removed">تم الحذف من المحفظة</string>
-    <string name="no_manga_sources_text">مانجو لا يحتوي على مصادر إنترنت. افتح تبويب «في الجهاز» لقراءة ملفاتك الخاصة.</string>
+    <string name="no_manga_sources_text">فعّل مصادر المانغا لقراءة المانغا عبر الإنترنت</string>
     <string name="random">عشوائي</string>
     <string name="services">خدمات</string>
     <string name="download_started">بدأ التحميل</string>
