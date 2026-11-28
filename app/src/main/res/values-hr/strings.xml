@@ -350,6 +350,7 @@
     <string name="backup_frequency">Učestalost stvaranja sigurnosne kopije</string>
     <string name="frequency_every_day">Svaki dan</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Stripovi</string>
     <string name="content_type_other">Ostalo</string>
     <string name="sources_catalog">Katalog izvora</string>

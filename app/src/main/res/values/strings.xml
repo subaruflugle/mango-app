@@ -613,6 +613,7 @@ Optional — skip it and you appear as anon.</string>
     <string name="speed_value">x%.1f</string>
     <string name="lock_screen_rotation">Lock screen rotation</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Comics</string>
     <string name="content_type_other">Other</string>
     <string name="source_summary_pattern" translatable="false">%1$s, %2$s</string>

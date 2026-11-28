@@ -486,6 +486,7 @@
     <string name="sources_catalog">Sumber katalog</string>
     <string name="rating_safe">Aman</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Dewasa</string>
     <string name="error_filter_states_genre_not_supported">Filter berdasarkan genre dan status tidak didukung untuk sumber ini</string>
     <string name="error_filter_locale_genre_not_supported">Filter bedasarkan genre dan lokal tidak didukung oleh sumber ini</string>
     <string name="content_type_comics">Komik</string>

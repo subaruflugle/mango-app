@@ -64,7 +64,7 @@ class MangaSourcesRepository @Inject constructor(
 
 	/** The sources of the parsers in use. Not a list to keep: newer parsers can come with others, at any time. */
 	val allMangaSources: Set<ParserMangaSource>
-		get() = emptySet() // Mango ships without any online sources
+		get() = ActiveParsers.workingSources
 
 	suspend fun getEnabledSources(): List<MangaSource> {
 		assimilateNewSources()

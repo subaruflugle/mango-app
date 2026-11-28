@@ -508,6 +508,7 @@
     <string name="next_chapter">Järgmine peatükk</string>
     <string name="prev_page">Eelmine leht</string>
     <string name="next_page">Järgmine leht</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Koomiks</string>
     <string name="restore">Taasta</string>
     <string name="source_enabled">Andmeallikas on kasutusel</string>

@@ -520,6 +520,7 @@
     <string name="disable_nsfw_summary">禁用NSFW圖源並儘可能從列表中隱藏成人漫畫</string>
     <string name="speed_value">x%.1f</string>
     <string name="last_read">最後閱讀</string>
+    <string name="content_type_hentai">紳士漫畫</string>
     <string name="grayscale">灰階</string>
     <string name="default_tab">預設標籤欄</string>
     <string name="no_manga_sources_catalog_text">此頁面中沒有可用的圖源，或者可能已經添加了所有圖源。

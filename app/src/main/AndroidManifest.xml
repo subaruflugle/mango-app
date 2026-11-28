@@ -568,7 +568,10 @@
 				<data android:host="zbato.org" />
 				<data android:host="comick.io" />
 				<data android:host="comick.cc" />
+				<data android:host="e-hentai.org" />
+				<data android:host="exhentai.org" />
 				<data android:host="hitomi.la" />
+				<data android:host="imhentai.xxx" />
 				<data android:host="webtoons.com" />
 				<data android:host="webtoons.com" />
 				<data android:host="webtoons.com" />
@@ -667,9 +670,22 @@
 				<data android:host="www.manga-mana.com" />
 				<data android:host="scansmangas.me" />
 				<data android:host="scantrad-union.com" />
+				<data android:host="hentaislayer.net" />
 				<data android:host="scyllacomics.xyz" />
 				<data android:host="lelscanfr.com" />
+				<data android:host="asmhentai.com" />
 				<data android:host="doujindesu.uk" />
+				<data android:host="3hentai.net" />
+				<data android:host="hentaienvy.com" />
+				<data android:host="hentaiera.com" />
+				<data android:host="hentaiforce.net" />
+				<data android:host="hentaifox.com" />
+				<data android:host="hentairox.com" />
+				<data android:host="nhentai.net" />
+				<data android:host="hentaiseason.com" />
+				<data android:host="hentaitokyo.net" />
+				<data android:host="mundohentaioficial.com" />
+				<data android:host="universohentai.com" />
 				<data android:host="mahoushoujobu.com" />
 				<data android:host="danke.moe" />
 				<data android:host="guya.cubari.moe" />
@@ -697,6 +713,8 @@
 				<data android:host="toomics.com/sc" />
 				<data android:host="toomics.com/tc" />
 				<data android:host="doujindesu.tv" />
+				<data android:host="hentaicrot.com" />
+				<data android:host="pixhentai.com" />
 				<data android:host="mangagalaxy.org" />
 				<data android:host="vortextoon.com" />
 				<data android:host="vortextoon.com" />
@@ -790,6 +808,12 @@
 				<data android:host="grabber.zone" />
 				<data android:host="harimanga.com" />
 				<data android:host="manga18h.xyz" />
+				<data android:host="hentai4free.net" />
+				<data android:host="hentaimanga.me" />
+				<data android:host="hentaiwebtoon.com" />
+				<data android:host="hentaixcomic.com" />
+				<data android:host="hentaixyuri.com" />
+				<data android:host="hentaixdickgirl.com" />
 				<data android:host="hiperdex.com" />
 				<data android:host="hunlight.com" />
 				<data android:host="en.huntersscan.xyz" />
@@ -833,6 +857,7 @@
 				<data android:host="mangafoxfull.com" />
 				<data android:host="mangafreak.online" />
 				<data android:host="mangageek.org" />
+				<data android:host="mangahentai.me" />
 				<data android:host="mangakiss.org" />
 				<data android:host="mangakomi.io" />
 				<data android:host="mangaleveling.com" />
@@ -880,6 +905,8 @@
 				<data android:host="manhwa68.com" />
 				<data android:host="manhwaclan.com" />
 				<data android:host="manhwafull.com" />
+				<data android:host="manhwahentai.me" />
+				<data android:host="manhwahentai.to" />
 				<data android:host="manhwamanhua.com" />
 				<data android:host="manhwanew.com" />
 				<data android:host="manhwaraw.com" />
@@ -964,6 +991,7 @@
 				<data android:host="cocorip.net" />
 				<data android:host="copypastescan.xyz" />
 				<data android:host="daprob.com" />
+				<data android:host="doujinhentai.net" />
 				<data android:host="www.doujinshell.com" />
 				<data android:host="dragontranslation.net" />
 				<data android:host="emperormanga.net" />
@@ -1016,6 +1044,10 @@
 				<data android:host="epsilonscan.to" />
 				<data android:host="fr-scan.com" />
 				<data android:host="harmony-scan.fr" />
+				<data android:host="hentai-origines.fr" />
+				<data android:host="hentai.scantrad-vf.cc" />
+				<data android:host="hentaizone.xyz" />
+				<data android:host="hhentai.fr" />
 				<data android:host="mangahub.fr" />
 				<data android:host="manga-scantrad.io" />
 				<data android:host="mangas-origines.fr" />
@@ -1024,6 +1056,7 @@
 				<data android:host="raijinscans.fr" />
 				<data android:host="fr.readergen.fr" />
 				<data android:host="reaperscans.fr" />
+				<data android:host="scan-hentai.fr" />
 				<data android:host="x-manga.net" />
 				<data android:host="scantrad-vf.me" />
 				<data android:host="toonfr.com" />
@@ -1070,6 +1103,7 @@
 				<data android:host="gekkou.site" />
 				<data android:host="ghostscan.com.br" />
 				<data android:host="gooffansub.com" />
+				<data android:host="hentaiteca.net" />
 				<data android:host="hiper.cool" />
 				<data android:host="hunterscomics.com" />
 				<data android:host="illusionscan.com" />
@@ -1080,6 +1114,7 @@
 				<data android:host="ladyestelarscan.com.br" />
 				<data android:host="leitordemanga.com" />
 				<data android:host="leitor.kamisama.com.br" />
+				<data android:host="lerhentai.com" />
 				<data android:host="leryaoi.com" />
 				<data android:host="lermangas.me" />
 				<data android:host="lichmangas.com" />
@@ -1106,6 +1141,7 @@
 				<data android:host="passamaoscan.com" />
 				<data android:host="pirulitorosa.site" />
 				<data android:host="portalyaoi.com" />
+				<data android:host="prismahentai.com" />
 				<data android:host="projetoscanlator.com" />
 				<data android:host="psunicorn.com" />
 				<data android:host="pussy.sussytoons.com" />
@@ -1115,6 +1151,7 @@
 				<data android:host="sinensistoon.com" />
 				<data android:host="oldi.sussytoons.com" />
 				<data android:host="sweetscan.net" />
+				<data android:host="tankouhentai.com" />
 				<data android:host="tatakaescan.com" />
 				<data android:host="valkyriescan.com" />
 				<data android:host="villainessscan.xyz" />
@@ -1199,6 +1236,8 @@
 				<data android:host="yaoitr.fun" />
 				<data android:host="zamanmanga.com" />
 				<data android:host="fecomicc.xyz" />
+				<data android:host="hentaicb.lol" />
+				<data android:host="hentaivn.fit" />
 				<data android:host="mangazodiac.com" />
 				<data android:host="pinkteacomics.com" />
 				<data android:host="qadc.top" />
@@ -1206,6 +1245,7 @@
 				<data android:host="truyennhameo.com" />
 				<data android:host="truyenvn.fit" />
 				<data android:host="bakamh.com" />
+				<data android:host="beehentai.com" />
 				<data android:host="mangabuddy.com" />
 				<data android:host="mangacute.com" />
 				<data android:host="mangaforest.me" />
@@ -1217,6 +1257,7 @@
 				<data android:host="toonily.me" />
 				<data android:host="truemanga.com" />
 				<data android:host="comic1000.com" />
+				<data android:host="hentai3z.cc" />
 				<data android:host="manga18.club" />
 				<data android:host="18porncomic.com" />
 				<data android:host="tumanhwas.club" />
@@ -1264,7 +1305,9 @@
 				<data android:host="cosmic-scans.com" />
 				<data android:host="culturedworks.com" />
 				<data android:host="cypherscans.xyz" />
+				<data android:host="dexhentai.com" />
 				<data android:host="drakecomic.com" />
+				<data android:host="ehentaimanga.com" />
 				<data android:host="elarctoon.com" />
 				<data android:host="en-thunderscans.com" />
 				<data android:host="enryumanga.net" />
@@ -1273,6 +1316,7 @@
 				<data android:host="freakcomic.com" />
 				<data android:host="freakscans.com" />
 				<data android:host="kingofscans.com" />
+				<data android:host="hentai20.io" />
 				<data android:host="ponvi.online" />
 				<data android:host="komiklab.com" />
 				<data android:host="ponvi.online" />
@@ -1309,8 +1353,10 @@
 				<data android:host="doujins.lat" />
 				<data android:host="dtupscan.com" />
 				<data android:host="gremorymangas.com" />
+				<data android:host="hentaireader.org" />
 				<data android:host="nakamatoon.com" />
 				<data android:host="inaripikav.org" />
+				<data android:host="lectorhentai.com" />
 				<data android:host="mangamukai.com" />
 				<data android:host="www.mangatv.net" />
 				<data android:host="lectormiau.com" />
@@ -1392,6 +1438,7 @@
 				<data android:host="manhwaku.id" />
 				<data android:host="manhwalist.in" />
 				<data android:host="tenshi.id" />
+				<data android:host="mihentai.com" />
 				<data android:host="www.monzeekomik.my.id" />
 				<data android:host="natsu.id" />
 				<data android:host="ngomik.mom" />
@@ -1535,6 +1582,7 @@
 				<data android:host="lermangaonline.com.br" />
 				<data android:host="luratoons.com" />
 				<data android:host="mangaonline.biz" />
+				<data android:host="www.muitohentai.com" />
 				<data android:host="onepieceex.net" />
 				<data android:host="yugenmangasbr.voblog.xyz" />
 				<data android:host="acomics.ru" />
@@ -1562,8 +1610,13 @@
 				<data android:host="selfmanga.live" />
 				<data android:host="web.usagi.one" />
 				<data android:host="xxxx.henchan.pro" />
+				<data android:host="xxl.hentaichan.live" />
 				<data android:host="xxx.henchan.pro" />
+				<data android:host="y.hentaichan.live" />
+				<data android:host="xxx.hentaichan.live" />
+				<data android:host="xx.hentaichan.live" />
 				<data android:host="x.henchan.pro" />
+				<data android:host="hentaichan.live" />
 				<data android:host="manga-chan.me" />
 				<data android:host="v3.yaoi-chan.me" />
 				<data android:host="v2.yaoi-chan.me" />
@@ -1584,6 +1637,7 @@
 				<data android:host="sadscans.com" />
 				<data android:host="trwebtoon.com" />
 				<data android:host="www.yaoiflix.dev" />
+				<data android:host="hentaiukr.com" />
 				<data android:host="honey-manga.com.ua" />
 				<data android:host="manga.in.ua" />
 				<data android:host="blogtruyenmoi.com" />
@@ -1592,6 +1646,7 @@
 				<data android:host="nettrom.com" />
 				<data android:host="hetcuutruyen.net" />
 				<data android:host="cuutruyent9sv7.xyz" />
+				<data android:host="hentaiayame.net" />
 				<data android:host="lxmanga.life" />
 				<data android:host="truyenqqto.com" />
 				<data android:host="yurineko.net" />

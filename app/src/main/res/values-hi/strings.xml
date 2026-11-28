@@ -381,6 +381,7 @@
     <string name="last_successful_backup">अंतिम सफल बैकअप: %s</string>
     <string name="speed_value">x%.1f</string>
     <string name="content_type_manga">मंगा</string>
+    <string name="content_type_hentai">हेंताई</string>
     <string name="content_type_comics">कॉमिक्स</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
     <string name="content_type_other">अन्य</string>

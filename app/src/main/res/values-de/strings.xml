@@ -447,6 +447,7 @@
     <string name="catalog">Katalog</string>
     <string name="manage_sources">Quellen verwalten</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_other">Sonstige</string>
     <string name="sources_catalog">Quellenkatalog</string>
     <string name="source_enabled">Quelle aktiviert</string>

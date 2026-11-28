@@ -338,6 +338,7 @@
     <string name="clear_new_chapters_counters">Rensa även information om nya kapitel</string>
     <string name="retry">Försök igen</string>
     <string name="state_upcoming">Kommande</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Serier</string>
     <string name="allow_unstable_updates_summary">Ta emot aviseringar om instabila uppdateringar</string>
     <string name="got_it">Jag förstår</string>

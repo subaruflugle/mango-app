@@ -501,6 +501,7 @@
     <string name="lock_screen_rotation">Putaran skrin kunci</string>
     <string name="content_type_manga">Manga</string>
     <string name="content_type_comics">Komik</string>
+    <string name="content_type_hentai">matang</string>
     <string name="content_type_other">Yang lain</string>
     <string name="sources_catalog">Sumber Katalog</string>
     <string name="source_enabled">Sumber didayakan</string>

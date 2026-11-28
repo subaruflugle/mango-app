@@ -502,6 +502,7 @@
     <string name="speed_value">x%.1f</string>
     <string name="lock_screen_rotation">Képernyő forgatásának zárolása</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Képregények</string>
     <string name="content_type_other">Egyéb</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>

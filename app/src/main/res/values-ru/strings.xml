@@ -486,6 +486,7 @@
     <string name="lock_screen_rotation">Блокировка поворота экрана</string>
     <string name="sources_catalog">Каталог источников</string>
     <string name="content_type_manga">Манга</string>
+    <string name="content_type_hentai">Хентай</string>
     <string name="content_type_comics">Комиксы</string>
     <string name="catalog">Каталог</string>
     <string name="manage_sources">Управление источниками</string>

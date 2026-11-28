@@ -248,6 +248,7 @@
     <string name="manage_sources">Διαχείριση πηγών</string>
     <string name="content_type_comics">Comics</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_other">Άλλα</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
     <string name="sources_catalog">Κατάλογος πηγών</string>

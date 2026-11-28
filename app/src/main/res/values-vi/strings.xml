@@ -457,6 +457,7 @@
     <string name="catalog">Danh mục</string>
     <string name="lock_screen_rotation">Khoá hướng màn hình</string>
     <string name="content_type_manga">Manga</string>
+    <string name="content_type_hentai">Hentai</string>
     <string name="content_type_comics">Comics</string>
     <string name="disable_nsfw_summary">Tắt các nguồn NSFW và ẩn các manga người lớn từ danh sách (nếu khả thi)</string>
     <string name="reader_optimize">Giảm tiêu tốn bộ nhớ (beta)</string>

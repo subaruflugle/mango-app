@@ -494,6 +494,7 @@
     <string name="last_successful_backup">آخرین پشتیبان گیری موفق:‌%s</string>
     <string name="lock_screen_rotation">قفل چرخش صفحه</string>
     <string name="content_type_manga">مانگا</string>
+    <string name="content_type_hentai">هنتای</string>
     <string name="content_type_comics">کامیک بوک</string>
     <string name="content_type_other">دیگر</string>
     <string name="sources_catalog">کاتالوگ منابع</string>

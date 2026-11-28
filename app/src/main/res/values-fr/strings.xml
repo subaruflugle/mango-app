@@ -485,6 +485,7 @@
     <string name="error_multiple_states_not_supported">Filtrer par plusieurs états n\'est pas pris en charge par cette source de mangas</string>
     <string name="source_summary_pattern">%1$s, %2$s</string>
     <string name="backup_frequency">Fréquence de création de sauvegarde</string>
+    <string name="content_type_hentai">Hentais</string>
     <string name="suggest_new_sources">Suggérer de nouvelles sources après la mise à jour de l\'application</string>
     <string name="periodic_backups_enable">Activer les sauvegardes périodiques</string>
     <string name="content_type_comics">Comics</string>
