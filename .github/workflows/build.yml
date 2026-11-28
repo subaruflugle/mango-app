@@ -25,15 +25,16 @@ jobs:
           fi
       - name: Apply source patch (one time)
         run: |
-          if [ -f patch.zip ]; then
-            unzip -q -o patch.zip
+          Z=$(ls *patch.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$Z" ]; then
+            unzip -q -o "$Z"
             xargs -a patch-delete.txt -r git rm -r -q --ignore-unmatch
             xargs -a patch-delete.txt -r rm -rf
-            rm -f patch.zip patch-delete.txt
+            rm -f *patch.zip patch-delete.txt
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
             git add -A
-            git commit -q -m "Mango branding, README, NOTICE"
+            git commit -q -m "Mango branding, README, NOTICE, remove adult-content settings"
             git push origin HEAD:main
           fi
       - uses: actions/setup-java@v4
