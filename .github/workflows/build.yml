@@ -1,0 +1,21 @@
+name: Build Mango APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir src && unzip -q 1-src.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-37.0" "build-tools;35.0.0"
+      - working-directory: src
+        run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mango-apk
+          path: src/app/build/outputs/apk/debug/*.apk
