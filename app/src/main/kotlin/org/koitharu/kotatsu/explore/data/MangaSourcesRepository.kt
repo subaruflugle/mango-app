@@ -320,7 +320,7 @@ class MangaSourcesRepository @Inject constructor(
 	}
 
 	suspend fun isSetupRequired(): Boolean {
-		return false // no source selection screen in Mango
+		return settings.sourcesVersion == 0 && dao.findAllEnabledNames().isEmpty()
 	}
 
 	suspend fun setIsPinned(sources: Collection<MangaSource>, isPinned: Boolean): ReversibleHandle {

@@ -45,7 +45,6 @@
 		android:fragment="org.koitharu.kotatsu.sourcescore.ui.CommunitySettingsFragment"
 		android:icon="@drawable/ic_trending_small"
 		android:key="community_settings"
-		app:isPreferenceVisible="false"
 		android:summary="@string/community_summary"
 		android:title="@string/community"
 		app:allowDividerAbove="true" />
