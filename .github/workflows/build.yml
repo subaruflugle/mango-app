@@ -1,6 +1,8 @@
 name: Build Mango APK
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,7 +22,18 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon --console=plain
+      - name: Verify APK
+        run: |
+          APK=$(ls src/app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$APK" Mango.apk
+          ls -la Mango.apk
+          $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging Mango.apk | grep -E "^package|application-label:|application-icon-640|launchable-activity"
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs Mango.apk | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: Mango-apk
-          path: src/app/build/outputs/apk/debug/*.apk
+          path: Mango.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.0 Mango.apk --title "Mango 1.0" --notes "Mango debug-signed APK" || gh release upload v1.0 Mango.apk --clobber
