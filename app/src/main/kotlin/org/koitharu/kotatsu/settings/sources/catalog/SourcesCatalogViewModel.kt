@@ -193,13 +193,10 @@ class SourcesCatalogViewModel @Inject constructor(
 	}
 
 	@WorkerThread
-	private fun getContentTypes(isNsfwDisabled: Boolean): List<ContentType> {
-		val result = repository.allMangaSources.mapSortedByCount { it.contentType }
-		return if (isNsfwDisabled) {
-			result.filterNot { it == ContentType.HENTAI }
-		} else {
-			result
-		}
+	private fun getContentTypes(@Suppress("UNUSED_PARAMETER") isNsfwDisabled: Boolean): List<ContentType> {
+		// Hentai is never offered, whatever the setting says
+		return repository.allMangaSources.mapSortedByCount { it.contentType }
+			.filterNot { it == ContentType.HENTAI }
 	}
 
 	private suspend fun loadActivePreset() {

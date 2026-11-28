@@ -179,7 +179,7 @@ class FilterCoordinator @Inject constructor(
         available.fold(
             onSuccess = {
                 FilterProperty(
-                    availableItems = it.availableContentTypes.sortedByOrdinal(),
+                    availableItems = it.availableContentTypes.filterNot { x -> x == ContentType.HENTAI }.sortedByOrdinal(),
                     selectedItems = selected.types,
                 )
             },

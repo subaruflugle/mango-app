@@ -131,8 +131,8 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 
 	var isNsfwContentDisabled: Boolean
-		get() = prefs.getBoolean(KEY_DISABLE_NSFW, true)
-		set(value) = prefs.edit { putBoolean(KEY_DISABLE_NSFW, value) }
+		get() = true // Mango never shows adult (hentai) content
+		set(@Suppress("UNUSED_PARAMETER") value) = Unit
 
 	var appLocales: LocaleListCompat
 		get() {

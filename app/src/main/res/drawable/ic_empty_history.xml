@@ -1,10 +1,15 @@
-<vector
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mango: the letter M, drawn as a single rounded stroke -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
 	android:width="200dp"
 	android:height="200dp"
 	android:viewportWidth="500"
 	android:viewportHeight="500">
 	<path
-		android:fillColor="?colorOnSurface"
-		android:pathData="M110,380 V120 H165 L250,260 L335,120 H390 V380 H335 V215 L250,350 L165,215 V380 Z" />
+		android:pathData="M135,365 L135,140 L250,280 L365,140 L365,365"
+		android:strokeWidth="36"
+		android:strokeColor="?colorOnSurface"
+		android:strokeLineCap="round"
+		android:strokeLineJoin="round"
+		android:fillColor="#00000000" />
 </vector>

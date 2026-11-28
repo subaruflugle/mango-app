@@ -52,7 +52,7 @@ class WelcomeViewModel @Inject constructor(
 
 	init {
 		updateJob = launchJob(Dispatchers.Default) {
-			val contentTypes = allSources.mapSortedByCount { it.contentType }
+			val contentTypes = allSources.mapSortedByCount { it.contentType }.filterNot { it == ContentType.HENTAI }
 			types.value = types.value.copy(
 				availableItems = contentTypes,
 				isLoading = false,
