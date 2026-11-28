@@ -9,6 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: mkdir src && unzip -q 1-src.zip -d src
+      - name: Rename debug label
+        run: sed -i 's/Kotatsu Dev/Mango/' src/app/src/debug/res/values/strings.xml && cat src/app/src/debug/res/values/strings.xml
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
