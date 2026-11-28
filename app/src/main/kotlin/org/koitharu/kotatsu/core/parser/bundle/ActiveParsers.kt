@@ -57,6 +57,14 @@ object ActiveParsers {
 
 	fun findSource(name: String): ParserMangaSource? = current().bundle.findSource(name)
 
+	@Volatile
+	private var hiddenSourcesVersion = 0
+
+	/** Mango: the sets of hidden sources changed, [workingSources] is worked out again on next access. */
+	fun onHiddenSourcesChanged() {
+		hiddenSourcesVersion++
+	}
+
 	/** The current [generation], then every later one. */
 	fun observe(): Flow<Int> = generations.map { it.number }.distinctUntilChanged()
 
@@ -123,10 +131,19 @@ object ActiveParsers {
 		val number: Int,
 	) {
 
-		val working: Set<ParserMangaSource> by lazy(LazyThreadSafetyMode.PUBLICATION) {
-			Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) {
-				it.isBroken || it.name in SourcesIndexSync.brokenNames || it.name in SourcesHealthCheck.deadNames
-			})
-		}
+		@Volatile
+		private var workingCache: Pair<Int, Set<ParserMangaSource>>? = null
+
+		/** Without the broken ones, and without those Mango found dead or the sources index marks broken/deleted. */
+		val working: Set<ParserMangaSource>
+			get() {
+				val version = hiddenSourcesVersion
+				workingCache?.let { (v, set) -> if (v == version) return set }
+				val set = Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) {
+					it.isBroken || it.name in SourcesIndexSync.brokenNames || it.name in SourcesHealthCheck.deadNames
+				})
+				workingCache = version to set
+				return set
+			}
 	}
 }

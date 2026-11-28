@@ -48,6 +48,19 @@ class SourcesIndexSync @Inject constructor(
 	}
 
 	fun start() {
+		if (!state.contains(KEY_BROKEN)) {
+			// Never synced yet: start from the index that came with the app, so dead sources are gone from the start
+			processLifecycleScope.launch(Dispatchers.IO) {
+				try {
+					val body = context.assets.open(BUNDLED_INDEX).bufferedReader().use { it.readText() }
+					applyIndex(body)
+				} catch (e: CancellationException) {
+					throw e
+				} catch (e: Throwable) {
+					Log.w(TAG, "Bundled sources index not applied", e)
+				}
+			}
+		}
 		if (!settings.isParsersAutoUpdateEnabled) {
 			return
 		}
@@ -79,6 +92,10 @@ class SourcesIndexSync @Inject constructor(
 			}
 			response.body.string()
 		}
+		applyIndex(body)
+	}
+
+	private fun applyIndex(body: String) {
 		val sites = parseSites(body)
 		if (sites.length() == 0) {
 			return
@@ -86,12 +103,14 @@ class SourcesIndexSync @Inject constructor(
 		// Sources are matched by their title and language, which is how the index names them
 		val byKey = ActiveParsers.sources.associateBy { key(it.title, it.locale) }
 		val broken = HashSet<String>()
+		val matched = HashSet<String>()
 		val synced = state.getStringSet(KEY_SYNCED_DOMAINS, null).orEmpty().associate {
 			it.substringBefore('=') to it.substringAfter('=')
 		}.toMutableMap()
 		for (i in 0 until sites.length()) {
 			val site = sites.optJSONObject(i) ?: continue
 			val source = byKey[key(site.optString("name"), site.optString("lang"))] ?: continue
+			matched += source.name
 			if (site.optBoolean("isBroken", false)) {
 				broken += source.name
 			}
@@ -106,6 +125,14 @@ class SourcesIndexSync @Inject constructor(
 				synced[source.name] = host
 			}
 		}
+		// A source the index no longer lists was deleted upstream. Only trusted when the index matches the app's
+		// sources well, so that a renamed index never takes working sources away
+		val all = ActiveParsers.sources
+		if (all.isNotEmpty() && matched.size >= all.size * MIN_MATCHED_SHARE) {
+			all.filterNot { it.name in matched }.mapTo(broken) { it.name }
+		}
+		brokenNames = broken.toSet()
+		ActiveParsers.onHiddenSourcesChanged()
 		state.edit {
 			putStringSet(KEY_BROKEN, broken)
 			putStringSet(KEY_SYNCED_DOMAINS, synced.mapTo(HashSet()) { (k, v) -> "$k=$v" })
@@ -140,6 +167,8 @@ class SourcesIndexSync @Inject constructor(
 		private const val KEY_BROKEN = "broken"
 		private const val KEY_SYNCED_DOMAINS = "synced_domains"
 		private const val KEY_DOMAIN = "domain"
+		private const val BUNDLED_INDEX = "sources_index.json"
+		private const val MIN_MATCHED_SHARE = 0.8
 		private const val SYNC_INTERVAL_MS = 6L * 60 * 60 * 1000
 
 		/** Names of the sources the index says are broken, as of the last sync. */

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Patch number (1.0.X). Leave empty to use the run number."
+        description: "Version, e.g. 1.1.1 (a bare number N means 1.0.N). Leave empty to use the run number."
         required: false
         default: ""
 permissions:
@@ -11,11 +11,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      MANGO_VERSION_NAME: 1.0.${{ inputs.version || github.run_number }}
-      MANGO_VERSION_CODE: ${{ inputs.version || github.run_number }}
     steps:
       - uses: actions/checkout@v4
+      - name: Version
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then V="1.0.${{ github.run_number }}"; elif [[ "$V" != *.* ]]; then V="1.0.$V"; fi
+          IFS=. read -r A B C <<< "$V"; C=${C:-0}
+          # 1.0.N keeps code N (as before); later versions are A*10000 + B*100 + C
+          if [ "$A" = "1" ] && [ "$B" = "0" ]; then CODE=$C; else CODE=$((A*10000 + B*100 + C)); fi
+          echo "MANGO_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          echo "MANGO_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "Building $V ($CODE)"
       - name: Unpack source tree into the repo (one time)
         run: |
           if [ -f 1-src.zip ]; then
@@ -42,6 +49,11 @@ jobs:
             git commit -q -m "Mango branding, README, NOTICE, remove adult-content settings"
             git push origin HEAD:main
           fi
+      - name: Bundle the latest sources index
+        run: |
+          mkdir -p app/src/main/assets
+          curl -fsSL --retry 3 https://kotatsu-83g.pages.dev/kotatsu/kotatsu-parsers-redo.json \
+            -o app/src/main/assets/sources_index.json || echo "Sources index not bundled"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

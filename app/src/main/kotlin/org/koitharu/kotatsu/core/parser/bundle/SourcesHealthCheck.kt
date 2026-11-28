@@ -153,6 +153,7 @@ class SourcesHealthCheck @Inject constructor(
 
 	private fun saveDead(names: Set<String>) {
 		deadNames = names
+		ActiveParsers.onHiddenSourcesChanged()
 		state.edit { putStringSet(KEY_DEAD, names) }
 	}
 
