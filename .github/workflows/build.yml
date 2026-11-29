@@ -18,8 +18,9 @@ jobs:
           V="${{ inputs.version }}"
           if [ -z "$V" ]; then V="1.0.${{ github.run_number }}"; elif [[ "$V" != *.* ]]; then V="1.0.$V"; fi
           IFS=. read -r A B C <<< "$V"; C=${C:-0}
-          # 1.0.N keeps code N (as before); later versions are A*10000 + B*100 + C
-          if [ "$A" = "1" ] && [ "$B" = "0" ]; then CODE=$C; else CODE=$((A*10000 + B*100 + C)); fi
+          # 100000 + A*10000 + B*100 + C: above every code of the releases before the relaunch at 1.0.0,
+          # and the same formula the app uses to compare itself with the latest release
+          CODE=$((100000 + A*10000 + B*100 + C))
           echo "MANGO_VERSION_NAME=$V" >> "$GITHUB_ENV"
           echo "MANGO_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
           echo "Building $V ($CODE)"
@@ -71,6 +72,7 @@ jobs:
           echo "MANGO_KS_PASS=${{ secrets.MANGO_KS_PASS }}" >> $GITHUB_ENV
       - run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
+          export MANGO_SERVER_URL="${{ vars.MANGO_SERVER_URL }}"
           chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --console=plain
       - name: Verify APK
         run: |

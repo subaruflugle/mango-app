@@ -2,6 +2,23 @@
 <PreferenceScreen
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto">
+	<PreferenceCategory android:title="@string/mango_account">
+
+		<Preference
+			android:icon="@drawable/ic_user"
+			android:key="mango_account_pro"
+			android:summary="@string/mango_account_pro_summary"
+			android:title="@string/mango_account_pro" />
+
+		<Preference
+			android:icon="@drawable/ic_settings"
+			android:key="mango_admin"
+			android:summary="@string/mango_admin_panel_summary"
+			android:title="@string/mango_admin_panel"
+			app:isPreferenceVisible="false" />
+
+	</PreferenceCategory>
+
 	<PreferenceCategory android:title="@string/settings_group_reading">
 
 		<PreferenceScreen

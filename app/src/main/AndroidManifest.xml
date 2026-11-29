@@ -324,6 +324,16 @@
 			android:name="com.google.android.gms.ads.APPLICATION_ID"
 			android:value="${admobAppId}" />
 		<activity
+			android:name="org.koitharu.kotatsu.account.ui.MangoLoginActivity"
+			android:exported="false"
+			android:windowSoftInputMode="adjustResize" />
+		<activity
+			android:name="org.koitharu.kotatsu.account.ui.MangoProActivity"
+			android:exported="false" />
+		<activity
+			android:name="org.koitharu.kotatsu.account.ui.MangoAdminActivity"
+			android:exported="false" />
+		<activity
 			android:name="org.koitharu.kotatsu.extensions.ui.ExtensionsActivity"
 			android:exported="false"
 			android:label="@string/external_sources" />

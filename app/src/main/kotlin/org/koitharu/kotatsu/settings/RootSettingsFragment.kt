@@ -25,6 +25,9 @@ import org.koitharu.kotatsu.settings.search.SettingsSearchViewModel
 @AndroidEntryPoint
 class RootSettingsFragment : BasePreferenceFragment(0) {
 
+	@javax.inject.Inject
+	lateinit var mangoAccount: org.koitharu.kotatsu.account.MangoAccount
+
 	private val viewModel: RootSettingsViewModel by viewModels()
 	private val activityViewModel: SettingsSearchViewModel by activityViewModels()
 
@@ -40,6 +43,11 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		bindPreferenceSummary("notifications", R.string.new_chapters, R.string.suggestions)
 		bindPreferenceSummary("privacy", R.string.app_security, R.string.your_activity)
 		bindPreferenceSummary("network", R.string.mobile_data, R.string.proxy, R.string.dns_over_https)
+		// Mango: the control panel is only there for the admin
+		findPreference<Preference>("mango_admin")?.isVisible = mangoAccount.user?.isAdmin == true
+		findPreference<Preference>("mango_account_pro")?.summary = mangoAccount.user?.username
+			?.let { name -> if (org.koitharu.kotatsu.account.MangoAccount.isProNow) "$name · Pro" else name }
+			?: getString(R.string.mango_account_pro_summary)
 		findPreference<Preference>("about")?.summary = getString(R.string.app_version, BuildConfig.VERSION_NAME)
 		applyExpressiveIconBackgrounds()
 	}
@@ -64,6 +72,20 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		findPreference<Preference>(AppSettings.KEY_SUGGESTIONS)?.setSummary(
 			if (settings.isSuggestionsEnabled) R.string.enabled else R.string.disabled,
 		)
+	}
+
+	override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
+		"mango_account_pro" -> {
+			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.account.ui.MangoProActivity::class.java))
+			true
+		}
+
+		"mango_admin" -> {
+			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.account.ui.MangoAdminActivity::class.java))
+			true
+		}
+
+		else -> super.onPreferenceTreeClick(preference)
 	}
 
 	override fun setTitle(title: CharSequence?) {

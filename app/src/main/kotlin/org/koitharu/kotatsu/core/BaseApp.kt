@@ -73,6 +73,9 @@ open class BaseApp : Application(), Configuration.Provider {
 	lateinit var sourcesIndexSync: org.koitharu.kotatsu.core.parser.bundle.SourcesIndexSync
 
 	@Inject
+	lateinit var extensionsRuntime: dagger.Lazy<org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime>
+
+	@Inject
 	lateinit var sourcesHealthCheck: org.koitharu.kotatsu.core.parser.bundle.SourcesHealthCheck
 
 	@Inject
@@ -89,6 +92,8 @@ open class BaseApp : Application(), Configuration.Provider {
 
 	override fun onCreate() {
 		super.onCreate()
+		// Mango: a changed APK does not start
+		org.koitharu.kotatsu.account.MangoGuard.verifySignature(this)
 		PlatformRegistry.applicationContext = this // TODO replace with OkHttp.initialize
 		if (ACRA.isACRASenderServiceProcess()) {
 			return
@@ -98,6 +103,8 @@ open class BaseApp : Application(), Configuration.Provider {
 		sourcesIndexSync.start()
 		sourcesHealthCheck.start()
 		org.koitharu.kotatsu.core.ads.MangoAds.init(this)
+		// Mango: ready before any cover, page or download of an extension source asks for it
+		extensionsRuntime.get()
 		// The app process is the one that can hang, so ANR reporting is armed here. Everything else
 		// Sentry could do stays off; see SentryInitializer.
 		SentryInitializer.ensureInitialized(this, enableAnr = true)

@@ -117,6 +117,15 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	@Inject
 	lateinit var settings: AppSettings
 
+	@Inject
+	lateinit var mangoAccount: org.koitharu.kotatsu.account.MangoAccount
+
+	@Inject
+	@org.koitharu.kotatsu.core.network.BaseHttpClient
+	lateinit var mangoHttpClient: okhttp3.OkHttpClient
+
+	private var mangoBlockingDialog: androidx.appcompat.app.AlertDialog? = null
+
 	private val viewModel by viewModels<MainViewModel>()
 	private val searchSuggestionViewModel by viewModels<SearchSuggestionViewModel>()
 
@@ -144,6 +153,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
+		// Mango: an account is needed to use the app
+		if (!mangoAccount.isSignedIn) {
+			startActivity(Intent(this, org.koitharu.kotatsu.account.ui.MangoLoginActivity::class.java))
+			finish()
+			return
+		}
 		setContentView(ActivityMainBinding.inflate(layoutInflater))
 		setSupportActionBar(viewBinding.searchBar)
 		// What the floating bar covers reaches the lists as part of the bottom inset. See updateContainerBottomMargin
@@ -286,7 +301,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	private fun adjustAdBanner(fragment: Fragment) {
 		val banner = adBanner ?: return
-		val show = fragment is HistoryListFragment || fragment is org.koitharu.kotatsu.explore.ui.ExploreFragment
+		val show = !org.koitharu.kotatsu.account.MangoAccount.isProNow &&
+			(fragment is HistoryListFragment || fragment is org.koitharu.kotatsu.explore.ui.ExploreFragment)
 		if (show) {
 			org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, banner)
 		}
@@ -305,6 +321,79 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	private val adBannerHeight: Int
 		get() = adBanner?.takeIf { it.isVisible }?.height ?: 0
+
+	override fun onResume() {
+		super.onResume()
+		runMangoChecks()
+	}
+
+	override fun onStop() {
+		super.onStop()
+		// Mango: the progress goes to the account now and then
+		val account = mangoAccount
+		org.koitharu.kotatsu.core.util.ext.processLifecycleScope.launch { runCatching { account.uploadProgress() } }
+	}
+
+	/**
+	 * Mango: Pro is read again from the account; then the app stops for an update to install, or for an ad blocker
+	 * (Pro users have no ads, so nothing to block).
+	 */
+	private fun runMangoChecks() {
+		lifecycleScope.launch {
+			mangoAccount.refresh()
+			navigationDelegate.primaryFragment?.let { adjustAdBanner(it) }
+			val update = org.koitharu.kotatsu.account.MangoGuard.findUpdate(mangoHttpClient)
+			if (update != null) {
+				showMangoBlocking(
+					title = getString(R.string.mango_update_title),
+					message = getString(R.string.mango_update_message, update.versionName),
+					button = getString(R.string.mango_update_download),
+				) {
+					runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.apkUrl))) }
+				}
+				return@launch
+			}
+			if (!org.koitharu.kotatsu.account.MangoAccount.isProNow &&
+				org.koitharu.kotatsu.account.MangoGuard.isAdBlocked(this@MainActivity)
+			) {
+				showMangoBlocking(
+					title = getString(R.string.mango_adblock_title),
+					message = getString(R.string.mango_adblock_message),
+					button = getString(R.string.mango_close),
+				) {
+					finishAffinity()
+					android.os.Process.killProcess(android.os.Process.myPid())
+				}
+			} else {
+				mangoBlockingDialog?.dismiss()
+				mangoBlockingDialog = null
+			}
+		}
+	}
+
+	private fun showMangoBlocking(title: String, message: String, button: String, action: () -> Unit) {
+		if (mangoBlockingDialog?.isShowing == true) return
+		val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+			.setTitle(title)
+			.setMessage(message)
+			.setCancelable(false)
+			.setPositiveButton(button, null)
+			.create()
+		dialog.setOnShowListener {
+			// the dialog stays: the button does its thing and the app remains blocked
+			dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener { action() }
+		}
+		dialog.setOnKeyListener { _, keyCode, _ ->
+			if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+				finishAffinity()
+				true
+			} else {
+				false
+			}
+		}
+		mangoBlockingDialog = dialog
+		dialog.show()
+	}
 
 	override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
 		adjustAdBanner(fragment)

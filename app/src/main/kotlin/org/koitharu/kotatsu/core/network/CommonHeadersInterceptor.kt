@@ -80,6 +80,11 @@ class CommonHeadersInterceptor @Inject constructor(
 		if (http == null) {
 			return chain.proceed(request.newBuilder().headers(headersBuilder.build()).build())
 		}
+		// a page image: asked for exactly as Mihon does, with the source's own image request
+		if (request.method == "GET" && request.header(CommonHeaders.ACCEPT)?.startsWith(PAGE_ACCEPT) == true) {
+			val page = org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaRepository.pageFor(request.url.toString())
+			return kotlinx.coroutines.runBlocking { http.getImage(page) }
+		}
 		headersBuilder.mergeWith(http.headers, replaceExisting = false)
 		val newRequest = request.newBuilder().headers(headersBuilder.build()).build()
 		return http.client.newCall(newRequest).execute()
@@ -108,5 +113,9 @@ class CommonHeadersInterceptor @Inject constructor(
 	) : Chain by delegate {
 
 		override fun request(): Request = request
+	}
+
+	private companion object {
+		const val PAGE_ACCEPT = "image/webp,image/png"
 	}
 }

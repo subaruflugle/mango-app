@@ -1,0 +1,14 @@
+name = "mango-accounts"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "STORE"
+class_name = "Store"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Store"]
+
+# ADMIN_PASSWORD is a secret, set by the deploy workflow from the GitHub secret of the same name.

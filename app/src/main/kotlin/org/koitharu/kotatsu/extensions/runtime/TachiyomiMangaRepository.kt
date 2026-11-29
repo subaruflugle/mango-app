@@ -141,6 +141,7 @@ class TachiyomiMangaRepository(
 		}
 		withSource { catalogue.getPageList(sChapter) }.mapIndexed { index, page ->
 			val imageUrl = page.imageUrl
+			if (!imageUrl.isNullOrEmpty()) remember(page)
 			MangaPage(
 				id = uid("${chapter.url}|$index"),
 				url = if (imageUrl.isNullOrEmpty()) "$PAGE_PREFIX$index|${page.url}" else imageUrl,
@@ -154,7 +155,12 @@ class TachiyomiMangaRepository(
 		if (!page.url.startsWith(PAGE_PREFIX)) return page.url
 		val (index, url) = page.url.removePrefix(PAGE_PREFIX).split('|', limit = 2)
 		val http = catalogue as? HttpSource ?: return url
-		return withContext(Dispatchers.IO) { withSource { http.getImageUrl(Page(index.toInt(), url)) } }
+		return withContext(Dispatchers.IO) {
+			withSource {
+				val p = Page(index.toInt(), url)
+				http.getImageUrl(p).also { p.imageUrl = it; remember(p) }
+			}
+		}
 	}
 
 	override suspend fun getRelatedMangaImpl(seed: Manga): List<Manga> = emptyList()
@@ -227,7 +233,23 @@ class TachiyomiMangaRepository(
 		return h
 	}
 
-	private companion object {
-		const val PAGE_PREFIX = "tachiyomi-page:"
+	companion object {
+		private const val PAGE_PREFIX = "tachiyomi-page:"
+
+		/**
+		 * The source's own page for an image url, so the image is fetched the way the source asks for it (its
+		 * referer and headers), when reading as when downloading.
+		 */
+		private val pages = object : LinkedHashMap<String, Page>(256, 0.75f, true) {
+			override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Page>?) = size > 2000
+		}
+
+		private fun remember(page: Page) {
+			val url = page.imageUrl ?: return
+			synchronized(pages) { pages[url] = page }
+		}
+
+		fun pageFor(imageUrl: String): Page = synchronized(pages) { pages[imageUrl] }
+			?: Page(0, "", imageUrl)
 	}
 }

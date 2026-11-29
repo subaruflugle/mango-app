@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/scrollView"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:fillViewport="true">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="vertical"
+		android:padding="@dimen/screen_padding">
+
+		<ImageView
+			android:layout_width="96dp"
+			android:layout_height="96dp"
+			android:layout_gravity="center_horizontal"
+			android:importantForAccessibility="no"
+			android:src="@mipmap/ic_launcher" />
+
+		<TextView
+			android:id="@+id/textView_title"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:gravity="center_horizontal"
+			android:text="@string/mango_sign_in"
+			android:textAppearance="?textAppearanceHeadlineSmall" />
+
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:gravity="center_horizontal"
+			android:text="@string/mango_sign_in_summary"
+			android:textAppearance="?textAppearanceBodyMedium" />
+
+		<com.google.android.material.textfield.TextInputLayout
+			android:id="@+id/layout_username"
+			style="?textInputOutlinedStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="24dp"
+			android:hint="@string/mango_username"
+			app:errorIconDrawable="@null">
+
+			<com.google.android.material.textfield.TextInputEditText
+				android:id="@+id/edit_username"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:autofillHints="username"
+				android:imeOptions="actionNext"
+				android:inputType="text"
+				android:maxLength="32"
+				android:singleLine="true" />
+
+		</com.google.android.material.textfield.TextInputLayout>
+
+		<com.google.android.material.textfield.TextInputLayout
+			android:id="@+id/layout_password"
+			style="?textInputOutlinedStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:hint="@string/password"
+			app:endIconMode="password_toggle"
+			app:errorIconDrawable="@null">
+
+			<com.google.android.material.textfield.TextInputEditText
+				android:id="@+id/edit_password"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:autofillHints="password"
+				android:imeOptions="actionDone"
+				android:inputType="textPassword"
+				android:maxLength="128"
+				android:singleLine="true" />
+
+		</com.google.android.material.textfield.TextInputLayout>
+
+		<TextView
+			android:id="@+id/textView_error"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:gravity="center_horizontal"
+			android:textAppearance="?textAppearanceBodyMedium"
+			android:textColor="?colorError"
+			android:visibility="gone" />
+
+		<com.google.android.material.progressindicator.LinearProgressIndicator
+			android:id="@+id/progressBar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:indeterminate="true"
+			android:visibility="invisible" />
+
+		<Button
+			android:id="@+id/button_sign_in"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:text="@string/mango_sign_in" />
+
+		<Button
+			android:id="@+id/button_switch"
+			style="?borderlessButtonStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:text="@string/mango_no_account" />
+
+	</LinearLayout>
+
+</ScrollView>

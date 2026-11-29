@@ -25,6 +25,12 @@ object MangoAds {
 
 	/** Puts a banner as wide as the screen into [container] (once) and loads it. */
 	fun showBanner(activity: Activity, container: FrameLayout) {
+		if (org.koitharu.kotatsu.account.MangoAccount.isProNow) {
+			// Pro: no ads
+			destroy(container)
+			container.visibility = android.view.View.GONE
+			return
+		}
 		if (container.childCount > 0) return
 		runCatching {
 			val adView = AdView(activity)
