@@ -97,6 +97,7 @@ open class BaseApp : Application(), Configuration.Provider {
 		parsersUpdater.start(this)
 		sourcesIndexSync.start()
 		sourcesHealthCheck.start()
+		org.koitharu.kotatsu.core.ads.MangoAds.init(this)
 		// The app process is the one that can hang, so ANR reporting is armed here. Everything else
 		// Sentry could do stays off; see SentryInitializer.
 		SentryInitializer.ensureInitialized(this, enableAnr = true)

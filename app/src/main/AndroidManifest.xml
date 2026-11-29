@@ -320,6 +320,9 @@
 		<activity
 			android:name="org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogActivity"
 			android:label="@string/sources_catalog" />
+		<meta-data
+			android:name="com.google.android.gms.ads.APPLICATION_ID"
+			android:value="${admobAppId}" />
 		<activity
 			android:name="org.koitharu.kotatsu.extensions.ui.ExtensionsActivity"
 			android:exported="false"

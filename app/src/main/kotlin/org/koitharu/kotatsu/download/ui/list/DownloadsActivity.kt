@@ -43,6 +43,11 @@ class DownloadsActivity : BaseActivity<ActivityDownloadsBinding>(),
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		setContentView(ActivityDownloadsBinding.inflate(layoutInflater))
+		// Mango: AdMob banner at the bottom; the list keeps clear of it
+		org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, viewBinding.adBanner)
+		viewBinding.adBanner.addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+			if (bottom - top != oldBottom - oldTop) v.requestApplyInsets()
+		}
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 		val downloadsAdapter = DownloadsAdapter(this, this)
 		val decoration = TypedListSpacingDecoration(this, false)
@@ -70,10 +75,11 @@ class DownloadsActivity : BaseActivity<ActivityDownloadsBinding>(),
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
 		val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+		viewBinding.adBanner.updatePadding(bottom = bars.bottom)
 		viewBinding.recyclerView.updatePadding(
 			left = bars.left,
 			right = bars.right,
-			bottom = bars.bottom,
+			bottom = maxOf(bars.bottom, viewBinding.adBanner.height),
 		)
 		viewBinding.appbar.updatePadding(
 			left = bars.left,

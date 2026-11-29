@@ -162,6 +162,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 			fragmentManager = supportFragmentManager,
 			settings = settings,
 		)
+		setUpAdBanner()
 		navigationDelegate.addOnFragmentChangedListener(this)
 		navigationDelegate.onCreate(this, savedInstanceState)
 		viewBinding.textViewTitle?.let { tv ->
@@ -256,7 +257,57 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		navigationDelegate.syncSelectedItem()
 	}
 
+	/** Mango: AdMob banner just above the bottom bar, on History and Sources only. */
+	private var adBanner: android.widget.FrameLayout? = null
+
+	private fun setUpAdBanner() {
+		val root = viewBinding.root as? androidx.coordinatorlayout.widget.CoordinatorLayout ?: return
+		val banner = android.widget.FrameLayout(this)
+		banner.id = View.generateViewId()
+		banner.isVisible = false
+		val nav = viewBinding.bottomNav
+		val params = androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams(
+			androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams.MATCH_PARENT,
+			androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams.WRAP_CONTENT,
+		)
+		if (nav != null) {
+			params.anchorId = nav.id
+			params.anchorGravity = android.view.Gravity.TOP
+			params.gravity = android.view.Gravity.TOP
+		} else {
+			params.gravity = android.view.Gravity.BOTTOM
+		}
+		root.addView(banner, params)
+		banner.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+			if (bottom - top != oldBottom - oldTop) updateContainerBottomMargin()
+		}
+		adBanner = banner
+	}
+
+	private fun adjustAdBanner(fragment: Fragment) {
+		val banner = adBanner ?: return
+		val show = fragment is HistoryListFragment || fragment is org.koitharu.kotatsu.explore.ui.ExploreFragment
+		if (show) {
+			org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, banner)
+		}
+		if (banner.isVisible != show) {
+			banner.isVisible = show
+			// the "continue" button sits above the banner while it is there
+			viewBinding.fab?.let { fab ->
+				(fab.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)?.let {
+					it.anchorId = if (show) banner.id else (viewBinding.bottomNav?.id ?: View.NO_ID)
+					fab.layoutParams = it
+				}
+			}
+			updateContainerBottomMargin()
+		}
+	}
+
+	private val adBannerHeight: Int
+		get() = adBanner?.takeIf { it.isVisible }?.height ?: 0
+
 	override fun onFragmentChanged(fragment: Fragment, fromUser: Boolean) {
+		adjustAdBanner(fragment)
 		adjustFabVisibility(topFragment = fragment)
 		adjustAppbar(topFragment = fragment)
 		// The search bar is shared by every section, so tell it which one it now belongs to: on History
@@ -568,7 +619,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		val bottomNavBar = viewBinding.bottomNav ?: return
 		val isFloating = settings.isFloatingNavBar
 		val isUp = bottomNavBar.isPinned && bottomNavBar.isShownOrShowing
-		val newMargin = if (isUp && !isFloating) bottomNavBar.height else 0
+		val newMargin = (if (isUp && !isFloating) bottomNavBar.height else 0) + if (isFloating) 0 else adBannerHeight
 		with(viewBinding.container) {
 			val params = layoutParams as MarginLayoutParams
 			if (params.bottomMargin != newMargin) {
@@ -576,7 +627,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 				layoutParams = params
 			}
 		}
-		val cover = if (isUp && isFloating) bottomNavBar.height + bottomNavBar.marginBottom else 0
+		val cover = (if (isUp && isFloating) bottomNavBar.height + bottomNavBar.marginBottom else 0) +
+			if (isFloating) adBannerHeight else 0
 		if (cover != floatingNavCover) {
 			floatingNavCover = cover
 			viewBinding.container.requestApplyInsets()
