@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
@@ -87,7 +86,7 @@ class ExtensionsHealth @Inject constructor(
 		repeat(ATTEMPTS) { attempt ->
 			val result = withTimeoutOrNull(TIMEOUT_MS) {
 				try {
-					runInterruptible { source.getPopularManga(1) }
+					source.getPopularManga(1)
 					true
 				} catch (e: CancellationException) {
 					throw e
