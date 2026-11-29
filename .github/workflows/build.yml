@@ -6,6 +6,11 @@ on:
         description: "Version, e.g. 1.1.1 (a bare number N means 1.0.N). Leave empty to use the run number."
         required: false
         default: ""
+      publish:
+        description: "Publish a GitHub release (off: only a test build)"
+        type: boolean
+        required: false
+        default: true
 permissions:
   contents: write
 jobs:
@@ -86,6 +91,7 @@ jobs:
           name: Mango-apk
           path: Mango.apk
       - name: Publish release
+        if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create v${{ env.MANGO_VERSION_NAME }} Mango.apk --title "Mango ${{ env.MANGO_VERSION_NAME }}" --notes "Mango release build"
