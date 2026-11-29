@@ -1249,4 +1249,21 @@ Optional — skip it and you appear as anon.</string>
 	<string name="sources_updated">Manga sources updated</string>
     <string name="about_attribution_title">Open source license</string>
     <string name="about_attribution_text">Mango is based on Kotatsu-Redo, a fork of Kotatsu by Koitharu and contributors. Copyright (C) Koitharu and the Kotatsu and Kotatsu-Redo contributors. Licensed under the GNU General Public License v3.0 (see the LICENSE file in the source code). Source: github.com/subaruflugle/mango-app. This program comes with no warranty.</string>
+	<!-- Mango: external sources -->
+	<string name="external_sources">External sources</string>
+	<string name="external_sources_summary">Install Mihon / Tachiyomi extensions from repositories</string>
+	<string name="external_add_repo">Add repository</string>
+	<string name="external_add_repo_summary">Paste the link of an extension repository (index.pb, repo.json or index.min.json), like in Mihon</string>
+	<string name="external_repo_added">%1$s added: %2$d extensions</string>
+	<string name="external_repo_error">Could not load: %s</string>
+	<string name="external_install">Install</string>
+	<string name="external_installed">Installed</string>
+	<string name="external_uninstall_confirm">Uninstall this extension?</string>
+	<string name="external_remove_repo_confirm">Remove this repository from the list?</string>
+	<string name="external_allow_install">Allow Mango to install apps, then press Install again</string>
+	<string name="external_empty">No repositories. Tap Add repository and paste a link</string>
+	<plurals name="external_extensions_count">
+		<item quantity="one">%d extension</item>
+		<item quantity="other">%d extensions</item>
+	</plurals>
 </resources>

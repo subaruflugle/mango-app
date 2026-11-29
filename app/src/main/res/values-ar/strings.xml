@@ -1238,4 +1238,25 @@
 		<item quantity="many">%1$d صفحة</item>
 		<item quantity="other">%1$d صفحة</item>
 	</plurals>
+	<!-- Mango: external sources -->
+	<string name="external_sources">مصادر خارجية</string>
+	<string name="external_sources_summary">ثبّت إضافات Mihon / Tachiyomi من المستودعات</string>
+	<string name="external_add_repo">إضافة مستودع</string>
+	<string name="external_add_repo_summary">الصق رابط مستودع الإضافات (index.pb أو repo.json أو index.min.json) زي Mihon</string>
+	<string name="external_repo_added">تمت إضافة %1$s: %2$d إضافة</string>
+	<string name="external_repo_error">تعذّر التحميل: %s</string>
+	<string name="external_install">تثبيت</string>
+	<string name="external_installed">مثبّتة</string>
+	<string name="external_uninstall_confirm">إلغاء تثبيت هذه الإضافة؟</string>
+	<string name="external_remove_repo_confirm">إزالة هذا المستودع من القائمة؟</string>
+	<string name="external_allow_install">اسمح لـ Mango بتثبيت التطبيقات، ثم اضغط تثبيت مرة أخرى</string>
+	<string name="external_empty">لا توجد مستودعات. اضغط إضافة مستودع والصق الرابط</string>
+	<plurals name="external_extensions_count">
+		<item quantity="zero">%d إضافة</item>
+		<item quantity="one">إضافة واحدة</item>
+		<item quantity="two">إضافتان</item>
+		<item quantity="few">%d إضافات</item>
+		<item quantity="many">%d إضافة</item>
+		<item quantity="other">%d إضافة</item>
+	</plurals>
 </resources>

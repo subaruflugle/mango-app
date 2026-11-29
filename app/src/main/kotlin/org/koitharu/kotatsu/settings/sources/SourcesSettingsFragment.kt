@@ -75,6 +75,11 @@ class SourcesSettingsFragment : BasePreferenceFragment(R.string.remote_sources),
 			true
 		}
 
+		"external_sources" -> {
+			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.extensions.ui.ExtensionsActivity::class.java))
+			true
+		}
+
 		AppSettings.KEY_HANDLE_LINKS -> {
 			viewModel.setLinksEnabled((preference as TwoStatePreference).isChecked)
 			true

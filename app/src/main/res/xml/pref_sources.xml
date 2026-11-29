@@ -29,6 +29,13 @@
 		android:persistent="false"
 		android:title="@string/sources_catalog" />
 
+	<Preference
+		android:icon="@drawable/ic_open_external"
+		android:key="external_sources"
+		android:persistent="false"
+		android:summary="@string/external_sources_summary"
+		android:title="@string/external_sources" />
+
 	<SwitchPreferenceCompat
 		android:defaultValue="false"
 		android:icon="@drawable/ic_check"
