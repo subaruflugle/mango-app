@@ -44,6 +44,11 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 	@Inject
 	lateinit var runtime: ExtensionsRuntime
 
+	@Inject
+	lateinit var health: org.koitharu.kotatsu.extensions.runtime.ExtensionsHealth
+
+	private var isChecking = false
+
 	private val adapter = SourcesAdapter()
 
 	/** Everything installed; the chips pick what is shown. */
@@ -87,15 +92,24 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 			.build()
 	}
 
-	private fun load() {
+	private fun load(check: Boolean = true) {
 		viewBinding.progressBar.isVisible = adapter.itemCount == 0
 		lifecycleScope.launch {
+			val extensions = withContext(Dispatchers.Default) {
+				runCatching { runtime.installed() }.getOrDefault(emptyList())
+			}
 			val items = withContext(Dispatchers.Default) {
-				runCatching { runtime.installed() }.getOrDefault(emptyList()).flatMap { ext ->
-					if (ext.error != null) {
-						listOf(Item(0L, ext.name, ext.error, ext.pkg, ext.name, null, isBroken = true))
+				extensions.flatMap { ext ->
+					if (health.isExtensionBroken(ext)) {
+						// does not work: shown greyed out at the end with a button to remove it
+						listOf(
+							Item(
+								0L, ext.name, getString(R.string.external_broken), ext.pkg, ext.name, null,
+								isBroken = true,
+							),
+						)
 					} else {
-						ext.sources.map { src ->
+						ext.sources.filterNot { health.isBroken(ext, it.id) }.map { src ->
 							Item(
 								id = src.id,
 								title = src.name,
@@ -115,6 +129,19 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 			if (filterPkg != null && items.none { it.pkg == filterPkg }) filterPkg = null
 			viewBinding.progressBar.isVisible = false
 			applyFilter()
+			if (check && !isChecking && extensions.isNotEmpty()) {
+				isChecking = true
+				val changed = runCatching { health.check(extensions) }.getOrDefault(false)
+				isChecking = false
+				if (changed) load(check = false)
+			}
+		}
+	}
+
+	private fun uninstall(pkg: String) {
+		try {
+			startActivity(Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:$pkg")))
+		} catch (_: android.content.ActivityNotFoundException) {
 		}
 	}
 
@@ -208,8 +235,11 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 			binding.textViewSummary.text = item.summary
 			binding.imageViewIcon.setImageDrawable(runtime.loadIcon(item.pkg))
 			binding.progressBar.isVisible = false
-			binding.buttonAction.isVisible = false
-			binding.root.alpha = if (item.isBroken) 0.5f else 1f
+			binding.buttonAction.isVisible = item.isBroken
+			binding.buttonAction.setText(R.string.delete)
+			binding.buttonAction.setOnClickListener { uninstall(item.pkg) }
+			binding.textViewTitle.alpha = if (item.isBroken) 0.5f else 1f
+			binding.textViewSummary.alpha = if (item.isBroken) 0.5f else 1f
 			binding.root.isClickable = !item.isBroken
 			binding.root.setBackgroundResource(
 				obtainStyledAttributes(intArrayOf(android.R.attr.selectableItemBackground)).run {

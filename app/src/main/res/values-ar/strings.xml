@@ -1253,6 +1253,7 @@
 	<string name="external_installed_sources">المثبتات</string>
 	<string name="external_installed_empty">لا توجد إضافات مثبتة بعد. افتح المصادر الخارجية واختر اللغة وثبّت إضافة</string>
 	<string name="external_all_extensions">كل الإضافات</string>
+	<string name="external_broken">لا يعمل، احذفه</string>
 	<string name="external_updates">تحديثات</string>
 	<string name="external_empty">لا توجد مستودعات. اضغط إضافة مستودع والصق الرابط</string>
 	<plurals name="external_extensions_count">

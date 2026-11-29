@@ -52,18 +52,34 @@ class TachiyomiMangaRepository(
 		}.getOrDefault(EnumSet.of(SortOrder.POPULARITY))
 
 	override val filterCapabilities: MangaListFilterCapabilities
-		get() = MangaListFilterCapabilities(isSearchSupported = true)
+		get() = MangaListFilterCapabilities(
+			isMultipleTagsSupported = true,
+			isTagsExclusionSupported = true,
+			isSearchSupported = true,
+			isSearchWithFiltersSupported = true,
+		)
 
 	override var defaultSortOrder: SortOrder
 		get() = SortOrder.POPULARITY
 		set(value) = Unit
 
-	override suspend fun getFilterOptions(): MangaListFilterOptions = MangaListFilterOptions()
+	override suspend fun getFilterOptions(): MangaListFilterOptions = withContext(Dispatchers.IO) {
+		MangaListFilterOptions(
+			availableTags = runCatching { TachiyomiFilters.toTags(catalogue.getFilterList(), source) }
+				.getOrDefault(emptySet()),
+		)
+	}
 
 	override suspend fun getList(offset: Int, order: SortOrder?, filter: MangaListFilter?): List<Manga> =
 		withContext(Dispatchers.IO) {
 			val query = filter?.query?.trim().orEmpty()
+			// the source's own filters, chosen as tags in Mango's filter sheet
+			val filterList = filter?.takeIf { it.tags.isNotEmpty() || it.tagsExclude.isNotEmpty() }?.let { f ->
+				runCatching { catalogue.getFilterList() }.getOrNull()?.takeIf { TachiyomiFilters.apply(it, f) }
+			}
 			val mode = when {
+				filterList != null && filter != null -> "filter:$query:" +
+					filter.tags.joinToString(",") { it.key } + "|" + filter.tagsExclude.joinToString(",") { it.key }
 				query.isNotEmpty() -> "search:$query"
 				order == SortOrder.UPDATED -> "latest"
 				else -> "popular"
@@ -77,6 +93,7 @@ class TachiyomiMangaRepository(
 			val page = state.nextPage
 			val result = withSource {
 				when {
+					filterList != null -> catalogue.getSearchManga(page, query, filterList)
 					query.isNotEmpty() -> catalogue.getSearchManga(page, query, catalogue.getFilterList())
 					order == SortOrder.UPDATED -> catalogue.getLatestUpdates(page)
 					else -> catalogue.getPopularManga(page)

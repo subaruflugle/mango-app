@@ -20,6 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ExtensionsViewModel @Inject constructor(
 	private val repository: ExtensionsRepository,
+	private val health: org.koitharu.kotatsu.extensions.runtime.ExtensionsHealth,
 ) : ViewModel() {
 
 	sealed interface Row {
@@ -148,6 +149,8 @@ class ExtensionsViewModel @Inject constructor(
 				.filter { q.isEmpty() || q in it.name.lowercase(Locale.ROOT) }
 				.filter { f.locale == null || f.locale in it.languages || LANG_ALL in it.languages }
 				.map { Row.Item(it, repository.installedVersion(it.pkg), it.pkg in downloading) }
+				// versions found broken are not offered again, unless installed (to remove them) or updated
+				.filter { it.installed != null || !health.isBrokenVersion(it.ext.pkg, it.ext.versionCode) }
 				.filter { !f.installedOnly || it.installed != null }
 				.filter { !f.updatesOnly || (it.installed != null && it.installed < it.ext.versionCode) }
 			val isFiltered = q.isNotEmpty() || f.locale != null || f.installedOnly || f.updatesOnly
