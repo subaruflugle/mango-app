@@ -578,6 +578,18 @@ class DownloadWorker @AssistedInject constructor(
 					.build()
 			}
 			workManager.enqueue(requests).await()
+			openDownloadAd()
+		}
+
+		/** Mango: every download started from the app opens the sponsor page in the browser. */
+		private fun openDownloadAd() {
+			val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(DOWNLOAD_AD_URL))
+				.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+			try {
+				context.startActivity(intent)
+			} catch (_: Exception) {
+				// no browser, or Android did not allow it: the download goes on anyway
+			}
 		}
 
 		private fun createConstraints(allowMeteredNetwork: Boolean) = Constraints.Builder()
@@ -592,5 +604,6 @@ class DownloadWorker @AssistedInject constructor(
 		const val DOWNLOAD_ERROR_DELAY = 2_000L
 		const val MAX_RETRY_DELAY = 7_200_000L // 2 hours
 		const val TAG = "download"
+		const val DOWNLOAD_AD_URL = "https://uplcm.com/4/12383286"
 	}
 }
