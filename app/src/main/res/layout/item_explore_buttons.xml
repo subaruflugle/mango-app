@@ -38,11 +38,27 @@
 		android:text="@string/downloads"
 		app:icon="@drawable/ic_download" />
 
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/button_installed_sources"
+		style="@style/Widget.Kotatsu.ExploreButton"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:text="@string/external_installed_sources"
+		app:icon="@drawable/ic_manga_source" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/button_external_sources"
+		style="@style/Widget.Kotatsu.ExploreButton"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:text="@string/external_sources"
+		app:icon="@drawable/ic_download" />
+
 	<androidx.constraintlayout.helper.widget.Flow
 		android:id="@+id/flow"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		app:constraint_referenced_ids="button_local,button_bookmarks,button_random,button_downloads"
+		app:constraint_referenced_ids="button_local,button_bookmarks,button_random,button_downloads,button_installed_sources,button_external_sources"
 		app:flow_horizontalGap="12dp"
 		app:flow_maxElementsWrap="@integer/explore_buttons_columns"
 		app:flow_verticalGap="8dp"

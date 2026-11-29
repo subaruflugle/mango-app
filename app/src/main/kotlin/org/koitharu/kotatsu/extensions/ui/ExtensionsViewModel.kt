@@ -42,6 +42,18 @@ class ExtensionsViewModel @Inject constructor(
 	private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 4)
 	val events = _events.asSharedFlow()
 
+	/** What the chips show: the chosen language, the languages there are, and the checked filters. */
+	data class Filter(
+		val locale: String?,
+		val locales: List<String>,
+		val installedOnly: Boolean,
+		val updatesOnly: Boolean,
+	)
+
+	private val _filter = MutableStateFlow(Filter(null, emptyList(), installedOnly = false, updatesOnly = false))
+	val filter = _filter.asStateFlow()
+	private var isLocaleChosen = false
+
 	private var repos: List<ExtensionRepo> = emptyList()
 	private var query: String = ""
 	private val downloading = HashSet<String>()
@@ -62,6 +74,22 @@ class ExtensionsViewModel @Inject constructor(
 	/** Installed state changes outside the app (installer, uninstall), so it is read again on every return. */
 	fun refreshInstalled() {
 		viewModelScope.launch(Dispatchers.Default) { publish() }
+	}
+
+	fun setLocale(value: String?) {
+		isLocaleChosen = true
+		_filter.value = _filter.value.copy(locale = value)
+		refreshInstalled()
+	}
+
+	fun setInstalledOnly(value: Boolean) {
+		_filter.value = _filter.value.copy(installedOnly = value, updatesOnly = if (value) false else _filter.value.updatesOnly)
+		refreshInstalled()
+	}
+
+	fun setUpdatesOnly(value: Boolean) {
+		_filter.value = _filter.value.copy(updatesOnly = value, installedOnly = if (value) false else _filter.value.installedOnly)
+		refreshInstalled()
 	}
 
 	fun setQuery(value: String) {
@@ -111,17 +139,41 @@ class ExtensionsViewModel @Inject constructor(
 	}
 
 	private fun publish() {
+		updateLocales()
+		val f = _filter.value
 		val q = query.lowercase(Locale.ROOT)
 		val result = ArrayList<Row>()
 		for (repo in repos) {
-			val items = repo.extensions.filter { q.isEmpty() || q in it.name.lowercase(Locale.ROOT) }
-			if (q.isNotEmpty() && items.isEmpty()) continue
+			val items = repo.extensions
+				.filter { q.isEmpty() || q in it.name.lowercase(Locale.ROOT) }
+				.filter { f.locale == null || f.locale in it.languages || LANG_ALL in it.languages }
+				.map { Row.Item(it, repository.installedVersion(it.pkg), it.pkg in downloading) }
+				.filter { !f.installedOnly || it.installed != null }
+				.filter { !f.updatesOnly || (it.installed != null && it.installed < it.ext.versionCode) }
+			val isFiltered = q.isNotEmpty() || f.locale != null || f.installedOnly || f.updatesOnly
+			if (isFiltered && items.isEmpty()) continue
 			result += Row.Header(repo)
 			// Installed and updatable first, then the rest by name
-			items.map { Row.Item(it, repository.installedVersion(it.pkg), it.pkg in downloading) }
-				.sortedBy { if (it.installed == null) 1 else 0 }
-				.forEach { result += it }
+			items.sortedBy { if (it.installed == null) 1 else 0 }.forEach { result += it }
 		}
 		_rows.value = result
+	}
+
+	/** Languages found in the repositories; the first time, the app's own language is picked if there is one. */
+	private fun updateLocales() {
+		val all = repos.flatMapTo(HashSet()) { r -> r.extensions.flatMap { it.languages } }
+		all.remove(LANG_ALL)
+		all.remove("")
+		val locales = all.sorted()
+		var locale = _filter.value.locale
+		if (!isLocaleChosen && locale == null && locales.isNotEmpty()) {
+			val own = Locale.getDefault().language
+			if (own in locales) locale = own
+		}
+		_filter.value = _filter.value.copy(locales = locales, locale = locale)
+	}
+
+	private companion object {
+		const val LANG_ALL = "all"
 	}
 }

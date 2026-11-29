@@ -325,6 +325,10 @@
 			android:exported="false"
 			android:label="@string/external_sources" />
 		<activity
+			android:name="org.koitharu.kotatsu.extensions.ui.InstalledSourcesActivity"
+			android:exported="false"
+			android:label="@string/external_installed_sources" />
+		<activity
 			android:name="org.koitharu.kotatsu.scrobbling.kitsu.ui.KitsuAuthActivity"
 			android:exported="false"
 			android:label="@string/kitsu"

@@ -27,7 +27,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
+import androidx.appcompat.widget.PopupMenu
+import com.google.android.material.chip.Chip
 import org.koitharu.kotatsu.core.ui.BaseActivity
+import org.koitharu.kotatsu.core.ui.widgets.ChipsView
+import org.koitharu.kotatsu.core.ui.widgets.ChipsView.ChipModel
+import org.koitharu.kotatsu.core.util.LocaleComparator
+import org.koitharu.kotatsu.core.util.ext.getDisplayName
+import org.koitharu.kotatsu.core.util.ext.toLocale
 import org.koitharu.kotatsu.databinding.ActivityExtensionsBinding
 import org.koitharu.kotatsu.extensions.data.ExtensionRepo
 import org.koitharu.kotatsu.extensions.data.RemoteExtension
@@ -36,7 +43,7 @@ import javax.inject.Inject
 
 /** Mango: external sources, Mihon/Tachiyomi extensions installed from extension repositories. */
 @AndroidEntryPoint
-class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>() {
+class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>(), ChipsView.OnChipClickListener {
 
 	@Inject
 	lateinit var coil: ImageLoader
@@ -51,6 +58,7 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>() {
 		viewBinding.recyclerView.adapter = adapter
 		viewBinding.fabAdd.setOnClickListener { showAddRepoDialog() }
 		addMenuProvider(SearchMenu())
+		viewBinding.chipsFilter.onChipClickListener = this
 		lifecycleScope.launch {
 			repeatOnLifecycle(Lifecycle.State.STARTED) {
 				launch {
@@ -66,6 +74,7 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>() {
 					}
 				}
 				launch { viewModel.events.collect(::onEvent) }
+				launch { viewModel.filter.collect(::updateChips) }
 			}
 		}
 	}
@@ -91,6 +100,54 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>() {
 
 	private val Int.dp: Int
 		get() = (this * resources.displayMetrics.density).toInt()
+
+	override fun onChipClick(chip: Chip, data: Any?) {
+		when (data) {
+			CHIP_INSTALLED -> viewModel.setInstalledOnly(!chip.isChecked)
+			CHIP_UPDATES -> viewModel.setUpdatesOnly(!chip.isChecked)
+			else -> showLocalesMenu(chip)
+		}
+	}
+
+	/** Same chips as the sources catalog: the language first, then what to show. */
+	private fun updateChips(filter: ExtensionsViewModel.Filter) {
+		viewBinding.chipsFilter.setChips(
+			listOf(
+				ChipModel(
+					title = filter.locale?.toLocale().getDisplayName(this),
+					icon = R.drawable.ic_language,
+					isDropdown = true,
+				),
+				ChipModel(
+					title = getString(R.string.external_installed),
+					isChecked = filter.installedOnly,
+					data = CHIP_INSTALLED,
+				),
+				ChipModel(
+					title = getString(R.string.external_updates),
+					icon = R.drawable.ic_updated,
+					isChecked = filter.updatesOnly,
+					data = CHIP_UPDATES,
+				),
+			),
+		)
+	}
+
+	private fun showLocalesMenu(anchor: View) {
+		val locales = ArrayList<Pair<String?, java.util.Locale?>>()
+		locales += null to null
+		viewModel.filter.value.locales.mapTo(locales) { it to it.toLocale() }
+		locales.sortWith(compareBy(nullsFirst(LocaleComparator())) { it.second })
+		val menu = PopupMenu(this, anchor)
+		for ((i, lc) in locales.withIndex()) {
+			menu.menu.add(Menu.NONE, Menu.NONE, i, lc.second.getDisplayName(this))
+		}
+		menu.setOnMenuItemClickListener {
+			viewModel.setLocale(locales.getOrNull(it.order)?.first)
+			true
+		}
+		menu.show()
+	}
 
 	private fun onEvent(event: ExtensionsViewModel.Event) {
 		when (event) {
@@ -174,6 +231,11 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>() {
 				val url = input.text.toString().trim()
 				if (url.isNotEmpty()) viewModel.addRepo(url)
 			}.show()
+	}
+
+	private companion object {
+		const val CHIP_INSTALLED = "installed"
+		const val CHIP_UPDATES = "updates"
 	}
 
 	private inner class SearchMenu : MenuProvider, SearchView.OnQueryTextListener {

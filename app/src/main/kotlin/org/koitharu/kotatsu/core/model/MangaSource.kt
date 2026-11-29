@@ -39,6 +39,7 @@ fun MangaSource(name: String?): MangaSource {
 		LocalMangaSource.name -> return LocalMangaSource
 		TestMangaSource.name -> return TestMangaSource
 	}
+	org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource.fromName(name)?.let { return it }
 	if (name.startsWith("content:")) {
 		val parts = name.substringAfter(':').splitTwoParts('/') ?: return UnknownMangaSource
 		return ExternalMangaSource(packageName = parts.first, authority = parts.second)
@@ -91,6 +92,11 @@ fun MangaSource.getSummary(context: Context): String? = when (val source = unwra
 
 	is ExternalMangaSource -> context.getString(R.string.external_source)
 
+	is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource -> org.koitharu.kotatsu.extensions.runtime
+		.ExtensionsRuntime.instance?.cachedSource(source.sourceId)?.lang
+		?.let { context.getString(R.string.external_source) + " · " + it.toLocale().getDisplayName(context) }
+		?: context.getString(R.string.external_source)
+
 	else -> null
 }
 
@@ -99,6 +105,8 @@ fun MangaSource.getTitle(context: Context): String = when (val source = unwrap()
 	LocalMangaSource -> context.getString(R.string.local_storage)
 	TestMangaSource -> context.getString(R.string.test_parser)
 	is ExternalMangaSource -> source.resolveName(context)
+	is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource -> org.koitharu.kotatsu.extensions.runtime
+		.ExtensionsRuntime.instance?.cachedSource(source.sourceId)?.name ?: context.getString(R.string.external_source)
 	else -> context.getString(R.string.unknown)
 }
 

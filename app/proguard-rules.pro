@@ -31,3 +31,23 @@
 -keep class org.acra.sender.JobSenderService
 # Loaded by ACRA through ServiceLoader (META-INF/services), so nothing references it directly.
 -keep class org.koitharu.kotatsu.core.util.SentryReportSenderFactory { *; }
+
+# Mango: Mihon / Tachiyomi extensions are loaded at runtime and call these by name
+-keepattributes Signature,*Annotation*,InnerClasses
+-keep,allowshrinking class * extends uy.kohesive.injekt.api.FullTypeReference
+-keep class eu.kanade.tachiyomi.** { public protected *; }
+-keep class tachiyomi.core.common.** { public protected *; }
+-keep,allowoptimization class androidx.preference.** { public protected *; }
+-keep,allowoptimization class kotlin.** { public protected *; }
+-keep,allowoptimization class kotlinx.coroutines.** { public protected *; }
+-keep,allowoptimization class kotlinx.serialization.** { public protected *; }
+-keep,allowoptimization class okhttp3.** { public protected *; }
+-keep,allowoptimization class okio.** { public protected *; }
+-keep,allowoptimization class org.jsoup.** { public protected *; }
+-keep,allowoptimization class rx.** { public protected *; }
+-keep,allowoptimization class app.cash.quickjs.** { public protected *; }
+-keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class kotlinx.serialization.json.** { kotlinx.serialization.KSerializer serializer(...); }
+-dontwarn sun.misc.**
+-dontwarn rx.internal.util.unsafe.**

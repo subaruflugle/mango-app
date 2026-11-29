@@ -31,6 +31,9 @@ class CommonHeadersInterceptor @Inject constructor(
 		val request = chain.request()
 		val source = request.tag(MangaSource::class.java)
 			?: request.headers[CommonHeaders.MANGA_SOURCE]?.let { MangaSource(it) }
+		if (source is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource) {
+			return interceptExtension(chain, request, source)
+		}
 		val repository = if (source is ParserMangaSource) {
 			mangaRepositoryFactoryLazy.get().create(source) as? ParserMangaRepository
 		} else {
@@ -60,6 +63,26 @@ class CommonHeadersInterceptor @Inject constructor(
 		}
 		val newRequest = request.newBuilder().headers(headersBuilder.build()).build()
 		return repository?.interceptSafe(ProxyChain(chain, newRequest)) ?: chain.proceed(newRequest)
+	}
+
+	/**
+	 * Mango: covers and pages of a Mihon / Tachiyomi source go out with that source's own headers and through its
+	 * own client, so its referer, cookies and rate limits apply as they do in Mihon.
+	 */
+	private fun interceptExtension(
+		chain: Chain,
+		request: Request,
+		source: org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource,
+	): Response {
+		val http = org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime.instance
+			?.findSource(source.sourceId) as? eu.kanade.tachiyomi.source.online.HttpSource
+		val headersBuilder = request.headers.newBuilder().removeAll(CommonHeaders.MANGA_SOURCE)
+		if (http == null) {
+			return chain.proceed(request.newBuilder().headers(headersBuilder.build()).build())
+		}
+		headersBuilder.mergeWith(http.headers, replaceExisting = false)
+		val newRequest = request.newBuilder().headers(headersBuilder.build()).build()
+		return http.client.newCall(newRequest).execute()
 	}
 
 	private fun Headers.Builder.trySet(name: String, value: String) = try {

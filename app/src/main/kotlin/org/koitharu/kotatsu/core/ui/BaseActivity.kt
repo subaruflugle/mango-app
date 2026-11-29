@@ -78,6 +78,13 @@ abstract class BaseActivity<B : ViewBinding> :
 			enableEdgeToEdge()
 		}
 		super.onCreate(savedInstanceState)
+		// Mango: the label from the manifest is resolved in the system language, so it can stay English when
+		// the app itself is set to Arabic; read it again in the app's language.
+		runCatching {
+			@Suppress("DEPRECATION")
+			val labelRes = packageManager.getActivityInfo(componentName, 0).labelRes
+			if (labelRes != 0) setTitle(labelRes)
+		}
 	}
 
 	override fun onPostCreate(savedInstanceState: Bundle?) {

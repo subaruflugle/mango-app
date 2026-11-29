@@ -39,6 +39,8 @@ fun exploreButtonsAD(
 	binding.buttonBookmarks.setOnClickListener(clickListener)
 	binding.buttonDownloads.setOnClickListener(clickListener)
 	binding.buttonLocal.setOnClickListener(clickListener)
+	binding.buttonInstalledSources.setOnClickListener(clickListener)
+	binding.buttonExternalSources.setOnClickListener(clickListener)
 	binding.buttonRandom.setOnClickListener(clickListener)
 	binding.buttonPresets.setOnClickListener(clickListener)
 	binding.buttonPresetsDropdown.setOnClickListener(clickListener)

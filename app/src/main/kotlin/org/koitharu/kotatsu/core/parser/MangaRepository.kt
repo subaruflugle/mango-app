@@ -64,6 +64,7 @@ interface MangaRepository {
 		private val contentCache: MemoryContentCache,
 		private val mirrorSwitcher: MirrorSwitcher,
 		private val parsersUpdater: ParsersUpdater,
+		private val extensionsRuntime: dagger.Lazy<org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime>,
 	) {
 
 		private val cache = ArrayMap<MangaSource, WeakReference<MangaRepository>>()
@@ -115,6 +116,13 @@ interface MangaRepository {
 			} else {
 				EmptyMangaRepository(source)
 			}
+
+			is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource ->
+				org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaRepository(
+					source = source,
+					runtime = extensionsRuntime.get(),
+					cache = contentCache,
+				)
 
 			else -> null
 		}

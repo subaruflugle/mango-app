@@ -1,0 +1,23 @@
+// Adapted from https://github.com/mihonapp/mihon
+// Copyright The Mihon Open Source Project, Apache License 2.0
+@file:Suppress("PropertyName")
+
+package eu.kanade.tachiyomi.source.model
+
+import kotlinx.serialization.json.JsonObject
+
+
+class SChapterImpl : SChapter {
+
+    override lateinit var url: String
+
+    override lateinit var name: String
+
+    override var chapter_number: Float = -1f
+
+    override var scanlator: String? = null
+
+    override var date_upload: Long = 0
+
+    override var memo: JsonObject = JsonObject(emptyMap())
+}

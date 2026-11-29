@@ -129,6 +129,12 @@ class ExploreFragment :
 			R.id.button_more -> router.openSuggestions()
 			R.id.button_downloads -> router.openDownloads()
 			R.id.button_random -> viewModel.openRandom()
+			R.id.button_installed_sources -> startActivity(
+				Intent(requireContext(), org.koitharu.kotatsu.extensions.ui.InstalledSourcesActivity::class.java),
+			)
+			R.id.button_external_sources -> startActivity(
+				Intent(requireContext(), org.koitharu.kotatsu.extensions.ui.ExtensionsActivity::class.java),
+			)
 			R.id.button_presets -> startActivity(
 				Intent(requireContext(), SourcePresetListActivity::class.java),
 			)

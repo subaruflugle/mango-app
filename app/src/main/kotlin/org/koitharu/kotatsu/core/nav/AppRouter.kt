@@ -812,6 +812,16 @@ class AppRouter private constructor(
             is ExternalMangaSource -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 .setData(Uri.fromParts("package", source.packageName, null))
 
+            is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource -> {
+                val pkg = org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime.instance
+                    ?.findExtension(source.sourceId)?.pkg
+                if (pkg != null) {
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.fromParts("package", pkg, null))
+                } else {
+                    Intent(Settings.ACTION_SETTINGS)
+                }
+            }
+
             else -> Intent(context, SettingsActivity::class.java)
                 .setAction(ACTION_SOURCE)
                 .putExtra(KEY_SOURCE, source.name)

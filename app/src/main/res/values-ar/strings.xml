@@ -1250,6 +1250,9 @@
 	<string name="external_uninstall_confirm">إلغاء تثبيت هذه الإضافة؟</string>
 	<string name="external_remove_repo_confirm">إزالة هذا المستودع من القائمة؟</string>
 	<string name="external_allow_install">اسمح لـ Mango بتثبيت التطبيقات، ثم اضغط تثبيت مرة أخرى</string>
+	<string name="external_installed_sources">المثبتات</string>
+	<string name="external_installed_empty">لا توجد إضافات مثبتة بعد. افتح المصادر الخارجية واختر اللغة وثبّت إضافة</string>
+	<string name="external_updates">تحديثات</string>
 	<string name="external_empty">لا توجد مستودعات. اضغط إضافة مستودع والصق الرابط</string>
 	<plurals name="external_extensions_count">
 		<item quantity="zero">%d إضافة</item>
