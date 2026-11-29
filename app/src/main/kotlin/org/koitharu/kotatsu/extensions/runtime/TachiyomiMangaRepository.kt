@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import org.koitharu.kotatsu.core.cache.MemoryContentCache
+import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.parser.CachingMangaRepository
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
@@ -74,10 +75,12 @@ class TachiyomiMangaRepository(
 			}
 			if (!state.hasNext) return@withContext emptyList()
 			val page = state.nextPage
-			val result = when {
-				query.isNotEmpty() -> catalogue.getSearchManga(page, query, catalogue.getFilterList())
-				order == SortOrder.UPDATED -> catalogue.getLatestUpdates(page)
-				else -> catalogue.getPopularManga(page)
+			val result = withSource {
+				when {
+					query.isNotEmpty() -> catalogue.getSearchManga(page, query, catalogue.getFilterList())
+					order == SortOrder.UPDATED -> catalogue.getLatestUpdates(page)
+					else -> catalogue.getPopularManga(page)
+				}
 			}
 			val list = result.mangas.map { it.toManga() }
 			state.loaded += list.size
@@ -87,7 +90,9 @@ class TachiyomiMangaRepository(
 		}
 
 	override suspend fun getDetailsImpl(manga: Manga): Manga = withContext(Dispatchers.IO) {
-		val update = catalogue.getMangaUpdate(manga.toSManga(), emptyList(), fetchDetails = true, fetchChapters = true)
+		val update = withSource {
+			catalogue.getMangaUpdate(manga.toSManga(), emptyList(), fetchDetails = true, fetchChapters = true)
+		}
 		val details = update.manga
 		val mangaUrl = details.url.ifEmpty { manga.url }
 		val chapters = update.chapters.map { ch ->
@@ -113,7 +118,7 @@ class TachiyomiMangaRepository(
 			name = chapter.title.orEmpty()
 			chapterMemo[chapter.url]?.let { memo = it }
 		}
-		catalogue.getPageList(sChapter).mapIndexed { index, page ->
+		withSource { catalogue.getPageList(sChapter) }.mapIndexed { index, page ->
 			val imageUrl = page.imageUrl
 			MangaPage(
 				id = uid("${chapter.url}|$index"),
@@ -128,7 +133,7 @@ class TachiyomiMangaRepository(
 		if (!page.url.startsWith(PAGE_PREFIX)) return page.url
 		val (index, url) = page.url.removePrefix(PAGE_PREFIX).split('|', limit = 2)
 		val http = catalogue as? HttpSource ?: return url
-		return withContext(Dispatchers.IO) { http.getImageUrl(Page(index.toInt(), url)) }
+		return withContext(Dispatchers.IO) { withSource { http.getImageUrl(Page(index.toInt(), url)) } }
 	}
 
 	override suspend fun getRelatedMangaImpl(seed: Manga): List<Manga> = emptyList()
@@ -172,6 +177,20 @@ class TachiyomiMangaRepository(
 		it.title = title
 		it.thumbnail_url = coverUrl
 		mangaMemo[url]?.let { memo -> it.memo = memo }
+	}
+
+	/**
+	 * Errors from inside the extension come without a source; Cloudflare ones get this source, so Mango's
+	 * "solve captcha" screen opens the right site, and wrapped ones are unwrapped.
+	 */
+	private inline fun <T> withSource(block: () -> T): T = try {
+		block()
+	} catch (e: Throwable) {
+		val cause = generateSequence(e) { it.cause }.take(4).firstOrNull { it is CloudFlareProtectedException }
+		if (cause is CloudFlareProtectedException && cause.source != source) {
+			throw CloudFlareProtectedException(cause.url, source, cause.headers)
+		}
+		throw (cause ?: e)
 	}
 
 	private fun uid(key: String): Long {

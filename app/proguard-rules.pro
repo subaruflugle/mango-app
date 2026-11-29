@@ -43,6 +43,10 @@
 -keep,allowoptimization class kotlinx.serialization.** { public protected *; }
 -keep,allowoptimization class okhttp3.** { public protected *; }
 -keep,allowoptimization class okio.** { public protected *; }
+-keep,allowoptimization class com.squareup.zstd.** { public protected *; }
+-keep,allowoptimization class org.brotli.** { public protected *; }
+-dontwarn com.squareup.zstd.**
+-dontwarn org.brotli.**
 -keep,allowoptimization class org.jsoup.** { public protected *; }
 -keep,allowoptimization class rx.** { public protected *; }
 -keep,allowoptimization class app.cash.quickjs.** { public protected *; }

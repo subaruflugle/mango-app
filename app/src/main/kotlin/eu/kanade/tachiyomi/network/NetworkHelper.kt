@@ -4,6 +4,9 @@ package eu.kanade.tachiyomi.network
 
 import android.content.Context
 import android.webkit.WebSettings
+import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
+import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
+import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
 import okhttp3.OkHttpClient
 
 /**
@@ -18,7 +21,19 @@ class NetworkHelper(
 
 	val cookieJar = AndroidCookieJar()
 
-	val client: OkHttpClient = baseClient
+	/**
+	 * Laid out like Mihon's: the uncaught-exception and user-agent interceptors first, Cloudflare last, since
+	 * newer extensions check for them by name before they make any request.
+	 */
+	val client: OkHttpClient = baseClient.newBuilder().apply {
+		val mango = interceptors().toList()
+		interceptors().clear()
+		addInterceptor(UncaughtExceptionInterceptor())
+		addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+		mango.filterNot { it.javaClass.simpleName in REPLACED }.forEach(::addInterceptor)
+		addInterceptor(CloudflareInterceptor())
+		networkInterceptors().removeAll { it.javaClass.simpleName in NOT_ALLOWED }
+	}.build()
 
 	/**
 	 * @deprecated Since extension-lib 1.5
@@ -36,6 +51,9 @@ class NetworkHelper(
 	fun defaultUserAgentProvider(): String = userAgent
 
 	private companion object {
+		val REPLACED = setOf("CloudFlareInterceptor", "GZipInterceptor", "CommonHeadersInterceptor")
+		val NOT_ALLOWED = setOf("IgnoreGzipInterceptor", "BrotliInterceptor")
+
 		const val DEFAULT_USER_AGENT =
 			"Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
 	}
