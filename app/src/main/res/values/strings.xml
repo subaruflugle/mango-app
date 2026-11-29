@@ -1263,6 +1263,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="external_allow_install">Allow Mango to install apps, then press Install again</string>
 	<string name="external_installed_sources">Installed</string>
 	<string name="external_installed_empty">No extensions installed yet. Open External sources, pick a language and install one</string>
+	<string name="external_all_extensions">All extensions</string>
 	<string name="external_updates">Updates</string>
 	<string name="external_empty">No repositories. Tap Add repository and paste a link</string>
 	<plurals name="external_extensions_count">

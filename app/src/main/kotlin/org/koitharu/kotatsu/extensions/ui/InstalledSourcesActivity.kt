@@ -13,7 +13,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import android.view.Menu
+import androidx.appcompat.widget.PopupMenu
+import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
+import org.koitharu.kotatsu.core.ui.widgets.ChipsView
+import org.koitharu.kotatsu.core.ui.widgets.ChipsView.ChipModel
+import org.koitharu.kotatsu.core.util.LocaleComparator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,12 +39,17 @@ import javax.inject.Inject
  * usual manga list, where it is browsed, read and downloaded like any other source.
  */
 @AndroidEntryPoint
-class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>() {
+class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>(), ChipsView.OnChipClickListener {
 
 	@Inject
 	lateinit var runtime: ExtensionsRuntime
 
 	private val adapter = SourcesAdapter()
+
+	/** Everything installed; the chips pick what is shown. */
+	private var allItems: List<Item> = emptyList()
+	private var filterLocale: String? = null
+	private var filterPkg: String? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -46,6 +57,7 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 		setTitle(R.string.external_installed_sources)
 		viewBinding.recyclerView.adapter = adapter
+		viewBinding.chipsFilter.onChipClickListener = this
 		viewBinding.fabBrowse.setOnClickListener {
 			startActivity(Intent(this, ExtensionsActivity::class.java))
 		}
@@ -81,7 +93,7 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 			val items = withContext(Dispatchers.Default) {
 				runCatching { runtime.installed() }.getOrDefault(emptyList()).flatMap { ext ->
 					if (ext.error != null) {
-						listOf(Item(0L, ext.name, ext.error, ext.pkg, isBroken = true))
+						listOf(Item(0L, ext.name, ext.error, ext.pkg, ext.name, null, isBroken = true))
 					} else {
 						ext.sources.map { src ->
 							Item(
@@ -91,16 +103,80 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 									?.toLocale()?.getDisplayName(this@InstalledSourcesActivity)
 									?: getString(R.string.all_languages),
 								pkg = ext.pkg,
+								extName = ext.name,
+								lang = src.lang.takeUnless { it.isEmpty() || it == "all" },
 								isBroken = false,
 							)
 						}
 					}
 				}.sortedWith(compareBy({ it.isBroken }, { it.title.lowercase() }))
 			}
-			adapter.submitList(items)
+			allItems = items
+			if (filterPkg != null && items.none { it.pkg == filterPkg }) filterPkg = null
 			viewBinding.progressBar.isVisible = false
-			viewBinding.textViewEmpty.isVisible = items.isEmpty()
+			applyFilter()
 		}
+	}
+
+	override fun onChipClick(chip: Chip, data: Any?) {
+		if (data == CHIP_EXTENSION) showExtensionsMenu(chip) else showLocalesMenu(chip)
+	}
+
+	private fun applyFilter() {
+		val shown = allItems.filter { item ->
+			(filterPkg == null || item.pkg == filterPkg) &&
+				(filterLocale == null || item.lang == null || item.lang == filterLocale)
+		}
+		adapter.submitList(shown)
+		viewBinding.textViewEmpty.isVisible = shown.isEmpty()
+		viewBinding.scrollViewChips.isVisible = allItems.isNotEmpty()
+		val extName = allItems.firstOrNull { it.pkg == filterPkg }?.extName
+		viewBinding.chipsFilter.setChips(
+			listOf(
+				// like Usagi: which install the sources come from
+				ChipModel(
+					title = extName ?: getString(R.string.external_all_extensions),
+					icon = R.drawable.ic_manga_source,
+					isDropdown = true,
+					data = CHIP_EXTENSION,
+				),
+				ChipModel(
+					title = filterLocale?.toLocale().getDisplayName(this),
+					icon = R.drawable.ic_language,
+					isDropdown = true,
+				),
+			),
+		)
+	}
+
+	private fun showExtensionsMenu(anchor: View) {
+		val extensions = allItems.distinctBy { it.pkg }.sortedBy { it.extName.lowercase() }
+		val menu = PopupMenu(this, anchor)
+		menu.menu.add(Menu.NONE, Menu.NONE, 0, R.string.external_all_extensions)
+		extensions.forEachIndexed { i, item -> menu.menu.add(Menu.NONE, Menu.NONE, i + 1, item.extName) }
+		menu.setOnMenuItemClickListener {
+			filterPkg = extensions.getOrNull(it.order - 1)?.pkg
+			applyFilter()
+			true
+		}
+		menu.show()
+	}
+
+	private fun showLocalesMenu(anchor: View) {
+		val locales = ArrayList<Pair<String?, java.util.Locale?>>()
+		locales += null to null
+		allItems.mapNotNullTo(HashSet()) { it.lang }.mapTo(locales) { it to it.toLocale() }
+		locales.sortWith(compareBy(nullsFirst(LocaleComparator())) { it.second })
+		val menu = PopupMenu(this, anchor)
+		for ((i, lc) in locales.withIndex()) {
+			menu.menu.add(Menu.NONE, Menu.NONE, i, lc.second.getDisplayName(this))
+		}
+		menu.setOnMenuItemClickListener {
+			filterLocale = locales.getOrNull(it.order)?.first
+			applyFilter()
+			true
+		}
+		menu.show()
 	}
 
 	private data class Item(
@@ -108,8 +184,14 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 		val title: String,
 		val summary: String,
 		val pkg: String,
+		val extName: String,
+		val lang: String?,
 		val isBroken: Boolean,
 	)
+
+	private companion object {
+		const val CHIP_EXTENSION = "extension"
+	}
 
 	private inner class SourcesAdapter : ListAdapter<Item, Holder>(Diff) {
 

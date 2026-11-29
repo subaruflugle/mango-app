@@ -94,15 +94,19 @@ class TachiyomiMangaRepository(
 			catalogue.getMangaUpdate(manga.toSManga(), emptyList(), fetchDetails = true, fetchChapters = true)
 		}
 		val details = update.manga
-		val mangaUrl = details.url.ifEmpty { manga.url }
+		// like Mihon and Usagi: the details often come back without the url and title, which stay those of the list
+		if (details.safeUrl().isEmpty()) details.url = manga.url
+		if (details.safeTitle().isEmpty()) details.title = manga.title
+		val mangaUrl = details.url
 		val chapters = update.chapters.map { ch ->
-			chapterMemo[ch.url] = ch.memo
+			val chUrl = runCatching { ch.url }.getOrDefault("")
+			runCatching { chapterMemo[chUrl] = ch.memo }
 			MangaChapter(
-				id = uid("$mangaUrl|${ch.url}"),
-				title = ch.name,
+				id = uid("$mangaUrl|$chUrl"),
+				title = runCatching { ch.name }.getOrNull(),
 				number = ch.chapter_number.takeIf { it >= 0f } ?: 0f,
 				volume = 0,
-				url = ch.url,
+				url = chUrl,
 				scanlator = ch.scanlator,
 				uploadDate = ch.date_upload,
 				branch = null,
@@ -138,8 +142,14 @@ class TachiyomiMangaRepository(
 
 	override suspend fun getRelatedMangaImpl(seed: Manga): List<Manga> = emptyList()
 
+	private fun SManga.safeUrl(): String = runCatching { url }.getOrDefault("")
+
+	private fun SManga.safeTitle(): String = runCatching { title }.getOrDefault("")
+
 	private fun SManga.toManga(fallback: Manga? = null, chapters: List<MangaChapter>? = fallback?.chapters): Manga {
-		mangaMemo[url] = memo
+		if (safeUrl().isEmpty()) url = fallback?.url.orEmpty()
+		if (safeTitle().isEmpty()) title = fallback?.title.orEmpty()
+		runCatching { mangaMemo[url] = memo }
 		val http = runCatching { catalogue as? HttpSource }.getOrNull()
 		val publicUrl = runCatching { http?.getMangaUrl(this) }.getOrNull() ?: fallback?.publicUrl ?: url
 		return Manga(
