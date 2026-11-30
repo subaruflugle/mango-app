@@ -26,6 +26,13 @@ class NetworkHelper(
 	 * newer extensions check for them by name before they make any request.
 	 */
 	val client: OkHttpClient = baseClient.newBuilder().apply {
+		// A dispatcher of its own: page images are fetched from inside a call of Mango's client, and sharing its
+		// per-host slots left those inner calls waiting for slots the outer calls held, until they timed out.
+		dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 10 })
+		connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+		readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+		callTimeout(3, java.util.concurrent.TimeUnit.MINUTES)
+		retryOnConnectionFailure(true)
 		val mango = interceptors().toList()
 		interceptors().clear()
 		addInterceptor(UncaughtExceptionInterceptor())

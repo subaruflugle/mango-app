@@ -46,9 +46,15 @@ class CommunityWorkResolver @Inject constructor(
 		if (!settings.isEnabled) return null
 		// Local files and the unknown/test placeholders have no site behind them: the key is a path on
 		// this device and the title a folder name, so there is no community work to find.
-		val parserSource = manga.source as? ParserMangaSource ?: return null
+		// Mango: installed extension sources take part too, under a name the server accepts
+		val parserSource: String = when (val s = manga.source) {
+			is ParserMangaSource -> s.contentType.name.lowercase()
+			is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource -> "manga"
+			else -> return null
+		}
 		if (manga.url.isEmpty()) return null
-		val (source, sourceKey) = workKeyOf(manga.source.name, manga.url) ?: run {
+		val wireName = manga.source.name.replace(':', '_')
+		val (source, sourceKey) = workKeyOf(wireName, manga.url) ?: run {
 			Log.w(TAG, "Skipping a work fingerprint that exceeds the server's source/key limits")
 			return null
 		}
@@ -79,7 +85,7 @@ class CommunityWorkResolver @Inject constructor(
 	 * An entry is only resolved once, so one resolved before covers were part of the question would otherwise
 	 * never mention its cover. Goes out once for each, the next time it is opened, and nobody waits for it.
 	 */
-	private fun reportCoverIfNew(manga: Manga, parserSource: ParserMangaSource, ref: WorkRefEntity, title: String) {
+	private fun reportCoverIfNew(manga: Manga, parserSource: String, ref: WorkRefEntity, title: String) {
 		if (ref.resolvedAt >= settings.coverReportingSince || manga.wireCoverUrl() == null) {
 			return
 		}
@@ -101,7 +107,7 @@ class CommunityWorkResolver @Inject constructor(
 
 	private suspend fun resolveRemote(
 		manga: Manga,
-		parserSource: ParserMangaSource,
+		parserSource: String,
 		source: String,
 		sourceKey: String,
 		title: String,
@@ -126,7 +132,7 @@ class CommunityWorkResolver @Inject constructor(
 						.mapNotNull { it.toWireTitle() }
 						.distinct()
 						.take(MAX_ALT_TITLES),
-					contentType = parserSource.contentType.name.lowercase(),
+					contentType = parserSource,
 					nsfw = manga.isNsfw,
 					// What this source calls the work's genres. Sent with the fingerprint that was
 					// going out anyway: it describes the manga, not the reader, and it is how works

@@ -52,6 +52,10 @@ abstract class BaseImageProxyInterceptor : ImageProxyInterceptor {
 	}
 
 	final override suspend fun interceptPageRequest(request: Request, okHttp: OkHttpClient): Response {
+		// Mango: pages of installed extensions go straight to the source, which needs its own headers
+		if (request.tag(org.koitharu.kotatsu.parsers.model.MangaSource::class.java) is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource) {
+			return okHttp.doCall(request)
+		}
 		val newRequest = onInterceptPageRequest(request)
 		return runCatchingCancellable {
 			okHttp.doCall(newRequest)

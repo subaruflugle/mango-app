@@ -41,4 +41,7 @@ jobs:
           echo "SAVE: $(curl -s -m 30 -XPUT "$B/api/progress" -H "Authorization: Bearer $T" -d '{"data":"aGVsbG8="}')"
           echo "LOAD: $(curl -s -m 30 "$B/api/progress" -H "Authorization: Bearer $T")"
           echo "NOT_ADMIN: $(curl -s -m 30 "$B/api/admin/users" -H "Authorization: Bearer $T")"
+          D="$U#abcd"
+          echo "BADGE: $(curl -s -m 30 -XPOST "$B/api/badge" -H "Authorization: Bearer $T" -d "{\"display\":\"$D\"}")"
+          echo "BADGES: $(curl -s -m 30 -XPOST "$B/api/badges" -d "{\"names\":[\"$D\",\"nobody#0000\"]}")"
           echo "WRONG_ADMIN: $(curl -s -m 30 -XPOST "$B/api/login" -d '{"username":"admin","password":"wrong"}')"
