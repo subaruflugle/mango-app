@@ -96,7 +96,7 @@ android {
 
 		// Mango accounts server (server/ in this repo), the repository releases are checked against for updates,
 		// and the SHA-256 of the release signing certificate: a release signed with anything else does not start.
-		def serverUrl = readSecret('mango_server_url', 'MANGO_SERVER_URL')
+		def serverUrl = readSecret('mango_server_url', 'MANGO_SERVER_URL') ?: 'https://mango-accounts.adhm60160.workers.dev'
 		buildConfigField 'String', 'MANGO_SERVER_URL', "\"${serverUrl}\""
 		buildConfigField 'String', 'MANGO_REPO', '"subaruflugle/mango-app"'
 		def certSha = readSecret('mango_cert_sha256', 'MANGO_CERT_SHA256') ?: '1c853e5f844e0af9ce87ad52b55c801081907880c0db1a0827f18c677eefc4b5'
