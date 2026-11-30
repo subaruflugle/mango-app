@@ -17,6 +17,12 @@
 			android:title="@string/mango_admin_panel"
 			app:isPreferenceVisible="false" />
 
+		<Preference
+			android:icon="@drawable/ic_share"
+			android:key="mango_share"
+			android:summary="@string/mango_share_summary"
+			android:title="@string/mango_share" />
+
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/settings_group_reading">

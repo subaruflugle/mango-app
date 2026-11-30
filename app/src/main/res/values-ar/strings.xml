@@ -1305,4 +1305,8 @@
 	<string name="mango_about_app_text">Mango تطبيق مجاني لقراءة المانجا والمانهوا والمانها. تصفّح مئات المصادر، وأضف المزيد من الإضافات، وحمّل الفصول للقراءة بدون إنترنت، وتقدّمك محفوظ في حسابك.</string>
 	<string name="mango_creator">الترخيص</string>
 	<string name="mango_creator_text">تم إنشاء التطبيق من طرف مـــــــتـــــــغـــــــيـــــر صانع التطبيق الأصلي. اضغط للدخول على قناته في واتساب.</string>
+	<string name="mango_share">مشاركة التطبيق</string>
+	<string name="mango_share_summary">ابعت Mango لأصحابك</string>
+	<string name="mango_share_subject">Mango لقراءة المانجا</string>
+	<string name="mango_share_text">📚 Mango – اقرأ المانجا والمانهوا والمانها مجانًا!\n\n✨ مئات المصادر في تطبيق واحد\n⬇️ حمّل الفصول واقرأ بدون إنترنت\n💬 تعليقات وتقييمات من القرّاء\n☁️ تقدّمك محفوظ في حسابك\n\nحمّل آخر إصدار من هنا:\n%1$s</string>
 </resources>

@@ -80,6 +80,16 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 			true
 		}
 
+		"mango_share" -> {
+			val text = getString(R.string.mango_share_text, "https://github.com/" + BuildConfig.MANGO_REPO + "/releases/latest/download/Mango.apk")
+			val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+				.setType("text/plain")
+				.putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.mango_share_subject))
+				.putExtra(android.content.Intent.EXTRA_TEXT, text)
+			startActivity(android.content.Intent.createChooser(send, getString(R.string.mango_share)))
+			true
+		}
+
 		"mango_admin" -> {
 			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.account.ui.MangoAdminActivity::class.java))
 			true

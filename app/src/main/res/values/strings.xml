@@ -1312,4 +1312,8 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_about_app_text">Mango is a free manga, manhwa and manhua reader. Browse hundreds of sources, add more from extensions, download chapters to read offline and keep your progress saved in your account.</string>
 	<string name="mango_creator">License</string>
 	<string name="mango_creator_text">This app was created by مـــــــتـــــــغـــــــيـــــر, the original maker of the app. Tap to join his WhatsApp channel.</string>
+	<string name="mango_share">Share the app</string>
+	<string name="mango_share_summary">Send Mango to your friends</string>
+	<string name="mango_share_subject">Mango, a manga reader</string>
+	<string name="mango_share_text">📚 Mango: read manga, manhwa and manhua for free!\n\n✨ Hundreds of sources in one app\n⬇️ Download chapters and read offline\n💬 Comments and ratings from other readers\n☁️ Your progress saved in your account\n\nDownload the latest version:\n%1$s</string>
 </resources>
