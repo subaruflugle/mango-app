@@ -1,13 +1,17 @@
-name: Deploy accounts server
+name: Accounts server
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['server/**']
+    inputs:
+      action:
+        description: "check: test the live server; deploy: publish it (needs CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_PASSWORD secrets)"
+        type: choice
+        options: [check, deploy]
+        default: check
 
 jobs:
   deploy:
+    if: ${{ inputs.action == 'deploy' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,3 +25,20 @@ jobs:
             ADMIN_PASSWORD
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+
+  check:
+    if: ${{ inputs.action == 'check' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try the server
+        run: |
+          B=https://mango-accounts.adhm60160.workers.dev
+          echo "ROOT: $(curl -s -m 30 "$B/")"
+          U="check$RANDOM$RANDOM"
+          R=$(curl -s -m 30 -XPOST "$B/api/register" -d "{\"username\":\"$U\",\"password\":\"checkpass1\"}")
+          echo "REGISTER: $(echo "$R" | jq -c .user)"
+          T=$(echo "$R" | jq -r .token)
+          echo "SAVE: $(curl -s -m 30 -XPUT "$B/api/progress" -H "Authorization: Bearer $T" -d '{"data":"aGVsbG8="}')"
+          echo "LOAD: $(curl -s -m 30 "$B/api/progress" -H "Authorization: Bearer $T")"
+          echo "NOT_ADMIN: $(curl -s -m 30 "$B/api/admin/users" -H "Authorization: Bearer $T")"
+          echo "WRONG_ADMIN: $(curl -s -m 30 -XPOST "$B/api/login" -d '{"username":"admin","password":"wrong"}')"
