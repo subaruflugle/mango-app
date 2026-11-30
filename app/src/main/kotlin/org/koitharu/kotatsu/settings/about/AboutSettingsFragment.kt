@@ -87,12 +87,30 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
 				true
 			}
 
+			"mango_support" -> {
+				openUri("https://t.me/MotgerNot")
+				true
+			}
+
+			"mango_creator" -> {
+				openUri("https://chat.whatsapp.com/BUhqUSYcs8xKPU3Cch18K4?s=cl&p=a&iam=2")
+				true
+			}
+
 			KEY_SPONSOR -> {
 				router.openExternalBrowser(CommunityOnboardingDialog.SPONSOR_URL, preference.title)
 				true
 			}
 
 			else -> super.onPreferenceTreeClick(preference)
+		}
+	}
+
+	private fun openUri(url: String) {
+		try {
+			startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+		} catch (_: Exception) {
+			router.openExternalBrowser(url, null)
 		}
 	}
 

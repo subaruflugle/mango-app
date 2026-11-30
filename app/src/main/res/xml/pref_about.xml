@@ -24,30 +24,25 @@
 		android:title="@string/sources_version" />
 
 	<Preference
-		android:fragment="org.koitharu.kotatsu.settings.about.changelog.ChangelogFragment"
-		android:icon="@drawable/ic_new"
-		android:key="changelog"
+		android:icon="@drawable/ic_send"
+		android:key="mango_support"
 		android:persistent="false"
-		android:summary="@string/changelog_summary"
-		android:title="@string/changelog" />
-
+		android:summary="@string/mango_support_summary"
+		android:title="@string/mango_support" />
 
 	<Preference
 		android:icon="@drawable/ic_script"
-		android:key="about_github"
+		android:key="mango_about_app"
 		android:persistent="false"
-		android:summary="@string/url_github"
-		android:title="@string/source_code" />
-
-
-
+		android:selectable="false"
+		android:summary="@string/mango_about_app_text"
+		android:title="@string/mango_about_app" />
 
 	<Preference
 		android:icon="@drawable/ic_info_outline"
-		android:key="about_attribution"
+		android:key="mango_creator"
 		android:persistent="false"
-		android:selectable="false"
-		android:summary="@string/about_attribution_text"
-		android:title="@string/about_attribution_title" />
+		android:summary="@string/mango_creator_text"
+		android:title="@string/mango_creator" />
 
 </PreferenceScreen>

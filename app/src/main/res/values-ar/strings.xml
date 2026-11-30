@@ -1299,4 +1299,10 @@
 	<string name="mango_close">إغلاق</string>
 	<string name="mango_retry">حاول تاني</string>
 	<string name="mango_account">الحساب</string>
+	<string name="mango_support">الدعم</string>
+	<string name="mango_support_summary">راسلنا على تيليجرام @MotgerNot</string>
+	<string name="mango_about_app">عن التطبيق</string>
+	<string name="mango_about_app_text">Mango تطبيق مجاني لقراءة المانجا والمانهوا والمانها. تصفّح مئات المصادر، وأضف المزيد من الإضافات، وحمّل الفصول للقراءة بدون إنترنت، وتقدّمك محفوظ في حسابك.</string>
+	<string name="mango_creator">الترخيص</string>
+	<string name="mango_creator_text">تم إنشاء التطبيق من طرف مـــــــتـــــــغـــــــيـــــر صانع التطبيق الأصلي. اضغط للدخول على قناته في واتساب.</string>
 </resources>
