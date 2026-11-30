@@ -87,6 +87,19 @@ abstract class BaseActivity<B : ViewBinding> :
 		}
 	}
 
+	/** Mango: the ad banner under this screen's content, on the screens that have one. */
+	private var mangoBanner: android.widget.FrameLayout? = null
+
+	override fun onResume() {
+		super.onResume()
+		mangoBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, it) }
+	}
+
+	override fun onDestroy() {
+		mangoBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.destroy(it) }
+		super.onDestroy()
+	}
+
 	override fun onPostCreate(savedInstanceState: Bundle?) {
 		super.onPostCreate(savedInstanceState)
 		onBackPressedDispatcher.addCallback(actionModeDelegate)
@@ -105,7 +118,15 @@ abstract class BaseActivity<B : ViewBinding> :
 
 	protected fun setContentView(binding: B) {
 		this.viewBinding = binding
-		super.setContentView(binding.root)
+		val banner = if (org.koitharu.kotatsu.core.ads.MangoAds.wantsBanner(this)) {
+			val (wrapper, frame) = org.koitharu.kotatsu.core.ads.MangoAds.wrapWithBanner(this, binding.root)
+			super.setContentView(wrapper)
+			frame
+		} else {
+			super.setContentView(binding.root)
+			null
+		}
+		mangoBanner = banner
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root, this)
 		val toolbar = (binding.root.findViewById<View>(R.id.toolbar) as? Toolbar)
 		toolbar?.let(this::setSupportActionBar)

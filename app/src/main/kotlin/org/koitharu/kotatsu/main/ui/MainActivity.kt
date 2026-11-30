@@ -295,7 +295,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		navigationDelegate.syncSelectedItem()
 	}
 
-	/** Mango: AdMob banner just above the bottom bar, on History and Sources only. */
+	/** Mango: ad banner just above the bottom bar, on every tab. */
 	private var adBanner: android.widget.FrameLayout? = null
 
 	private fun setUpAdBanner() {
@@ -324,12 +324,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	private fun adjustAdBanner(fragment: Fragment) {
 		val banner = adBanner ?: return
-		val show = !org.koitharu.kotatsu.account.MangoAccount.isProNow &&
-			(fragment is HistoryListFragment || fragment is org.koitharu.kotatsu.explore.ui.ExploreFragment)
+		// every tab has the banner now, unless Pro
+		val show = !org.koitharu.kotatsu.account.MangoAccount.isProNow
+		val wasShown = banner.isVisible
 		if (show) {
 			org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, banner)
 		}
-		if (banner.isVisible != show) {
+		if (wasShown != show) {
 			banner.isVisible = show
 			// the "continue" button sits above the banner while it is there
 			viewBinding.fab?.let { fab ->

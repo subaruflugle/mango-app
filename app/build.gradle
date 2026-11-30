@@ -92,6 +92,7 @@ android {
 		def admobAppId = readSecret('admob_app_id', 'ADMOB_APP_ID') ?: 'ca-app-pub-9724163131581466~8064239456'
 		def admobBannerId = readSecret('admob_banner_id', 'ADMOB_BANNER_ID') ?: 'ca-app-pub-9724163131581466/5177834623'
 		buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${admobBannerId}\""
+		buildConfigField 'String', 'STARTIO_APP_ID', "\"${readSecret('startio_app_id', 'STARTIO_APP_ID') ?: '210577009'}\""
 		manifestPlaceholders = [appLinkHost: appLinkHost, admobAppId: admobAppId]
 
 		// Mango accounts server (server/ in this repo), the repository releases are checked against for updates,
@@ -312,6 +313,7 @@ dependencies {
 	implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json-okio:1.9.0'
 	implementation 'io.reactivex:rxjava:1.3.8'
 	implementation 'com.google.android.gms:play-services-ads:24.4.0'
+	implementation 'com.startapp:inapp-sdk:5.+'
 	implementation 'org.jetbrains.kotlinx:kotlinx-serialization-protobuf:1.9.0'
 	implementation 'com.squareup.okhttp3:okhttp-brotli:5.4.0'
 	implementation 'com.squareup.okhttp3:okhttp-zstd:5.4.0'
