@@ -124,6 +124,27 @@ class MangoAccount @Inject constructor(
 		prefs.edit { putLong(KEY_LAST_UPLOAD, System.currentTimeMillis()) }
 	}
 
+	// --- comment colours ---
+
+	/** Ties the name shown under this user's comments to the account, so it can be coloured by plan. */
+	suspend fun claimBadge(display: String) {
+		if (!isSignedIn || display.isBlank() || prefs.getString(KEY_BADGE, null) == display) return
+		val ok = call("POST", "/api/badge", JSONObject().put("display", display)).optBoolean("ok")
+		if (ok) prefs.edit { putString(KEY_BADGE, display) }
+	}
+
+	/** Comment author name to "admin", "yearly" or "monthly"; names without one are left out. */
+	suspend fun fetchBadges(names: Collection<String>): Map<String, String> {
+		val list = names.filter { it.isNotBlank() }.distinct().take(100)
+		if (list.isEmpty()) return emptyMap()
+		val json = call("POST", "/api/badges", JSONObject().put("names", org.json.JSONArray(list)), auth = false)
+		val obj = json.optJSONObject("badges") ?: return emptyMap()
+		val result = HashMap<String, String>(obj.length())
+		obj.keys().forEach { result[it] = obj.getString(it) }
+		badgeCache.putAll(result)
+		return result
+	}
+
 	// --- admin ---
 
 	suspend fun findUsers(query: String): List<User> {
@@ -188,6 +209,13 @@ class MangoAccount @Inject constructor(
 
 	companion object {
 
+		/** Comment colours already known, by author name. */
+		val badgeCache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+		/** The account's username without needing an instance; the community name follows it. */
+		fun username(context: Context): String? =
+			context.getSharedPreferences("mango_account", Context.MODE_PRIVATE).getString(KEY_USERNAME, null)
+
 		/** Pro right now: no ads anywhere. */
 		@Volatile
 		var isProNow: Boolean = false
@@ -207,5 +235,6 @@ class MangoAccount @Inject constructor(
 		private const val KEY_PLAN = "plan"
 		private const val KEY_UNTIL = "until"
 		private const val KEY_LAST_UPLOAD = "last_upload"
+		private const val KEY_BADGE = "badge"
 	}
 }

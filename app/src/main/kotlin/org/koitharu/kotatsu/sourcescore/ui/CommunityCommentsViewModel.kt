@@ -39,6 +39,7 @@ data class CommentRejection(val error: ApiErrorDto)
 class CommunityCommentsViewModel @Inject constructor(
 	private val api: CommunityApi,
 	private val resolver: CommunityWorkResolver,
+	private val mangoAccount: org.koitharu.kotatsu.account.MangoAccount,
 ) : ViewModel() {
 
 	val comments = MutableLiveData<List<CommentDto>>(emptyList())
@@ -85,6 +86,8 @@ class CommunityCommentsViewModel @Inject constructor(
 				withCanonicalWork(id) { canonical -> api.fetchComments(canonical, chapterId, sort) }
 			}
 				.onSuccess { page ->
+					// Mango: the colours by plan come in before the list shows, so names do not flicker
+					runCatchingCancellable { mangoAccount.fetchBadges(page.comments.map { it.author }) }
 					comments.value = page.comments.threadOrdered()
 					total.value = page.total
 					otherLanguages.value = page.byLanguage

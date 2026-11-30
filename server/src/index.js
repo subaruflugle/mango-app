@@ -42,12 +42,14 @@ export class Store extends DurableObject {
 		const m = request.method;
 		if (pathname === "/api/register" && m === "POST") return this.register(await body(request));
 		if (pathname === "/api/login" && m === "POST") return this.login(await body(request));
+		if (pathname === "/api/badges" && m === "POST") return this.badges(await body(request));
 		const session = await this.session(request);
 		if (pathname === "/api/me" && m === "GET") return json({ user: await this.view(session.u) });
 		if (pathname === "/api/logout" && m === "POST") {
 			await this.s.delete("t:" + session.token);
 			return json({ ok: true });
 		}
+		if (pathname === "/api/badge" && m === "POST") return this.claimBadge(session.u, await body(request));
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
 		if (pathname.startsWith("/api/admin/")) {
@@ -161,6 +163,43 @@ export class Store extends DurableObject {
 			await this.s.delete(Array.from({ length: old.n - n }, (_, i) => `p:${key}:${n + i}`));
 		}
 		return json({ ok: true, updated });
+	}
+
+	// --- comment colours: the name a user shows under comments, tied to their account ---
+
+	async claimBadge(key, { display }) {
+		const name = String(display || "").trim();
+		if (!name || name.length > 64) throw new HttpError(400, "Bad name");
+		const owner = await this.s.get("b:" + name);
+		// The first account to claim a name keeps it; only the admin can take one over.
+		if (owner && owner !== key && key !== ADMIN) return json({ ok: false });
+		const user = await this.s.get("u:" + key);
+		if (user.badge && user.badge !== name && (await this.s.get("b:" + user.badge)) === key) {
+			await this.s.delete("b:" + user.badge);
+		}
+		user.badge = name;
+		await this.s.put("u:" + key, user);
+		await this.s.put("b:" + name, key);
+		return json({ ok: true });
+	}
+
+	async badges({ names }) {
+		const list = Array.isArray(names) ? [...new Set(names.map((n) => String(n)).filter((n) => n && n.length <= 64))].slice(0, 100) : [];
+		const result = {};
+		if (list.length === 0) return json({ badges: result });
+		const owners = await this.s.get(list.map((n) => "b:" + n));
+		const keys = [...new Set([...owners.values()])];
+		const users = keys.length ? await this.s.get(keys.map((k) => "u:" + k)) : new Map();
+		const now = Date.now();
+		for (const n of list) {
+			const k = owners.get("b:" + n);
+			if (!k) continue;
+			const u = users.get("u:" + k);
+			if (!u || u.badge !== n) continue;
+			if (k === ADMIN) result[n] = "admin";
+			else if (u.pro && u.pro.until > now) result[n] = u.pro.plan;
+		}
+		return json({ badges: result });
 	}
 
 	// --- admin ---

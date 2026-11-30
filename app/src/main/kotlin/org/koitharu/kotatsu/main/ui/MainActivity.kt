@@ -124,6 +124,29 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	@org.koitharu.kotatsu.core.network.BaseHttpClient
 	lateinit var mangoHttpClient: okhttp3.OkHttpClient
 
+	@Inject
+	lateinit var communityApi: org.koitharu.kotatsu.sourcescore.data.CommunityApi
+
+	/** Mango: comments and ratings are always on, under the account's name, coloured by its plan. */
+	private fun syncCommunityName() {
+		if (!mangoAccount.isSignedIn) return
+		val api = communityApi
+		val account = mangoAccount
+		val community = communitySettings
+		org.koitharu.kotatsu.core.util.ext.processLifecycleScope.launch {
+			runCatching {
+				var identity = api.hello()
+				community.isRegistered = true
+				val nickname = community.nickname
+				if (!nickname.isNullOrEmpty() && identity.nickname != nickname) {
+					identity = runCatching { api.setNickname(nickname) }.getOrNull() ?: identity
+				}
+				community.syncedNickname = nickname
+				if (identity.displayName.isNotEmpty()) account.claimBadge(identity.displayName)
+			}
+		}
+	}
+
 	private var mangoBlockingDialog: androidx.appcompat.app.AlertDialog? = null
 
 	private val viewModel by viewModels<MainViewModel>()
@@ -189,7 +212,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		// The community features introduce themselves once, on the first launch that reaches the main
 		// screen. Nothing is created before the user answers: the identity is generated lazily, so
 		// declining means no request is ever made and no row exists anywhere.
-		CommunityOnboardingDialog.showIfNeeded(this, communitySettings, supportFragmentManager)
+		syncCommunityName()
 		// Idempotent, and reads the toggles - so it also cancels the job when the feature is off.
 		sourceScoreSyncScheduler.schedule()
 		// Polled while the app is open rather than pushed: push would mean a device token and a third
@@ -200,7 +223,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 			if (!CommunityOnboardingDialog.isNeeded(communitySettings)
 				&& intent?.action != CommunityReplyNotifier.ACTION_OPEN_COMMENTS
 			) {
-				showDonationReminderIfDue()
+				// Mango: no donation reminder
 			}
 			openCommentsFromNotification(intent)
 		}

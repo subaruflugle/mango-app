@@ -39,8 +39,7 @@ class CommunityNameGate @Inject constructor(
 					return true
 				}
 			}
-			CommunityOnboardingDialog.showNicknameStep(fm)
-			return false
+			return true
 		}
 		if (nickname != settings.syncedNickname) {
 			val result = runCatchingCancellable { api.setNickname(nickname) }
@@ -49,9 +48,8 @@ class CommunityNameGate @Inject constructor(
 			} else if (result.exceptionOrNull()?.let(::nicknameRejection) != null) {
 				// The server refused the stored name (reserved, or caught by the filter). Posting now
 				// would publish anonymously, so ask for another one instead.
-				settings.nickname = null
-				CommunityOnboardingDialog.showNicknameStep(fm)
-				return false
+				// Mango: the name is the account's; never ask for another one.
+				settings.syncedNickname = nickname
 			}
 			// Unreachable: the action itself will fail the same way and say so.
 		}

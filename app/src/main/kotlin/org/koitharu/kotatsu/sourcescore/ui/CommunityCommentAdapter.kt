@@ -98,6 +98,14 @@ class CommunityCommentAdapter(
 			}
 
 			binding.textViewAuthor.text = comment.author
+			// Mango: the admin in red, yearly Pro in gold, monthly Pro in green
+			val badgeColor = when (org.koitharu.kotatsu.account.MangoAccount.badgeCache[comment.author]) {
+				"admin" -> 0xFFE53935.toInt()
+				"yearly" -> 0xFFFFC107.toInt()
+				"monthly" -> 0xFF43A047.toInt()
+				else -> null
+			}
+			badgeColor?.let { binding.textViewAuthor.setTextColor(it) }
 			// Views are reused, so this has to be undone for everybody else too
 			val hasCrown = comment.isSupporter && !comment.deleted
 			binding.textViewAuthor.setCompoundDrawablesRelativeWithIntrinsicBounds(
@@ -123,7 +131,7 @@ class CommunityCommentAdapter(
 				return
 			}
 
-			bindBody(comment, onContainer)
+			bindBody(comment, badgeColor ?: onContainer)
 			binding.groupActions.isVisible = true
 
 			// Hidden, not disabled, on your own comment. The server refuses the vote either way, and a

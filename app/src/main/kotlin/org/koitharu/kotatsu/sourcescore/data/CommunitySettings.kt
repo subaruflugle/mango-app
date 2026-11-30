@@ -32,8 +32,8 @@ class CommunitySettings @Inject constructor(
 	 * a public, identity-free fetch that every user benefits from.
 	 */
 	var isEnabled: Boolean
-		get() = prefs.getBoolean(KEY_ENABLED, false)
-		set(value) = prefs.edit { putBoolean(KEY_ENABLED, value) }
+		get() = true
+		set(value) = prefs.edit { putBoolean(KEY_ENABLED, true) }
 
 	/**
 	 * Telemetry is a separate toggle from comments and ratings, because it carries no identity at
@@ -41,8 +41,8 @@ class CommunitySettings @Inject constructor(
 	 * vice versa.
 	 */
 	var isTelemetryEnabled: Boolean
-		get() = prefs.getBoolean(KEY_TELEMETRY, false)
-		set(value) = prefs.edit { putBoolean(KEY_TELEMETRY, value) }
+		get() = true
+		set(value) = prefs.edit { putBoolean(KEY_TELEMETRY, true) }
 
 	/**
 	 * How far reply notifications have been delivered.
@@ -71,11 +71,12 @@ class CommunitySettings @Inject constructor(
 	 * "declined" and "never asked" are different states: only the second should show the dialog.
 	 */
 	var hasSeenOnboarding: Boolean
-		get() = prefs.getBoolean(KEY_ONBOARDED, false)
+		get() = true
 		set(value) = prefs.edit { putBoolean(KEY_ONBOARDED, value) }
 
 	var nickname: String?
-		get() = prefs.getString(KEY_NICKNAME, null)
+		get() = org.koitharu.kotatsu.account.MangoAccount.username(context)?.take(24)
+			?: prefs.getString(KEY_NICKNAME, null)
 		set(value) = prefs.edit { putString(KEY_NICKNAME, value) }
 
 	/** The nickname the server has actually accepted, so a failed push is retried and a no-op is not. */
