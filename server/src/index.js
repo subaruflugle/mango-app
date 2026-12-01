@@ -338,8 +338,9 @@ export class Store extends DurableObject {
 			generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
 		};
 		const urls = [
-			`https://aiplatform.googleapis.com/v1/publishers/google/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
 			`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+			`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(apiKey)}`,
+			`https://aiplatform.googleapis.com/v1/publishers/google/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
 		];
 		let lastError = "";
 		for (const url of urls) {
@@ -386,7 +387,7 @@ export class Store extends DurableObject {
 	}
 }
 
-const AI_MODEL = "gemini-2.5-flash";
+const AI_MODEL = "gemini-3.8-flash";
 const AI_PROMPT =
 	"You are Mango Assistant, the helper inside the Mango manga reader app. You help with manga, manhwa, manhua and webtoons: " +
 	"recommendations based on taste, summaries without spoilers unless asked, characters, genres, reading order, similar titles, " +
