@@ -537,10 +537,10 @@ export class Store extends DurableObject {
 				}
 				lastError = "empty";
 			} else {
-				lastError = `${r.status} ${data?.error?.message || ""}`.trim();
+				lastError += ` | ${url.split("/")[2]} ${r.status} ${(data?.error?.message || "").slice(0, 120)}`;
 			}
 		}
-		throw new HttpError(502, "Assistant error: " + lastError.slice(0, 200));
+		throw new HttpError(502, "Assistant error: " + lastError.slice(0, 600));
 	}
 
 	// --- admin ---
