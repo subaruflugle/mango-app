@@ -52,5 +52,5 @@ jobs:
           echo "MSGS: $(curl -s -m 30 "$B/api/groups/$GID/messages?after=0" -H "Authorization: Bearer $T" | jq -c .messages)"
           echo "LIST: $(curl -s -m 30 "$B/api/groups" -H "Authorization: Bearer $T" | jq -c '{n:(.groups|length),canCreate,limit,owned}')"
           echo "DEL: $(curl -s -m 30 -XDELETE "$B/api/groups/$GID" -H "Authorization: Bearer $T")"
-          echo "AI: $(curl -s -m 60 -XPOST "$B/api/ai" -H "Authorization: Bearer $T" -d '{"messages":[{"role":"user","text":"رشحلي مانهوا اكشن واحدة في سطر"}]}')"
+          echo "AI: $(curl -s -m 150 -w " HTTP%{http_code} %{time_total}s" -XPOST "$B/api/ai" -H "Authorization: Bearer $T" -d '{"messages":[{"role":"user","text":"رشحلي مانهوا اكشن واحدة في سطر"}]}')"
           echo "WRONG_ADMIN: $(curl -s -m 30 -XPOST "$B/api/login" -d '{"username":"admin","password":"wrong"}')"
