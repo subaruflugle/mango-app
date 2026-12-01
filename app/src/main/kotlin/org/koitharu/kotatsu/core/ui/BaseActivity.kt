@@ -68,6 +68,19 @@ abstract class BaseActivity<B : ViewBinding> :
 		isAmoledTheme = settings.isAmoledTheme
 		if (applyColorSchemeTheme) {
 			setTheme(settings.colorScheme.styleResId)
+			// Mango: the colour picked from the palette replaces the wallpaper colours Expressive is built on
+			val seed = org.koitharu.kotatsu.settings.MangoColorPicker.get(this)
+			if (seed != 0 && org.koitharu.kotatsu.settings.MangoColorPicker.isSupported) {
+				runCatching {
+					com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(
+						this,
+						com.google.android.material.color.DynamicColorsOptions.Builder()
+							.setContentBasedSource(seed)
+							.setThemeOverlay(settings.colorScheme.styleResId)
+							.build(),
+					)
+				}
+			}
 			if (isAmoledTheme) {
 				setTheme(R.style.ThemeOverlay_Kotatsu_Amoled)
 			}
@@ -87,21 +100,45 @@ abstract class BaseActivity<B : ViewBinding> :
 		}
 	}
 
+	/** Mango: twinkling stars over every screen except the reader and image viewers. */
+	private fun addMangoStars() {
+		if (this is BaseFullscreenActivity<*>) return
+		val name = javaClass.simpleName
+		if (name == "ReaderActivity" || name == "ImageActivity" || name == "ColorFilterConfigActivity") return
+		if (!androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).getBoolean("mango_stars", true)) return
+		val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+		val stars = org.koitharu.kotatsu.core.ui.widgets.MangoStarsView(this)
+		stars.setStarColor(
+			com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFFFFFFFF.toInt()),
+		)
+		content.addView(
+			stars,
+			android.view.ViewGroup.LayoutParams(
+				android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+				android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+			),
+		)
+	}
+
 	/** Mango: the ad banner under this screen's content, on the screens that have one. */
 	private var mangoBanner: android.widget.FrameLayout? = null
+	private var mangoTopBanner: android.widget.FrameLayout? = null
 
 	override fun onResume() {
 		super.onResume()
 		mangoBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, it) }
+		mangoTopBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.showTopBanner(this, it) }
 	}
 
 	override fun onDestroy() {
 		mangoBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.destroy(it) }
+		mangoTopBanner?.removeAllViews()
 		super.onDestroy()
 	}
 
 	override fun onPostCreate(savedInstanceState: Bundle?) {
 		super.onPostCreate(savedInstanceState)
+		addMangoStars()
 		onBackPressedDispatcher.addCallback(actionModeDelegate)
 	}
 
@@ -118,15 +155,17 @@ abstract class BaseActivity<B : ViewBinding> :
 
 	protected fun setContentView(binding: B) {
 		this.viewBinding = binding
-		val banner = if (org.koitharu.kotatsu.core.ads.MangoAds.wantsBanner(this)) {
-			val (wrapper, frame) = org.koitharu.kotatsu.core.ads.MangoAds.wrapWithBanner(this, binding.root)
-			super.setContentView(wrapper)
-			frame
+		val ads = org.koitharu.kotatsu.core.ads.MangoAds
+		val withTop = ads.wantsTopBanner(this)
+		val withBottom = ads.wantsBanner(this)
+		if (withTop || withBottom) {
+			val frames = ads.wrap(this, binding.root, withTop, withBottom)
+			super.setContentView(frames.root)
+			mangoTopBanner = frames.top
+			mangoBanner = frames.bottom
 		} else {
 			super.setContentView(binding.root)
-			null
 		}
-		mangoBanner = banner
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root, this)
 		val toolbar = (binding.root.findViewById<View>(R.id.toolbar) as? Toolbar)
 		toolbar?.let(this::setSupportActionBar)

@@ -349,6 +349,42 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	override fun onResume() {
 		super.onResume()
 		runMangoChecks()
+		showMangoWelcomeIfNeeded()
+	}
+
+	/** Mango: on the first start, ask for the app language, then which sources (languages and types) to show. */
+	private var mangoWelcomeDialog: androidx.appcompat.app.AlertDialog? = null
+
+	private fun showMangoWelcomeIfNeeded() {
+		if (!mangoAccount.isSignedIn || mangoWelcomeDialog?.isShowing == true) return
+		val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+		when (prefs.getInt(KEY_MANGO_WELCOME, 0)) {
+			0 -> {
+				val tags = arrayOf("ar", "en")
+				val names = arrayOf("العربية", "English")
+				mangoWelcomeDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+					.setTitle(R.string.mango_welcome_language)
+					.setIcon(R.drawable.ic_language)
+					.setCancelable(false)
+					.setItems(names) { _, which ->
+						prefs.edit().putInt(KEY_MANGO_WELCOME, 1).putString(AppSettings.KEY_APP_LOCALE, tags[which]).apply()
+						val wanted = androidx.core.os.LocaleListCompat.forLanguageTags(tags[which])
+						val current = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+						if (current.toLanguageTags() == wanted.toLanguageTags()) {
+							viewBinding.root.post { showMangoWelcomeIfNeeded() }
+						} else {
+							// the screen is recreated in the new language and asks for the sources then
+							androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(wanted)
+						}
+					}
+					.show()
+			}
+
+			1 -> {
+				prefs.edit().putInt(KEY_MANGO_WELCOME, 2).apply()
+				router.showWelcomeSheet()
+			}
+		}
 	}
 
 	override fun onStop() {
@@ -570,6 +606,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	private fun onResumeEnabledChanged(isEnabled: Boolean) {
 		adjustFabVisibility(isResumeEnabled = isEnabled)
+	}
+
+	private companion object {
+		const val KEY_MANGO_WELCOME = "mango_welcome_step"
 	}
 
 	private fun onFirstStart() = try {

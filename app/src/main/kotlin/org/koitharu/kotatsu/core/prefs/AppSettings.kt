@@ -61,8 +61,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getString(KEY_THEME, null)?.toIntOrNull()
 			?: AppCompatDelegate.MODE_NIGHT_YES
 
+	// Mango: one look for everyone, Expressive; its colour comes from the palette in the appearance settings
 	val colorScheme: ColorScheme
-		get() = prefs.getEnumValue(KEY_COLOR_THEME, ColorScheme.default)
+		get() = if (com.google.android.material.color.DynamicColors.isDynamicColorAvailable()) {
+			ColorScheme.EXPRESSIVE
+		} else {
+			ColorScheme.DEFAULT
+		}
 
 	val isAmoledTheme: Boolean
 		get() = prefs.getBoolean(KEY_THEME_AMOLED, true)
@@ -71,9 +76,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() {
 			val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
 			return if (raw.isNullOrEmpty()) {
-				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.SOURCES, NavItem.FEED)
+				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.SOURCES, NavItem.COMMUNITY, NavItem.FEED)
 			} else {
-				withSourcesTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) })
+				withCommunityTab(withSourcesTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) }))
 			}
 		}
 		set(value) {
@@ -574,6 +579,17 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	 * already at the limit is left alone: adding one would push the reader's own last tab off the end, and
 	 * the Explore screen links to the same place.
 	 */
+	/** Mango: the community tab is added once for everyone who set up the bar before it existed. */
+	private fun withCommunityTab(items: List<NavItem>): List<NavItem> {
+		if (prefs.getBoolean("mango_nav_community", false)) return items
+		prefs.edit { putBoolean("mango_nav_community", true) }
+		if (NavItem.COMMUNITY in items || items.size >= 6) return items
+		val index = items.indexOf(NavItem.FEED).takeIf { it >= 0 } ?: items.size
+		val updated = items.toMutableList().apply { add(index, NavItem.COMMUNITY) }
+		mainNavItems = updated
+		return updated
+	}
+
 	private fun withSourcesTab(items: List<NavItem>): List<NavItem> {
 		if (prefs.getBoolean(KEY_NAV_SOURCES_OFFERED, false)) {
 			return items

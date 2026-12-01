@@ -59,34 +59,47 @@ object MangoAds {
 		}.start()
 	}
 
+	/** Screens with the small Start.io banner on top (AdMob stays at the bottom). */
+	private val TOP_SCREENS = BANNER_SCREENS + setOf("MainActivity", "DownloadsActivity")
+
 	fun wantsBanner(activity: Activity): Boolean = activity.javaClass.simpleName in BANNER_SCREENS
 
-	/** Puts [content] above an (empty) banner frame; the frame takes the bottom inset while it is shown. */
-	fun wrapWithBanner(activity: Activity, content: View): Pair<View, FrameLayout> {
+	fun wantsTopBanner(activity: Activity): Boolean = activity.javaClass.simpleName in TOP_SCREENS
+
+	class Frames(val root: View, val top: FrameLayout?, val bottom: FrameLayout?)
+
+	/**
+	 * Puts [content] between an (empty) Start.io frame on top and an AdMob frame at the bottom;
+	 * each frame takes its edge's inset while it is shown, so the content does not leave room for the bars twice.
+	 */
+	fun wrap(activity: Activity, content: View, withTop: Boolean, withBottom: Boolean): Frames {
 		val wrapper = LinearLayout(activity)
 		wrapper.orientation = LinearLayout.VERTICAL
-		val banner = FrameLayout(activity)
-		banner.visibility = View.GONE
+		val top = if (withTop) FrameLayout(activity).apply { visibility = View.GONE } else null
+		val bottom = if (withBottom) FrameLayout(activity).apply { visibility = View.GONE } else null
+		top?.let { wrapper.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
 		wrapper.addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-		wrapper.addView(banner, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+		bottom?.let { wrapper.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
 		ViewCompat.setOnApplyWindowInsetsListener(wrapper) { _, insets ->
-			if (banner.visibility == View.VISIBLE) {
-				val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-				val bars = insets.getInsets(types)
-				banner.updatePadding(bottom = bars.bottom)
-				val inner = WindowInsetsCompat.Builder(insets)
-					.setInsets(types, Insets.of(bars.left, bars.top, bars.right, 0))
-					.build()
-				ViewCompat.dispatchApplyWindowInsets(content, inner)
-			} else {
-				ViewCompat.dispatchApplyWindowInsets(content, insets)
-			}
+			val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+			val bars = insets.getInsets(types)
+			val topShown = top?.visibility == View.VISIBLE
+			val bottomShown = bottom?.visibility == View.VISIBLE
+			top?.updatePadding(top = if (topShown) bars.top else 0)
+			bottom?.updatePadding(bottom = if (bottomShown) bars.bottom else 0)
+			val inner = WindowInsetsCompat.Builder(insets)
+				.setInsets(
+					types,
+					Insets.of(bars.left, if (topShown) 0 else bars.top, bars.right, if (bottomShown) 0 else bars.bottom),
+				)
+				.build()
+			ViewCompat.dispatchApplyWindowInsets(content, inner)
 			WindowInsetsCompat.CONSUMED
 		}
-		return wrapper to banner
+		return Frames(wrapper, top, bottom)
 	}
 
-	/** Puts a banner as wide as the screen into [container] (once) and loads it. */
+	/** AdMob banner as wide as the screen in [container] (once); the frame hides itself if there is no ad. */
 	fun showBanner(activity: Activity, container: FrameLayout) {
 		if (MangoAccount.isProNow) {
 			// Pro: no ads
@@ -105,20 +118,30 @@ object MangoAds {
 					if (activity.isFinishing || activity.isDestroyed) return
 					adView.destroy()
 					container.removeAllViews()
-					showStartIo(activity, container)
+					setShown(container, false)
 				}
 			}
 			container.addView(adView, centered())
 			adView.loadAd(AdRequest.Builder().build())
 		}.onFailure {
 			container.removeAllViews()
-			showStartIo(activity, container)
+			setShown(container, false)
 		}
 	}
 
-	private fun showStartIo(activity: Activity, container: FrameLayout) {
+	/** Small Start.io banner in [container] (once). */
+	fun showTopBanner(activity: Activity, container: FrameLayout) {
+		if (MangoAccount.isProNow) {
+			container.removeAllViews()
+			setShown(container, false)
+			return
+		}
+		setShown(container, true)
+		if (container.childCount > 0) return
 		runCatching {
 			container.addView(Banner(activity), centered())
+		}.onFailure {
+			setShown(container, false)
 		}
 	}
 

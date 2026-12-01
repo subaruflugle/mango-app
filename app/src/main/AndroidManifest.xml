@@ -320,6 +320,16 @@
 		<activity
 			android:name="org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogActivity"
 			android:label="@string/sources_catalog" />
+		<activity
+			android:name="org.koitharu.kotatsu.community.GroupChatActivity"
+			android:exported="false"
+			android:windowSoftInputMode="adjustResize" />
+		<activity
+			android:name="org.koitharu.kotatsu.community.AssistantActivity"
+			android:exported="false"
+			android:label="@string/mango_assistant"
+			android:windowSoftInputMode="adjustResize" />
+
 		<meta-data
 			android:name="com.google.android.gms.ads.APPLICATION_ID"
 			android:value="${admobAppId}" />

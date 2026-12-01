@@ -124,6 +124,84 @@ class MangoAccount @Inject constructor(
 		prefs.edit { putLong(KEY_LAST_UPLOAD, System.currentTimeMillis()) }
 	}
 
+	// --- community groups and the assistant ---
+
+	data class Group(
+		val id: String,
+		val name: String,
+		val description: String,
+		val ownerName: String,
+		val count: Int,
+		val last: Long,
+		val isMine: Boolean,
+	)
+
+	data class GroupList(val groups: List<Group>, val canCreate: Boolean, val limit: Int, val owned: Int)
+
+	data class Message(val seq: Long, val name: String, val badge: String?, val text: String, val time: Long, val isMine: Boolean)
+
+	private fun parseGroup(o: JSONObject) = Group(
+		id = o.getString("id"),
+		name = o.optString("name"),
+		description = o.optString("description"),
+		ownerName = o.optString("ownerName"),
+		count = o.optInt("count"),
+		last = o.optLong("last"),
+		isMine = o.optBoolean("mine"),
+	)
+
+	suspend fun groups(): GroupList {
+		val json = call("GET", "/api/groups")
+		val arr = json.optJSONArray("groups") ?: org.json.JSONArray()
+		return GroupList(
+			groups = List(arr.length()) { parseGroup(arr.getJSONObject(it)) },
+			canCreate = json.optBoolean("canCreate"),
+			limit = json.optInt("limit", 1),
+			owned = json.optInt("owned"),
+		)
+	}
+
+	suspend fun createGroup(name: String, description: String): Group =
+		parseGroup(call("POST", "/api/groups", JSONObject().put("name", name).put("description", description)).getJSONObject("group"))
+
+	suspend fun deleteGroup(id: String) {
+		call("DELETE", "/api/groups/$id")
+	}
+
+	suspend fun messages(groupId: String, after: Long?): List<Message> {
+		val q = if (after != null) "?after=$after" else ""
+		val arr = call("GET", "/api/groups/$groupId/messages$q").optJSONArray("messages") ?: return emptyList()
+		val me = prefs.getString(KEY_USERNAME, null)?.lowercase()
+		return List(arr.length()) {
+			val o = arr.getJSONObject(it)
+			Message(
+				seq = o.getLong("seq"),
+				name = o.optString("name"),
+				badge = o.optString("badge").takeIf { b -> !o.isNull("badge") && b.isNotEmpty() },
+				text = o.optString("text"),
+				time = o.optLong("t"),
+				isMine = o.optString("u") == me,
+			)
+		}
+	}
+
+	suspend fun sendMessage(groupId: String, text: String) {
+		call("POST", "/api/groups/$groupId/messages", JSONObject().put("text", text))
+	}
+
+	suspend fun deleteMessage(groupId: String, seq: Long) {
+		call("DELETE", "/api/groups/$groupId/messages/$seq")
+	}
+
+	/** [history] is pairs of (fromUser, text), oldest first; returns the assistant's answer. */
+	suspend fun askAssistant(history: List<Pair<Boolean, String>>): String {
+		val arr = org.json.JSONArray()
+		history.forEach { (fromUser, text) ->
+			arr.put(JSONObject().put("role", if (fromUser) "user" else "model").put("text", text))
+		}
+		return call("POST", "/api/ai", JSONObject().put("messages", arr)).getString("text")
+	}
+
 	// --- comment colours ---
 
 	/** Ties the name shown under this user's comments to the account, so it can be coloured by plan. */
@@ -159,7 +237,7 @@ class MangoAccount @Inject constructor(
 
 	// --- plumbing ---
 
-	private suspend fun call(method: String, path: String, body: JSONObject? = null, auth: Boolean = true): JSONObject =
+	internal suspend fun call(method: String, path: String, body: JSONObject? = null, auth: Boolean = true): JSONObject =
 		withContext(Dispatchers.IO) {
 			val base = BuildConfig.MANGO_SERVER_URL.trimEnd('/')
 			if (base.isEmpty()) throw IOException("Server not set up")

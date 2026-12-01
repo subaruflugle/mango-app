@@ -48,6 +48,10 @@ class AppearanceSettingsFragment :
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_appearance)
+        findPreference<Preference>("mango_seed_color_pick")?.setOnPreferenceClickListener {
+            MangoColorPicker.show(it.context)
+            true
+        }
         findPreference<SliderPreference>(AppSettings.KEY_GRID_SIZE)?.summaryProvider = PercentSummaryProvider()
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
@@ -102,6 +106,8 @@ class AppearanceSettingsFragment :
             }
 
             AppSettings.KEY_COLOR_THEME,
+            MangoColorPicker.KEY,
+            "mango_stars",
             AppSettings.KEY_THEME_AMOLED,
                 -> {
                 postRestart()

@@ -198,6 +198,7 @@ class MainNavigationDelegate(
 			R.id.nav_suggestions -> SuggestionsFragment::class.java
 			R.id.nav_bookmarks -> AllBookmarksFragment::class.java
 			R.id.nav_updated -> UpdatesFragment::class.java
+			R.id.nav_community -> org.koitharu.kotatsu.community.CommunityFragment::class.java
 			else -> return false
 		}
 		if (!setPrimaryFragment(newFragment)) {
@@ -217,6 +218,7 @@ class MainNavigationDelegate(
 		is SuggestionsFragment -> R.id.nav_suggestions
 		is AllBookmarksFragment -> R.id.nav_bookmarks
 		is UpdatesFragment -> R.id.nav_updated
+		is org.koitharu.kotatsu.community.CommunityFragment -> R.id.nav_community
 		else -> 0
 	}
 
