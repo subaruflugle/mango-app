@@ -52,6 +52,17 @@ export class Store extends DurableObject {
 		if (pathname === "/api/badge" && m === "POST") return this.claimBadge(session.u, await body(request));
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
+		if (pathname === "/api/ai" && m === "POST") return this.ai(session.u, await body(request));
+		if (pathname === "/api/groups" && m === "GET") return this.listGroups(session.u);
+		if (pathname === "/api/groups" && m === "POST") return this.createGroup(session.u, await body(request));
+		const gm = pathname.match(/^\/api\/groups\/([a-z0-9]{1,40})(\/messages(?:\/(\d{1,12}))?)?$/);
+		if (gm) {
+			const [, gid, msgs, seq] = gm;
+			if (!msgs && m === "DELETE") return this.deleteGroup(session.u, gid);
+			if (msgs && !seq && m === "GET") return this.getMessages(gid, searchParams.get("after"));
+			if (msgs && !seq && m === "POST") return this.postMessage(session.u, gid, await body(request));
+			if (msgs && seq && m === "DELETE") return this.deleteMessage(session.u, gid, Number(seq));
+		}
 		if (pathname.startsWith("/api/admin/")) {
 			if (session.u !== ADMIN) throw new HttpError(403, "Admins only");
 			if (pathname === "/api/admin/users" && m === "GET") return this.users(searchParams.get("q") || "");
@@ -202,6 +213,152 @@ export class Store extends DurableObject {
 		return json({ badges: result });
 	}
 
+	// --- community groups: open group chats, listed for everyone ---
+
+	async plan(key) {
+		if (key === ADMIN) return "admin";
+		const u = await this.s.get("u:" + key);
+		return u?.pro && u.pro.until > Date.now() ? u.pro.plan : null;
+	}
+
+	groupLimit(plan) {
+		if (plan === "admin") return Infinity;
+		if (plan === "yearly") return 3;
+		if (plan === "monthly") return 2;
+		return 1;
+	}
+
+	async listGroups(key) {
+		const list = await this.s.list({ prefix: "g:", limit: 500 });
+		const groups = [...list.values()].sort((a, b) => (b.last || b.created) - (a.last || a.created));
+		const plan = await this.plan(key);
+		const mine = groups.filter((g) => g.owner === key).length;
+		const limit = this.groupLimit(plan);
+		return json({
+			groups: groups.map((g) => ({ ...g, mine: g.owner === key })),
+			canCreate: mine < limit,
+			limit: Number.isFinite(limit) ? limit : -1,
+			owned: mine,
+		});
+	}
+
+	async createGroup(key, { name, description }) {
+		const title = String(name || "").trim();
+		const desc = String(description || "").trim();
+		if (title.length < 2 || title.length > 40) throw new HttpError(400, "Group name: 2 to 40 characters");
+		if (desc.length > 200) throw new HttpError(400, "Description: at most 200 characters");
+		const plan = await this.plan(key);
+		const list = await this.s.list({ prefix: "g:", limit: 500 });
+		const mine = [...list.values()].filter((g) => g.owner === key).length;
+		if (mine >= this.groupLimit(plan)) throw new HttpError(403, "You reached your group limit");
+		const user = await this.s.get("u:" + key);
+		const id = Date.now().toString(36) + randomHex(3);
+		const group = { id, name: title, description: desc, owner: key, ownerName: user?.name || key, created: Date.now(), last: Date.now(), seq: 0, count: 0 };
+		await this.s.put("g:" + id, group);
+		return json({ group: { ...group, mine: true } });
+	}
+
+	async deleteGroup(key, gid) {
+		const g = await this.s.get("g:" + gid);
+		if (!g) throw new HttpError(404, "No such group");
+		if (g.owner !== key && key !== ADMIN) throw new HttpError(403, "Only the owner can delete it");
+		await this.s.delete("g:" + gid);
+		for (;;) {
+			const keys = [...(await this.s.list({ prefix: `m:${gid}:`, limit: 128 })).keys()];
+			if (keys.length === 0) break;
+			await this.s.delete(keys);
+		}
+		return json({ ok: true });
+	}
+
+	async getMessages(gid, after) {
+		const g = await this.s.get("g:" + gid);
+		if (!g) throw new HttpError(404, "No such group");
+		const prefix = `m:${gid}:`;
+		let list;
+		const a = Number(after);
+		if (after != null && after !== "" && Number.isFinite(a)) {
+			list = await this.s.list({ prefix, start: prefix + pad(a + 1), limit: 100 });
+		} else {
+			list = await this.s.list({ prefix, reverse: true, limit: 60 });
+		}
+		const messages = [...list.values()].sort((x, y) => x.seq - y.seq);
+		return json({ group: g, messages });
+	}
+
+	async postMessage(key, gid, { text }) {
+		const t = String(text || "").trim();
+		if (!t) throw new HttpError(400, "Empty message");
+		if (t.length > 1000) throw new HttpError(400, "Message too long");
+		const g = await this.s.get("g:" + gid);
+		if (!g) throw new HttpError(404, "No such group");
+		const rateKey = "r:" + key;
+		const last = (await this.s.get(rateKey)) || 0;
+		if (Date.now() - last < 1000) throw new HttpError(429, "Slow down");
+		await this.s.put(rateKey, Date.now());
+		const user = await this.s.get("u:" + key);
+		g.seq = (g.seq || 0) + 1;
+		g.count = (g.count || 0) + 1;
+		g.last = Date.now();
+		const msg = { seq: g.seq, u: key, name: user?.name || key, badge: await this.plan(key), text: t, t: g.last };
+		await this.s.put({ ["g:" + gid]: g, [`m:${gid}:${pad(g.seq)}`]: msg });
+		return json({ message: msg });
+	}
+
+	async deleteMessage(key, gid, seq) {
+		const g = await this.s.get("g:" + gid);
+		if (!g) throw new HttpError(404, "No such group");
+		const mk = `m:${gid}:${pad(seq)}`;
+		const msg = await this.s.get(mk);
+		if (!msg) return json({ ok: true });
+		if (msg.u !== key && g.owner !== key && key !== ADMIN) throw new HttpError(403, "Not allowed");
+		await this.s.delete(mk);
+		return json({ ok: true });
+	}
+
+	// --- AI assistant for manga and manhwa; the key never leaves the server ---
+
+	async ai(key, { messages }) {
+		const apiKey = this.env.AI_KEY || "";
+		if (!apiKey) throw new HttpError(503, "Assistant is not available");
+		if (!Array.isArray(messages) || messages.length === 0) throw new HttpError(400, "Nothing to answer");
+		const plan = await this.plan(key);
+		const day = new Date().toISOString().slice(0, 10);
+		const qKey = `q:${key}:${day}`;
+		const used = (await this.s.get(qKey)) || 0;
+		const limit = plan ? 300 : 30;
+		if (used >= limit) throw new HttpError(429, "Daily limit reached, try again tomorrow");
+		const contents = messages.slice(-20).map((x) => ({
+			role: x.role === "model" ? "model" : "user",
+			parts: [{ text: String(x.text || "").slice(0, 4000) }],
+		}));
+		const payload = {
+			systemInstruction: { parts: [{ text: AI_PROMPT }] },
+			contents,
+			generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+		};
+		const urls = [
+			`https://aiplatform.googleapis.com/v1/publishers/google/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+			`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+		];
+		let lastError = "";
+		for (const url of urls) {
+			const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+			const data = await r.json().catch(() => null);
+			if (r.ok && data) {
+				const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+				if (text) {
+					await this.s.put(qKey, used + 1);
+					return json({ text, left: limit - used - 1 });
+				}
+				lastError = "empty";
+			} else {
+				lastError = `${r.status} ${data?.error?.message || ""}`.trim();
+			}
+		}
+		throw new HttpError(502, "Assistant error: " + lastError.slice(0, 200));
+	}
+
 	// --- admin ---
 
 	async users(q) {
@@ -227,6 +384,18 @@ export class Store extends DurableObject {
 		await this.s.put("u:" + key, user);
 		return json({ user: await this.view(key) });
 	}
+}
+
+const AI_MODEL = "gemini-2.5-flash";
+const AI_PROMPT =
+	"You are Mango Assistant, the helper inside the Mango manga reader app. You help with manga, manhwa, manhua and webtoons: " +
+	"recommendations based on taste, summaries without spoilers unless asked, characters, genres, reading order, similar titles, " +
+	"and how to use the app. Answer in the language the user writes in; Arabic users often write in Egyptian Arabic, so reply " +
+	"naturally in Arabic. Keep answers clear and reasonably short. Never produce sexual or adult content, and do not recommend " +
+	"hentai or adult titles. If unsure about a fact, say so.";
+
+function pad(n) {
+	return String(n).padStart(12, "0");
 }
 
 class HttpError extends Error {
