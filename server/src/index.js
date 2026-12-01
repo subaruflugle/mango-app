@@ -527,31 +527,33 @@ export class Store extends DurableObject {
 			contents,
 			generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
 		};
-		const urls = [
-			`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-			`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(apiKey)}`,
-			`https://aiplatform.googleapis.com/v1/publishers/google/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-		];
+		const models = [AI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.8-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 		let lastError = "";
-		for (const url of urls) {
-			let r;
-			try {
-				r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
-			} catch (e) {
-				lastError += ` | ${url.split("/")[2]} timeout`;
-				continue;
-			}
-			const data = await r.json().catch(() => null);
-			if (r.ok && data) {
-				const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-				if (text) {
-					await this.s.put(qKey, used + 1);
-					return json({ text, left: limit - used - 1 });
+		const started = Date.now();
+		for (let pass = 0; pass < 2; pass++) {
+			for (const model of models) {
+				if (Date.now() - started > 80000) break;
+				const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+				let r;
+				try {
+					r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30000) });
+				} catch (e) {
+					lastError += ` | ${model} timeout`;
+					continue;
 				}
-				lastError += ` | ${url.split("/")[2]} empty ${data.candidates?.[0]?.finishReason || ""}`;
-			} else {
-				lastError += ` | ${url.split("/")[2]} ${r.status} ${(data?.error?.message || "").slice(0, 120)}`;
+				const data = await r.json().catch(() => null);
+				if (r.ok && data) {
+					const text = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+					if (text) {
+						await this.s.put(qKey, used + 1);
+						return json({ text, left: limit - used - 1 });
+					}
+					lastError += ` | ${model} empty ${data.candidates?.[0]?.finishReason || ""}`;
+				} else {
+					lastError += ` | ${model} ${r.status} ${(data?.error?.message || "").slice(0, 80)}`;
+				}
 			}
+			await new Promise((res) => setTimeout(res, 1500));
 		}
 		throw new HttpError(502, "Assistant error: " + lastError.slice(0, 600));
 	}
