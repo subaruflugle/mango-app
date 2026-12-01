@@ -43,6 +43,7 @@ export class Store extends DurableObject {
 		if (pathname === "/api/register" && m === "POST") return this.register(await body(request));
 		if (pathname === "/api/login" && m === "POST") return this.login(await body(request));
 		if (pathname === "/api/badges" && m === "POST") return this.badges(await body(request));
+		if (pathname === "/api/status" && m === "GET") return json((await this.s.get("maintenance")) || { maintenance: false });
 		const session = await this.session(request);
 		if (pathname === "/api/me" && m === "GET") return json({ user: await this.view(session.u) });
 		if (pathname === "/api/logout" && m === "POST") {
@@ -85,6 +86,12 @@ export class Store extends DurableObject {
 			if (session.u !== ADMIN) throw new HttpError(403, "Admins only");
 			if (pathname === "/api/admin/users" && m === "GET") return this.users(searchParams.get("q") || "");
 			if (pathname === "/api/admin/pro" && m === "POST") return this.grant(await body(request));
+			if (pathname === "/api/admin/maintenance" && m === "POST") {
+				const { on, message } = await body(request);
+				const st = { maintenance: !!on, message: String(message || "").slice(0, 500) || null, t: Date.now() };
+				await this.s.put("maintenance", st);
+				return json(st);
+			}
 		}
 		throw new HttpError(404, "Not found");
 	}
@@ -518,7 +525,7 @@ export class Store extends DurableObject {
 		const payload = {
 			systemInstruction: { parts: [{ text: AI_PROMPT }] },
 			contents,
-			generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+			generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
 		};
 		const urls = [
 			`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -527,7 +534,13 @@ export class Store extends DurableObject {
 		];
 		let lastError = "";
 		for (const url of urls) {
-			const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+			let r;
+			try {
+				r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(35000) });
+			} catch (e) {
+				lastError += ` | ${url.split("/")[2]} timeout`;
+				continue;
+			}
 			const data = await r.json().catch(() => null);
 			if (r.ok && data) {
 				const text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
@@ -535,7 +548,7 @@ export class Store extends DurableObject {
 					await this.s.put(qKey, used + 1);
 					return json({ text, left: limit - used - 1 });
 				}
-				lastError = "empty";
+				lastError += ` | ${url.split("/")[2]} empty ${data.candidates?.[0]?.finishReason || ""}`;
 			} else {
 				lastError += ` | ${url.split("/")[2]} ${r.status} ${(data?.error?.message || "").slice(0, 120)}`;
 			}
