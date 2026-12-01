@@ -83,6 +83,7 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 				canCreate = list.canCreate
 				limit = list.limit
 				adapter.groups = list.groups
+				adapter.unread = runCatching { account.conversations().sumOf { it.unread } }.getOrDefault(0)
 			} catch (e: CancellationException) {
 				throw e
 			} catch (e: Exception) {
@@ -163,7 +164,15 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 				notifyDataSetChanged()
 			}
 
-		override fun getItemCount() = groups.size + 1
+		var unread = 0
+			set(value) {
+				if (field != value) {
+					field = value
+					notifyItemChanged(1)
+				}
+			}
+
+		override fun getItemCount() = groups.size + HEADERS
 
 		override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
 			Holder(ItemMangoGroupBinding.inflate(LayoutInflater.from(parent.context), parent, false))
@@ -180,7 +189,23 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 				}
 				return
 			}
-			val g = groups[position - 1]
+			if (position == 1) {
+				b.imageViewIcon.setImageResource(R.drawable.ic_mango_message)
+				b.textViewTitle.setText(R.string.mango_messages)
+				b.textViewSubtitle.setText(R.string.mango_messages_summary)
+				b.textViewMeta.text = if (unread > 0) getString(R.string.mango_messages_unread, unread) else null
+				b.root.setOnClickListener { startActivity(Intent(it.context, ConversationsActivity::class.java)) }
+				return
+			}
+			if (position == 2) {
+				b.imageViewIcon.setImageResource(R.drawable.ic_mango_person)
+				b.textViewTitle.text = account.displayName ?: getString(R.string.mango_profile)
+				b.textViewSubtitle.setText(R.string.mango_profile_summary)
+				b.textViewMeta.text = account.username?.let { "@$it" }
+				b.root.setOnClickListener { startActivity(ProfileActivity.intent(it.context, null)) }
+				return
+			}
+			val g = groups[position - HEADERS]
 			b.imageViewIcon.setImageResource(R.drawable.ic_mango_community)
 			b.textViewTitle.text = g.name
 			b.textViewSubtitle.text = g.description.ifEmpty { getString(R.string.mango_group_by, g.ownerName) }
@@ -194,5 +219,9 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 		}
 
 		inner class Holder(val binding: ItemMangoGroupBinding) : RecyclerView.ViewHolder(binding.root)
+	}
+
+	private companion object {
+		const val HEADERS = 3
 	}
 }

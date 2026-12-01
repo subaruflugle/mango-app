@@ -80,6 +80,11 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 			true
 		}
 
+		"mango_profile" -> {
+			startActivity(org.koitharu.kotatsu.community.ProfileActivity.intent(requireContext(), null))
+			true
+		}
+
 		"mango_share" -> {
 			val text = getString(R.string.mango_share_text, "https://github.com/" + BuildConfig.MANGO_REPO + "/releases/latest/download/Mango.apk")
 			val send = android.content.Intent(android.content.Intent.ACTION_SEND)

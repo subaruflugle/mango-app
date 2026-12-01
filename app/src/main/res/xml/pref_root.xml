@@ -11,6 +11,12 @@
 			android:title="@string/mango_account_pro" />
 
 		<Preference
+			android:icon="@drawable/ic_mango_person"
+			android:key="mango_profile"
+			android:summary="@string/mango_profile_settings_summary"
+			android:title="@string/mango_profile" />
+
+		<Preference
 			android:icon="@drawable/ic_settings"
 			android:key="mango_admin"
 			android:summary="@string/mango_admin_panel_summary"

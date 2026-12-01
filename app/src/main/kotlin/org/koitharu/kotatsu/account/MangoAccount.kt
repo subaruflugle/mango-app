@@ -35,6 +35,7 @@ class MangoAccount @Inject constructor(
 	@ApplicationContext context: Context,
 	@BaseHttpClient private val client: OkHttpClient,
 	private val backupRepository: BackupRepository,
+	private val mangaDatabase: org.koitharu.kotatsu.core.db.MangaDatabase,
 ) {
 
 	private val prefs = context.getSharedPreferences("mango_account", Context.MODE_PRIVATE)
@@ -138,7 +139,15 @@ class MangoAccount @Inject constructor(
 
 	data class GroupList(val groups: List<Group>, val canCreate: Boolean, val limit: Int, val owned: Int)
 
-	data class Message(val seq: Long, val name: String, val badge: String?, val text: String, val time: Long, val isMine: Boolean)
+	data class Message(
+		val seq: Long,
+		val name: String,
+		val badge: String?,
+		val text: String,
+		val time: Long,
+		val isMine: Boolean,
+		val username: String = "",
+	)
 
 	private fun parseGroup(o: JSONObject) = Group(
 		id = o.getString("id"),
@@ -199,8 +208,188 @@ class MangoAccount @Inject constructor(
 		history.forEach { (fromUser, text) ->
 			arr.put(JSONObject().put("role", if (fromUser) "user" else "model").put("text", text))
 		}
-		return call("POST", "/api/ai", JSONObject().put("messages", arr)).getString("text")
+		return call("POST", "/api/ai", JSONObject().put("messages", arr), slow = true).getString("text")
 	}
+
+	// --- profiles, following, private messages, notifications ---
+
+	data class Stats(val manga: Int, val chapters: Int, val favourites: Int, val recent: List<String>)
+
+	data class Profile(
+		val username: String,
+		val display: String?,
+		val bio: String?,
+		val badge: String?,
+		val followers: Int,
+		val following: Int,
+		val isFollowing: Boolean,
+		val isMe: Boolean,
+		val stats: Stats?,
+		val created: Long,
+	) {
+		val shownName: String get() = display?.takeIf { it.isNotBlank() } ?: username
+	}
+
+	data class Conversation(
+		val username: String,
+		val display: String?,
+		val badge: String?,
+		val last: Long,
+		val lastText: String,
+		val unread: Int,
+	) {
+		val shownName: String get() = display?.takeIf { it.isNotBlank() } ?: username
+	}
+
+	data class DirectMessage(val seq: Long, val from: String, val text: String, val time: Long)
+
+	data class Notification(val type: String, val from: String, val fromName: String, val text: String?, val time: Long)
+
+	private fun JSONObject.str(key: String): String? = optString(key).takeIf { !isNull(key) && it.isNotEmpty() }
+
+	private fun parseProfile(o: JSONObject): Profile {
+		val st = o.optJSONObject("stats")
+		val recent = st?.optJSONArray("recent")
+		return Profile(
+			username = o.optString("username"),
+			display = o.str("display"),
+			bio = o.str("bio"),
+			badge = o.str("badge"),
+			followers = o.optInt("followers"),
+			following = o.optInt("following"),
+			isFollowing = o.optBoolean("isFollowing"),
+			isMe = o.optBoolean("isMe"),
+			stats = st?.let {
+				Stats(
+					manga = it.optInt("manga"),
+					chapters = it.optInt("chapters"),
+					favourites = it.optInt("favourites"),
+					recent = List(recent?.length() ?: 0) { i -> recent!!.optString(i) },
+				)
+			},
+			created = o.optLong("created"),
+		)
+	}
+
+	private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+
+	suspend fun profile(username: String): Profile =
+		parseProfile(call("GET", "/api/users/" + enc(username.lowercase())).getJSONObject("profile"))
+
+	suspend fun editProfile(display: String, bio: String): Profile {
+		val p = parseProfile(
+			call("POST", "/api/profile", JSONObject().put("display", display).put("bio", bio)).getJSONObject("profile"),
+		)
+		prefs.edit { putString(KEY_DISPLAY, p.display) }
+		return p
+	}
+
+	/** The name shown on this account: the display name from settings, or else the username. */
+	val displayName: String?
+		get() = prefs.getString(KEY_DISPLAY, null)?.takeIf { it.isNotBlank() } ?: prefs.getString(KEY_USERNAME, null)
+
+	suspend fun follow(username: String, on: Boolean): Profile = parseProfile(
+		call(if (on) "POST" else "DELETE", "/api/users/" + enc(username.lowercase()) + "/follow", JSONObject())
+			.getJSONObject("profile"),
+	)
+
+	/** The account behind a comment author name, if that name is tied to one. */
+	suspend fun whois(display: String): String? =
+		call("GET", "/api/whois?display=" + enc(display)).str("username")
+
+	suspend fun conversations(): List<Conversation> {
+		val arr = call("GET", "/api/dm").optJSONArray("conversations") ?: return emptyList()
+		return List(arr.length()) {
+			val o = arr.getJSONObject(it)
+			Conversation(
+				username = o.optString("username"),
+				display = o.str("display"),
+				badge = o.str("badge"),
+				last = o.optLong("last"),
+				lastText = o.optString("lastText"),
+				unread = o.optInt("unread"),
+			)
+		}
+	}
+
+	suspend fun dmMessages(username: String, after: Long?): Pair<List<DirectMessage>, Conversation?> {
+		val q = if (after != null) "?after=$after" else ""
+		val json = call("GET", "/api/dm/" + enc(username.lowercase()) + q)
+		val arr = json.optJSONArray("messages")
+		val list = List(arr?.length() ?: 0) {
+			val o = arr!!.getJSONObject(it)
+			DirectMessage(o.getLong("seq"), o.optString("u"), o.optString("text"), o.optLong("t"))
+		}
+		val u = json.optJSONObject("user")?.let {
+			Conversation(it.optString("username"), it.str("display"), it.str("badge"), 0, "", 0)
+		}
+		return list to u
+	}
+
+	suspend fun dmSend(username: String, text: String) {
+		call("POST", "/api/dm/" + enc(username.lowercase()), JSONObject().put("text", text))
+	}
+
+	suspend fun notifications(after: Long): List<Notification> {
+		val arr = call("GET", "/api/notifications?after=$after").optJSONArray("notifications") ?: return emptyList()
+		return List(arr.length()) {
+			val o = arr.getJSONObject(it)
+			Notification(o.optString("type"), o.optString("from"), o.optString("fromName"), o.str("text"), o.optLong("t"))
+		}
+	}
+
+	suspend fun uploadStats(manga: Int, chapters: Int, favourites: Int, recent: List<String>) {
+		if (!isSignedIn) return
+		call(
+			"PUT", "/api/stats",
+			JSONObject().put("manga", manga).put("chapters", chapters).put("favourites", favourites)
+				.put("recent", org.json.JSONArray(recent)),
+		)
+	}
+
+	/** Puts the reading progress on the profile, at most every few minutes. */
+	suspend fun uploadMyStats() {
+		if (!isSignedIn) return
+		val last = prefs.getLong(KEY_LAST_STATS, 0L)
+		if (System.currentTimeMillis() - last < UPLOAD_INTERVAL) return
+		val stats = withContext(Dispatchers.IO) {
+			val db = mangaDatabase.openHelper.readableDatabase
+			fun count(sql: String): Int = runCatching {
+				db.query(sql).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+			}.getOrDefault(0)
+			val recent = runCatching {
+				db.query(
+					"SELECT m.title FROM history h JOIN manga m ON m.manga_id = h.manga_id " +
+						"WHERE h.deleted_at = 0 ORDER BY h.updated_at DESC LIMIT 8",
+				).use { c ->
+					val list = ArrayList<String>()
+					while (c.moveToNext()) list.add(c.getString(0))
+					list
+				}
+			}.getOrDefault(emptyList())
+			Stats(
+				manga = count("SELECT COUNT(*) FROM history WHERE deleted_at = 0"),
+				chapters = count("SELECT IFNULL(SUM(CAST(percent * chapters AS INTEGER)), 0) FROM history WHERE deleted_at = 0"),
+				favourites = count("SELECT COUNT(DISTINCT manga_id) FROM favourites WHERE deleted_at = 0"),
+				recent = recent,
+			)
+		}
+		uploadStats(stats.manga, stats.chapters, stats.favourites, stats.recent)
+		prefs.edit { putLong(KEY_LAST_STATS, System.currentTimeMillis()) }
+	}
+
+	/** Whether the app is closed for an update, and the message to show; null when the server cannot be reached. */
+	suspend fun maintenance(): Pair<Boolean, String?>? = runCatching {
+		val json = call("GET", "/api/status", auth = false)
+		json.optBoolean("maintenance") to json.str("message")
+	}.getOrNull()
+
+	suspend fun setMaintenance(on: Boolean, message: String) {
+		call("POST", "/api/admin/maintenance", JSONObject().put("on", on).put("message", message))
+	}
+
+	val username: String?
+		get() = prefs.getString(KEY_USERNAME, null)
 
 	// --- comment colours ---
 
@@ -237,7 +426,13 @@ class MangoAccount @Inject constructor(
 
 	// --- plumbing ---
 
-	internal suspend fun call(method: String, path: String, body: JSONObject? = null, auth: Boolean = true): JSONObject =
+	internal suspend fun call(
+		method: String,
+		path: String,
+		body: JSONObject? = null,
+		auth: Boolean = true,
+		slow: Boolean = false,
+	): JSONObject =
 		withContext(Dispatchers.IO) {
 			val base = BuildConfig.MANGO_SERVER_URL.trimEnd('/')
 			if (base.isEmpty()) throw IOException("Server not set up")
@@ -264,6 +459,7 @@ class MangoAccount @Inject constructor(
 			putBoolean(KEY_PRO, u.isPro)
 			putString(KEY_PLAN, u.proPlan)
 			putLong(KEY_UNTIL, u.proUntil ?: 0L)
+			putString(KEY_DISPLAY, json.optString("display").takeIf { !json.isNull("display") && it.isNotEmpty() })
 		}
 		isProNow = u.isPro
 	}
@@ -314,5 +510,7 @@ class MangoAccount @Inject constructor(
 		private const val KEY_UNTIL = "until"
 		private const val KEY_LAST_UPLOAD = "last_upload"
 		private const val KEY_BADGE = "badge"
+		private const val KEY_DISPLAY = "display"
+		private const val KEY_LAST_STATS = "last_stats"
 	}
 }

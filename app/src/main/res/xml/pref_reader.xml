@@ -6,6 +6,7 @@
 	<PreferenceCategory android:title="@string/pages">
 
 		<ListPreference
+			android:defaultValue="WEBTOON"
 			android:entries="@array/reader_modes"
 			android:icon="@drawable/ic_reader_ltr"
 			android:key="reader_mode"
@@ -13,7 +14,7 @@
 			app:useSimpleSummaryProvider="true" />
 
 		<SwitchPreferenceCompat
-			android:defaultValue="true"
+			android:defaultValue="false"
 			android:icon="@drawable/ic_auto_fix"
 			android:key="reader_mode_detect"
 			android:summary="@string/detect_reader_mode_summary"

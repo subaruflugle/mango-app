@@ -329,6 +329,16 @@
 			android:exported="false"
 			android:label="@string/mango_assistant"
 			android:windowSoftInputMode="adjustResize" />
+		<activity
+			android:name="org.koitharu.kotatsu.community.ProfileActivity"
+			android:exported="false" />
+		<activity
+			android:name="org.koitharu.kotatsu.community.ConversationsActivity"
+			android:exported="false" />
+		<activity
+			android:name="org.koitharu.kotatsu.community.DmChatActivity"
+			android:exported="false"
+			android:windowSoftInputMode="adjustResize" />
 
 		<meta-data
 			android:name="com.google.android.gms.ads.APPLICATION_ID"

@@ -1351,4 +1351,41 @@
 		<item>يراعات مضيئة</item>
 		<item>قصاصات ملونة</item>
 	</string-array>
+	<string name="mango_admin_test_ads">اعرض الإعلانات لي (تجربة)</string>
+	<string name="mango_admin_ads_status">حالة الإعلانات</string>
+	<string name="mango_admin_maintenance">وضع الصيانة</string>
+	<string name="mango_admin_maintenance_message">الرسالة اللي هتظهر للمستخدمين</string>
+	<string name="mango_admin_maintenance_is_on">وضع الصيانة شغال: التطبيق مقفول عند المستخدمين.</string>
+	<string name="mango_admin_maintenance_is_off">وضع الصيانة متوقف: التطبيق شغال عادي.</string>
+	<string name="mango_admin_maintenance_turn_on">تشغيل</string>
+	<string name="mango_admin_maintenance_turn_off">إيقاف</string>
+	<string name="mango_maintenance_title">جاري التحديث</string>
+	<string name="mango_maintenance_default">التطبيق يجري إنشاء تحديث جديد، ترقبوا حتى نزول التحديث.</string>
+	<string name="mango_profile">حسابي</string>
+	<string name="mango_profile_summary">اسمك وشارتك ووصفك وتقدمك في القراءة</string>
+	<string name="mango_profile_settings_summary">الاسم الظاهر والوصف وصفحة حسابك</string>
+	<string name="mango_social_sign_in">سجّل الدخول لحسابك الأول</string>
+	<string name="mango_profile_message">مراسلة</string>
+	<string name="mango_profile_progress">التقدم في القراءة</string>
+	<string name="mango_profile_no_bio">لا يوجد وصف بعد</string>
+	<string name="mango_profile_follow_counts">%1$d متابِع · %2$d يتابع</string>
+	<string name="mango_profile_edit">تعديل الحساب</string>
+	<string name="mango_profile_unfollow">متابَع</string>
+	<string name="mango_profile_follow">متابعة</string>
+	<string name="mango_profile_no_stats">لا يوجد تقدم بعد</string>
+	<string name="mango_profile_stats">أعمال مقروءة: %1$d\nفصول: %2$d\nالمفضلة: %3$d</string>
+	<string name="mango_profile_recent">يقرأ مؤخرًا:</string>
+	<string name="mango_profile_joined">انضم في %s</string>
+	<string name="mango_profile_display_name">الاسم الظاهر</string>
+	<string name="mango_profile_bio">الوصف</string>
+	<string name="mango_profile_not_found">الحساب ده مش موجود</string>
+	<string name="mango_messages">الرسائل</string>
+	<string name="mango_messages_summary">محادثات خاصة مع المستخدمين</string>
+	<string name="mango_messages_empty">لا توجد رسائل بعد. افتح حساب أي شخص واضغط مراسلة.</string>
+	<string name="mango_messages_unread">%d جديدة</string>
+	<string name="mango_dm_empty">قول أهلًا 👋</string>
+	<string name="mango_social_channel">الرسائل والمتابعات</string>
+	<string name="mango_notify_dm">رسالة جديدة من %s</string>
+	<string name="mango_notify_follow">%s بدأ يتابعك</string>
+	<string name="mango_notify_follow_text">اضغط لعرض حسابه</string>
 </resources>

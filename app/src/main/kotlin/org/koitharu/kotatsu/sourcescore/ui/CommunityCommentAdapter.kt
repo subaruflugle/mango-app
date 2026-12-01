@@ -108,12 +108,21 @@ class CommunityCommentAdapter(
 			badgeColor?.let { binding.textViewAuthor.setTextColor(it) }
 			// Views are reused, so this has to be undone for everybody else too
 			val hasCrown = comment.isSupporter && !comment.deleted
+			val verified = org.koitharu.kotatsu.community.MangoBadgeColors.verifiedIcon(
+				org.koitharu.kotatsu.account.MangoAccount.badgeCache[comment.author],
+			)
 			binding.textViewAuthor.setCompoundDrawablesRelativeWithIntrinsicBounds(
 				0,
 				0,
-				if (hasCrown) R.drawable.ic_crown else 0,
+				if (verified != 0) verified else if (hasCrown) R.drawable.ic_crown else 0,
 				0,
 			)
+			// Mango: the author's account opens on a tap
+			binding.textViewAuthor.setOnClickListener { v ->
+				if (!comment.deleted) {
+					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
+				}
+			}
 			binding.textViewAuthor.contentDescription = if (hasCrown) {
 				context.getString(R.string.community_supporter_author, comment.author)
 			} else {

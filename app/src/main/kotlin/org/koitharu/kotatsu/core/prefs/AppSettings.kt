@@ -264,10 +264,26 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getEnumValue(KEY_READER_BACKGROUND, ReaderBackground.DEFAULT)
 
 	val defaultReaderMode: ReaderMode
-		get() = prefs.getEnumValue(KEY_READER_MODE, ReaderMode.STANDARD)
+		get() {
+			mangoWebtoonDefault()
+			return prefs.getEnumValue(KEY_READER_MODE, ReaderMode.WEBTOON)
+		}
 
 	val isReaderModeDetectionEnabled: Boolean
-		get() = prefs.getBoolean(KEY_READER_MODE_DETECT, true)
+		get() {
+			mangoWebtoonDefault()
+			return prefs.getBoolean(KEY_READER_MODE_DETECT, false)
+		}
+
+	/** Mango: webtoon (vertical scrolling) is the reading mode for everyone, once; it can still be changed later. */
+	private fun mangoWebtoonDefault() {
+		if (prefs.getBoolean("mango_webtoon_default", false)) return
+		prefs.edit {
+			putBoolean("mango_webtoon_default", true)
+			putString(KEY_READER_MODE, ReaderMode.WEBTOON.name)
+			putBoolean(KEY_READER_MODE_DETECT, false)
+		}
+	}
 
 	var isHistoryGroupingEnabled: Boolean
 		get() = prefs.getBoolean(KEY_HISTORY_GROUPING, true)

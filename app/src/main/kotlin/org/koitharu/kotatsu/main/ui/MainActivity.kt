@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.backups.ui.periodical.PeriodicalBackupService
@@ -148,6 +149,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	}
 
 	private var mangoBlockingDialog: androidx.appcompat.app.AlertDialog? = null
+
+	@Inject
+	lateinit var mangoSocialNotifier: org.koitharu.kotatsu.community.MangoSocialNotifier
+
+	private var mangoMaintenanceWaiting = false
+	private var mangoSocialStarted = false
+
+	/** Mango: follows and private messages are checked every minute while the app is open, and in the background. */
+	private fun startMangoSocial() {
+		if (mangoSocialStarted || !mangoAccount.isSignedIn) return
+		mangoSocialStarted = true
+		mangoSocialNotifier.schedule()
+		lifecycleScope.launch {
+			repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+				while (true) {
+					runCatching { mangoSocialNotifier.poll() }
+					kotlinx.coroutines.delay(60_000)
+				}
+			}
+		}
+	}
 
 	private val viewModel by viewModels<MainViewModel>()
 	private val searchSuggestionViewModel by viewModels<SearchSuggestionViewModel>()
@@ -391,7 +413,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		super.onStop()
 		// Mango: the progress goes to the account now and then
 		val account = mangoAccount
-		org.koitharu.kotatsu.core.util.ext.processLifecycleScope.launch { runCatching { account.uploadProgress() } }
+		org.koitharu.kotatsu.core.util.ext.processLifecycleScope.launch {
+			runCatching { account.uploadProgress() }
+			runCatching { account.uploadMyStats() }
+		}
 	}
 
 	/**
@@ -399,8 +424,32 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	 * (Pro users have no ads, so nothing to block).
 	 */
 	private fun runMangoChecks() {
+		startMangoSocial()
+		if (mangoMaintenanceWaiting) return
 		lifecycleScope.launch {
 			mangoAccount.refresh()
+			// Mango: the admin can close the app for everyone while an update is being made
+			val maintenance = mangoAccount.maintenance()
+			if (maintenance?.first == true && mangoAccount.user?.isAdmin != true) {
+				mangoMaintenanceWaiting = true
+				mangoBlockingDialog?.dismiss()
+				mangoBlockingDialog = null
+				showMangoBlocking(
+					title = getString(R.string.mango_maintenance_title),
+					message = maintenance.second?.takeIf { it.isNotBlank() } ?: getString(R.string.mango_maintenance_default),
+					button = getString(R.string.mango_close),
+				) {
+					finishAffinity()
+				}
+				while (true) {
+					kotlinx.coroutines.delay(20_000)
+					val now = mangoAccount.maintenance() ?: continue
+					if (!now.first) break
+				}
+				mangoMaintenanceWaiting = false
+				mangoBlockingDialog?.dismiss()
+				mangoBlockingDialog = null
+			}
 			navigationDelegate.primaryFragment?.let { adjustAdBanner(it) }
 			val update = org.koitharu.kotatsu.account.MangoGuard.findUpdate(mangoHttpClient)
 			if (update != null) {

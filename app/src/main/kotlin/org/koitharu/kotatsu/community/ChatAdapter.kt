@@ -14,6 +14,7 @@ import java.util.Date
 /** Mango: chat bubbles, mine on one side and everyone else's on the other. */
 class ChatAdapter(
 	private val onLongClick: ((ChatItem) -> Unit)? = null,
+	private val onNameClick: ((ChatItem) -> Unit)? = null,
 ) : RecyclerView.Adapter<ChatAdapter.Holder>() {
 
 	data class ChatItem(
@@ -23,6 +24,7 @@ class ChatAdapter(
 		val text: String,
 		val time: Long,
 		val isMine: Boolean,
+		val username: String? = null,
 	)
 
 	val items = ArrayList<ChatItem>()
@@ -60,6 +62,8 @@ class ChatAdapter(
 		b.textViewName.isVisible = !item.name.isNullOrEmpty()
 		b.textViewName.text = item.name
 		b.textViewName.setTextColor(badgeColor ?: nameColor)
+		MangoBadgeColors.setVerified(b.textViewName, item.badge)
+		b.textViewName.setOnClickListener { onNameClick?.invoke(item) }
 		b.textViewText.text = item.text
 		b.textViewText.setTextColor(badgeColor ?: normal)
 		b.textViewTime.isVisible = item.time > 0

@@ -1369,4 +1369,41 @@ Optional — skip it and you appear as anon.</string>
 		<item>FIREFLIES</item>
 		<item>CONFETTI</item>
 	</string-array>
+	<string name="mango_admin_test_ads">Show ads to me (test)</string>
+	<string name="mango_admin_ads_status">Ads status</string>
+	<string name="mango_admin_maintenance">Maintenance mode</string>
+	<string name="mango_admin_maintenance_message">Message shown to users</string>
+	<string name="mango_admin_maintenance_is_on">Maintenance mode is ON: the app is closed for users.</string>
+	<string name="mango_admin_maintenance_is_off">Maintenance mode is OFF: the app works normally.</string>
+	<string name="mango_admin_maintenance_turn_on">Turn on</string>
+	<string name="mango_admin_maintenance_turn_off">Turn off</string>
+	<string name="mango_maintenance_title">Update in progress</string>
+	<string name="mango_maintenance_default">A new update for the app is being prepared. Stay tuned until it is released.</string>
+	<string name="mango_profile">My account</string>
+	<string name="mango_profile_summary">Your name, badge, bio and reading progress</string>
+	<string name="mango_profile_settings_summary">Display name, bio and your profile</string>
+	<string name="mango_social_sign_in">Sign in to your account first</string>
+	<string name="mango_profile_message">Message</string>
+	<string name="mango_profile_progress">Reading progress</string>
+	<string name="mango_profile_no_bio">No bio yet</string>
+	<string name="mango_profile_follow_counts">%1$d followers · %2$d following</string>
+	<string name="mango_profile_edit">Edit profile</string>
+	<string name="mango_profile_unfollow">Following</string>
+	<string name="mango_profile_follow">Follow</string>
+	<string name="mango_profile_no_stats">Nothing shared yet</string>
+	<string name="mango_profile_stats">Titles read: %1$d\nChapters: %2$d\nFavourites: %3$d</string>
+	<string name="mango_profile_recent">Reading lately:</string>
+	<string name="mango_profile_joined">Joined %s</string>
+	<string name="mango_profile_display_name">Display name</string>
+	<string name="mango_profile_bio">Bio</string>
+	<string name="mango_profile_not_found">This account could not be found</string>
+	<string name="mango_messages">Messages</string>
+	<string name="mango_messages_summary">Private chats with other users</string>
+	<string name="mango_messages_empty">No messages yet. Open someone\'s account and tap Message.</string>
+	<string name="mango_messages_unread">%d new</string>
+	<string name="mango_dm_empty">Say hello 👋</string>
+	<string name="mango_social_channel">Messages and followers</string>
+	<string name="mango_notify_dm">New message from %s</string>
+	<string name="mango_notify_follow">%s started following you</string>
+	<string name="mango_notify_follow_text">Tap to see their account</string>
 </resources>

@@ -36,7 +36,9 @@ class GroupChatActivity : BaseActivity<ActivityMangoChatBinding>() {
 	private lateinit var groupId: String
 	private var isOwner = false
 	private var lastSeq: Long? = null
-	private val adapter = ChatAdapter(::onMessageLongClick)
+	private val adapter = ChatAdapter(::onMessageLongClick) { item ->
+		item.username?.takeIf { it.isNotEmpty() }?.let { startActivity(ProfileActivity.intent(this, it)) }
+	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -167,6 +169,7 @@ class GroupChatActivity : BaseActivity<ActivityMangoChatBinding>() {
 		text = text,
 		time = time,
 		isMine = isMine,
+		username = username,
 	)
 
 	private fun toast(text: String?) {
