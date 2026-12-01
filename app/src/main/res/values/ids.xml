@@ -19,4 +19,5 @@
 	<item name="nav_suggestions" type="id" />
 	<item name="nav_bookmarks" type="id" />
 	<item name="nav_community" type="id" />
+	<item name="action_done" type="id" />
 </resources>

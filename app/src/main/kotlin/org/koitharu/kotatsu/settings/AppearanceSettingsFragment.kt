@@ -107,7 +107,7 @@ class AppearanceSettingsFragment :
 
             AppSettings.KEY_COLOR_THEME,
             MangoColorPicker.KEY,
-            "mango_stars",
+            "mango_effect",
             AppSettings.KEY_THEME_AMOLED,
                 -> {
                 postRestart()

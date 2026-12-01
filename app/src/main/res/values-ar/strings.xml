@@ -1337,4 +1337,18 @@
 	<string name="mango_stars">نجوم متحركة</string>
 	<string name="mango_stars_summary">نجوم بتلمع في التطبيق كله</string>
 	<string name="mango_welcome_language">اختار لغة التطبيق</string>
+	<string name="mango_captcha_done_hint">حل التحقق في الصفحة وبعدين اضغط "تم"</string>
+	<string name="mango_captcha_done">تم</string>
+	<string name="mango_effects">المؤثرات المتحركة</string>
+	<string-array name="mango_effects">
+		<item>بدون</item>
+		<item>نجوم</item>
+		<item>تلج</item>
+		<item>مطر</item>
+		<item>نار</item>
+		<item>بتلات ساكورا</item>
+		<item>فقاعات</item>
+		<item>يراعات مضيئة</item>
+		<item>قصاصات ملونة</item>
+	</string-array>
 </resources>

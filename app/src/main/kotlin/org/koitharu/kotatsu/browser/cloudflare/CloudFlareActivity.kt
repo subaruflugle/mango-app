@@ -63,6 +63,8 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 	private var resolveJob: Job? = null
 	private var isHiddenPresentation = false
 	private var lastChallengeState: String? = null
+	private var sawChallenge = false
+	private var doneHintShown = false
 
 	@Inject
 	lateinit var cookieJar: MutableCookieJar
@@ -146,6 +148,9 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 	override fun onCreateOptionsMenu(menu: Menu?): Boolean {
 		if (isHiddenPresentation) return false
 		menuInflater.inflate(R.menu.opt_captcha, menu)
+		menu?.add(0, R.id.action_done, 0, R.string.mango_captcha_done)
+			?.setIcon(R.drawable.ic_check)
+			?.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 		return super.onCreateOptionsMenu(menu)
 	}
 
@@ -153,6 +158,11 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 		android.R.id.home -> {
 			viewBinding.webView.stopLoading()
 			finishAfterTransition()
+			true
+		}
+
+		R.id.action_done -> {
+			finishSuccess()
 			true
 		}
 
@@ -281,6 +291,22 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 					TAG,
 					"Challenge state: $challengeState, url=${viewBinding.webView.url}, title=${viewBinding.webView.title}",
 				)
+			}
+			if (challengeState != CF_STATE_OK && challengeState != CF_STATE_WAIT) {
+				sawChallenge = true
+			}
+			// Mango: opened by hand, the page stays until a challenge was actually solved (or the cookie came);
+			// a page that never showed one is left open for the person to finish and tap "Done".
+			val clearanceNow = intent.dataString?.let { CloudFlareHelper.getClearanceCookie(cookieJar, it) }
+			val solvedSomething = sawChallenge || (clearanceNow != null && clearanceNow != clearanceAtLaunch)
+			if (!isAutoResolve && challengeState == CF_STATE_OK && !solvedSomething) {
+				if (!doneHintShown && System.currentTimeMillis() - startedAt > DONE_HINT_DELAY_MS) {
+					doneHintShown = true
+					Snackbar.make(viewBinding.webView, R.string.mango_captcha_done_hint, Snackbar.LENGTH_INDEFINITE)
+						.setAction(R.string.mango_captcha_done) { finishSuccess() }
+						.show()
+				}
+				continue
 			}
 			if (challengeState == CF_STATE_OK) {
 				consecutivePasses++
@@ -499,6 +525,7 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 		private const val HIDDEN_RECREATED_STABLE_PASSES = 1
 		private const val HIDDEN_RENDER_ALPHA = 0.01f
 		private const val CF_STATE_OK = "ok"
+		private const val DONE_HINT_DELAY_MS = 4000L
 		private const val CF_STATE_WAIT = "wait"
 		private const val ANDROID_UA_TOKEN = "Android"
 	}

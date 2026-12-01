@@ -583,7 +583,7 @@ class DownloadWorker @AssistedInject constructor(
 
 		/** Mango: every download started from the app opens the sponsor page in the browser. */
 		private fun openDownloadAd() {
-			if (org.koitharu.kotatsu.account.MangoAccount.isProNow) return
+			if (!org.koitharu.kotatsu.core.ads.MangoAds.showsAds) return
 			val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(DOWNLOAD_AD_URL))
 				.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
 			try {

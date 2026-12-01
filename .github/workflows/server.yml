@@ -53,4 +53,12 @@ jobs:
           echo "LIST: $(curl -s -m 30 "$B/api/groups" -H "Authorization: Bearer $T" | jq -c '{n:(.groups|length),canCreate,limit,owned}')"
           echo "DEL: $(curl -s -m 30 -XDELETE "$B/api/groups/$GID" -H "Authorization: Bearer $T")"
           echo "AI: $(curl -s -m 150 -w " HTTP%{http_code} %{time_total}s" -XPOST "$B/api/ai" -H "Authorization: Bearer $T" -d '{"messages":[{"role":"user","text":"رشحلي مانهوا اكشن واحدة في سطر"}]}')"
+          U2="check2$RANDOM$RANDOM"
+          T2=$(curl -s -m 30 -XPOST "$B/api/register" -d "{\"username\":\"$U2\",\"password\":\"checkpass1\"}" | jq -r .token)
+          echo "PROFILE_EDIT: $(curl -s -m 30 -XPOST "$B/api/profile" -H "Authorization: Bearer $T" -d '{"display":"Tester","bio":"hello"}' | jq -c .profile)"
+          echo "FOLLOW: $(curl -s -m 30 -XPOST "$B/api/users/$U/follow" -H "Authorization: Bearer $T2" | jq -c .profile)"
+          echo "DM: $(curl -s -m 30 -XPOST "$B/api/dm/$U" -H "Authorization: Bearer $T2" -d '{"text":"hey"}')"
+          echo "CONVS: $(curl -s -m 30 "$B/api/dm" -H "Authorization: Bearer $T" | jq -c .)"
+          echo "DMS: $(curl -s -m 30 "$B/api/dm/$U2" -H "Authorization: Bearer $T" | jq -c .)"
+          echo "NOTIF: $(curl -s -m 30 "$B/api/notifications" -H "Authorization: Bearer $T" | jq -c .)"
           echo "WRONG_ADMIN: $(curl -s -m 30 -XPOST "$B/api/login" -d '{"username":"admin","password":"wrong"}')"

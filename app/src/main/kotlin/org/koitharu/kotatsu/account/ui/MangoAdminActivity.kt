@@ -59,6 +59,37 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 		search(delayMs = 0)
 	}
 
+	override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
+		menu.add(0, MENU_TEST_ADS, 0, R.string.mango_admin_test_ads).apply {
+			isCheckable = true
+			isChecked = org.koitharu.kotatsu.core.ads.MangoAds.adminTest
+		}
+		menu.add(0, MENU_ADS_STATUS, 0, R.string.mango_admin_ads_status)
+		return super.onCreateOptionsMenu(menu)
+	}
+
+	override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean = when (item.itemId) {
+		MENU_TEST_ADS -> {
+			val on = !item.isChecked
+			item.isChecked = on
+			org.koitharu.kotatsu.core.ads.MangoAds.adminTest = on
+			getSharedPreferences("mango_account", MODE_PRIVATE).edit().putBoolean("admin_test_ads", on).apply()
+			true
+		}
+
+		MENU_ADS_STATUS -> {
+			val ads = org.koitharu.kotatsu.core.ads.MangoAds
+			MaterialAlertDialogBuilder(this)
+				.setTitle(R.string.mango_admin_ads_status)
+				.setMessage("AdMob: ${ads.admobStatus}\nStart.io: ${ads.startioStatus}\nShows ads: ${ads.showsAds}")
+				.setPositiveButton(android.R.string.ok, null)
+				.show()
+			true
+		}
+
+		else -> super.onOptionsItemSelected(item)
+	}
+
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
 		val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 		viewBinding.appbar.updatePadding(left = bars.left, right = bars.right)
@@ -165,5 +196,10 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 				},
 			)
 		}
+	}
+
+	private companion object {
+		const val MENU_TEST_ADS = 7001
+		const val MENU_ADS_STATUS = 7002
 	}
 }

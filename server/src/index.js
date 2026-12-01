@@ -52,6 +52,24 @@ export class Store extends DurableObject {
 		if (pathname === "/api/badge" && m === "POST") return this.claimBadge(session.u, await body(request));
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
+		if (pathname === "/api/profile" && m === "POST") return this.editProfile(session.u, await body(request));
+		if (pathname === "/api/stats" && m === "PUT") return this.putStats(session.u, await body(request));
+		if (pathname === "/api/whois" && m === "GET") return this.whois(searchParams.get("display") || "");
+		if (pathname === "/api/dm" && m === "GET") return this.conversations(session.u);
+		if (pathname === "/api/notifications" && m === "GET") return this.notifications(session.u, Number(searchParams.get("after") || 0));
+		const um = pathname.match(/^\/api\/users\/([A-Za-z0-9_.-]{1,32})(\/follow)?$/);
+		if (um) {
+			const target = um[1].toLowerCase();
+			if (!um[2] && m === "GET") return this.profile(session.u, target);
+			if (um[2] && m === "POST") return this.follow(session.u, target, true);
+			if (um[2] && m === "DELETE") return this.follow(session.u, target, false);
+		}
+		const dm = pathname.match(/^\/api\/dm\/([A-Za-z0-9_.-]{1,32})$/);
+		if (dm) {
+			const other = dm[1].toLowerCase();
+			if (m === "GET") return this.dmMessages(session.u, other, searchParams.get("after"));
+			if (m === "POST") return this.dmSend(session.u, other, await body(request));
+		}
 		if (pathname === "/api/ai" && m === "POST") return this.ai(session.u, await body(request));
 		if (pathname === "/api/groups" && m === "GET") return this.listGroups(session.u);
 		if (pathname === "/api/groups" && m === "POST") return this.createGroup(session.u, await body(request));
@@ -142,6 +160,7 @@ export class Store extends DurableObject {
 			username: user?.name || key,
 			isAdmin: key === ADMIN,
 			pro: key === ADMIN || until > Date.now(),
+			display: user?.display || null,
 			proPlan: user?.pro?.plan || null,
 			proUntil: until || null,
 		};
@@ -211,6 +230,170 @@ export class Store extends DurableObject {
 			else if (u.pro && u.pro.until > now) result[n] = u.pro.plan;
 		}
 		return json({ badges: result });
+	}
+
+	// --- profiles, following, private messages and notifications ---
+
+	badgeOf(key, user) {
+		if (key === ADMIN) return "admin";
+		return user?.pro && user.pro.until > Date.now() ? user.pro.plan : null;
+	}
+
+	async editProfile(key, { display, bio }) {
+		const user = await this.s.get("u:" + key);
+		const d = String(display ?? "").trim();
+		const b = String(bio ?? "").trim();
+		if (d.length > 40) throw new HttpError(400, "Name: at most 40 characters");
+		if (b.length > 300) throw new HttpError(400, "Bio: at most 300 characters");
+		user.display = d || null;
+		user.bio = b || null;
+		await this.s.put("u:" + key, user);
+		return this.profile(key, key);
+	}
+
+	async putStats(key, { manga, chapters, favourites, recent }) {
+		const user = await this.s.get("u:" + key);
+		user.stats = {
+			manga: Math.max(0, Math.min(1e6, Number(manga) || 0)),
+			chapters: Math.max(0, Math.min(1e7, Number(chapters) || 0)),
+			favourites: Math.max(0, Math.min(1e6, Number(favourites) || 0)),
+			recent: (Array.isArray(recent) ? recent : []).slice(0, 8).map((x) => String(x).slice(0, 80)),
+			at: Date.now(),
+		};
+		await this.s.put("u:" + key, user);
+		return json({ ok: true });
+	}
+
+	async whois(display) {
+		const k = await this.s.get("b:" + String(display).trim());
+		return json({ username: k || null });
+	}
+
+	async profile(me, key) {
+		const user = await this.s.get("u:" + key);
+		if (!user) throw new HttpError(404, "No such user");
+		return json({
+			profile: {
+				username: user.name || key,
+				display: user.display || null,
+				bio: user.bio || null,
+				badge: this.badgeOf(key, user),
+				followers: user.followers || 0,
+				following: user.following || 0,
+				isFollowing: !!(await this.s.get(`f:${me}:${key}`)),
+				isMe: me === key,
+				stats: user.stats || null,
+				created: user.created || null,
+			},
+		});
+	}
+
+	async follow(me, key, on) {
+		if (me === key) throw new HttpError(400, "You cannot follow yourself");
+		const target = await this.s.get("u:" + key);
+		if (!target) throw new HttpError(404, "No such user");
+		const fk = `f:${me}:${key}`;
+		const has = !!(await this.s.get(fk));
+		if (on === has) return this.profile(me, key);
+		const self = await this.s.get("u:" + me);
+		target.followers = Math.max(0, (target.followers || 0) + (on ? 1 : -1));
+		self.following = Math.max(0, (self.following || 0) + (on ? 1 : -1));
+		if (on) {
+			await this.s.put({ [fk]: 1, ["u:" + key]: target, ["u:" + me]: self });
+			await this.notify(key, { type: "follow", from: me, fromName: self.display || self.name || me });
+		} else {
+			await this.s.delete(fk);
+			await this.s.put({ ["u:" + key]: target, ["u:" + me]: self });
+		}
+		return this.profile(me, key);
+	}
+
+	async notify(key, n) {
+		const t = Date.now();
+		await this.s.put(`n:${key}:${pad(t)}${randomHex(2)}`, { ...n, t });
+		const all = [...(await this.s.list({ prefix: `n:${key}:` })).keys()];
+		if (all.length > 100) await this.s.delete(all.slice(0, all.length - 100).slice(0, 128));
+	}
+
+	async notifications(key, after) {
+		const list = await this.s.list({ prefix: `n:${key}:`, reverse: true, limit: 50 });
+		const items = [...list.values()].filter((n) => n.t > after).sort((a, b) => a.t - b.t);
+		return json({ notifications: items });
+	}
+
+	convId(a, b) {
+		return a < b ? `${a}|${b}` : `${b}|${a}`;
+	}
+
+	async conversations(key) {
+		const list = await this.s.list({ prefix: `ci:${key}:`, limit: 200 });
+		const items = [...list.values()].sort((a, b) => b.last - a.last);
+		const users = items.length ? await this.s.get(items.slice(0, 120).map((c) => "u:" + c.other)) : new Map();
+		return json({
+			conversations: items.map((c) => {
+				const u = users.get("u:" + c.other);
+				return {
+					username: u?.name || c.other,
+					display: u?.display || null,
+					badge: this.badgeOf(c.other, u),
+					last: c.last,
+					lastText: c.lastText,
+					unread: c.unread || 0,
+				};
+			}),
+		});
+	}
+
+	async dmMessages(me, other, after) {
+		const id = this.convId(me, other);
+		const prefix = `dm:${id}:`;
+		const a = Number(after);
+		const list = after != null && after !== "" && Number.isFinite(a)
+			? await this.s.list({ prefix, start: prefix + pad(a + 1), limit: 100 })
+			: await this.s.list({ prefix, reverse: true, limit: 60 });
+		const messages = [...list.values()].sort((x, y) => x.seq - y.seq);
+		const ci = await this.s.get(`ci:${me}:${other}`);
+		if (ci && ci.unread) {
+			ci.unread = 0;
+			await this.s.put(`ci:${me}:${other}`, ci);
+		}
+		const u = await this.s.get("u:" + other);
+		return json({
+			messages,
+			user: u ? { username: u.name || other, display: u.display || null, badge: this.badgeOf(other, u) } : null,
+		});
+	}
+
+	async dmSend(me, other, { text }) {
+		const t = String(text || "").trim();
+		if (!t) throw new HttpError(400, "Empty message");
+		if (t.length > 2000) throw new HttpError(400, "Message too long");
+		if (me === other) throw new HttpError(400, "You cannot message yourself");
+		const target = await this.s.get("u:" + other);
+		if (!target) throw new HttpError(404, "No such user");
+		const rateKey = "r:" + me;
+		const last = (await this.s.get(rateKey)) || 0;
+		if (Date.now() - last < 700) throw new HttpError(429, "Slow down");
+		const id = this.convId(me, other);
+		const conv = (await this.s.get("c:" + id)) || { seq: 0 };
+		conv.seq += 1;
+		const now = Date.now();
+		const self = await this.s.get("u:" + me);
+		const msg = { seq: conv.seq, u: me, text: t, t: now };
+		const mine = (await this.s.get(`ci:${me}:${other}`)) || { other, unread: 0 };
+		const theirs = (await this.s.get(`ci:${other}:${me}`)) || { other: me, unread: 0 };
+		const preview = t.slice(0, 100);
+		Object.assign(mine, { last: now, lastText: preview });
+		Object.assign(theirs, { last: now, lastText: preview, unread: (theirs.unread || 0) + 1 });
+		await this.s.put({
+			[rateKey]: now,
+			["c:" + id]: conv,
+			[`dm:${id}:${pad(conv.seq)}`]: msg,
+			[`ci:${me}:${other}`]: mine,
+			[`ci:${other}:${me}`]: theirs,
+		});
+		await this.notify(other, { type: "dm", from: me, fromName: self.display || self.name || me, text: preview });
+		return json({ message: msg });
 	}
 
 	// --- community groups: open group chats, listed for everyone ---

@@ -12,12 +12,14 @@
 			android:summary="@string/mango_color_pick_summary"
 			android:title="@string/mango_color_pick" />
 
-		<SwitchPreferenceCompat
-			android:defaultValue="true"
+		<ListPreference
+			android:defaultValue="STARS"
+			android:entries="@array/mango_effects"
+			android:entryValues="@array/mango_effect_values"
 			android:icon="@drawable/ic_star_small"
-			android:key="mango_stars"
-			android:summary="@string/mango_stars_summary"
-			android:title="@string/mango_stars" />
+			android:key="mango_effect"
+			android:title="@string/mango_effects"
+			app:useSimpleSummaryProvider="true" />
 
 		<ListPreference
 			android:defaultValue="-1"

@@ -1344,4 +1344,29 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_stars">Animated stars</string>
 	<string name="mango_stars_summary">Twinkling stars across the app</string>
 	<string name="mango_welcome_language">Choose the app language</string>
+	<string name="mango_captcha_done_hint">Solve it, then tap Done</string>
+	<string name="mango_captcha_done">Done</string>
+	<string name="mango_effects">Animated effect</string>
+	<string-array name="mango_effects">
+		<item>None</item>
+		<item>Stars</item>
+		<item>Snow</item>
+		<item>Rain</item>
+		<item>Fire</item>
+		<item>Sakura petals</item>
+		<item>Bubbles</item>
+		<item>Fireflies</item>
+		<item>Confetti</item>
+	</string-array>
+	<string-array name="mango_effect_values" translatable="false">
+		<item>NONE</item>
+		<item>STARS</item>
+		<item>SNOW</item>
+		<item>RAIN</item>
+		<item>FIRE</item>
+		<item>SAKURA</item>
+		<item>BUBBLES</item>
+		<item>FIREFLIES</item>
+		<item>CONFETTI</item>
+	</string-array>
 </resources>

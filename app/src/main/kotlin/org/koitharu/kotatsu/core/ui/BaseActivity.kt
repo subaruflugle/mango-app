@@ -105,10 +105,10 @@ abstract class BaseActivity<B : ViewBinding> :
 		if (this is BaseFullscreenActivity<*>) return
 		val name = javaClass.simpleName
 		if (name == "ReaderActivity" || name == "ImageActivity" || name == "ColorFilterConfigActivity") return
-		if (!androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).getBoolean("mango_stars", true)) return
+		val effect = org.koitharu.kotatsu.core.ui.widgets.MangoEffectsView.chosen(this) ?: return
 		val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-		val stars = org.koitharu.kotatsu.core.ui.widgets.MangoStarsView(this)
-		stars.setStarColor(
+		val stars = org.koitharu.kotatsu.core.ui.widgets.MangoEffectsView(this, effect)
+		stars.setPrimaryColor(
 			com.google.android.material.color.MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFFFFFFFF.toInt()),
 		)
 		content.addView(

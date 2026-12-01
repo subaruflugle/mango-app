@@ -46,7 +46,24 @@ object MangoAds {
 		"FragmentContainerActivity",
 	)
 
+	/** The admin can switch ads on for himself to check them (Pro users never see any). */
+	@Volatile
+	var adminTest = false
+
+	val showsAds: Boolean
+		get() = !MangoAccount.isProNow || adminTest
+
+	/** What happened to the last banners, for the admin's check. */
+	@Volatile
+	var admobStatus = "-"
+		private set
+
+	@Volatile
+	var startioStatus = "-"
+		private set
+
 	fun init(context: Context) {
+		adminTest = context.getSharedPreferences("mango_account", Context.MODE_PRIVATE).getBoolean("admin_test_ads", false)
 		if (!isStarted.compareAndSet(false, true)) return
 		val app = context.applicationContext
 		runCatching {
@@ -101,7 +118,7 @@ object MangoAds {
 
 	/** AdMob banner as wide as the screen in [container] (once); the frame hides itself if there is no ad. */
 	fun showBanner(activity: Activity, container: FrameLayout) {
-		if (MangoAccount.isProNow) {
+		if (!showsAds) {
 			// Pro: no ads
 			destroy(container)
 			setShown(container, false)
@@ -114,7 +131,12 @@ object MangoAds {
 			adView.adUnitId = BuildConfig.ADMOB_BANNER_ID
 			adView.setAdSize(bannerSize(activity))
 			adView.adListener = object : AdListener() {
+				override fun onAdLoaded() {
+					admobStatus = "loaded"
+				}
+
 				override fun onAdFailedToLoad(error: LoadAdError) {
+					admobStatus = "failed: code ${error.code} ${error.message}"
 					if (activity.isFinishing || activity.isDestroyed) return
 					adView.destroy()
 					container.removeAllViews()
@@ -122,6 +144,7 @@ object MangoAds {
 				}
 			}
 			container.addView(adView, centered())
+			admobStatus = "requested"
 			adView.loadAd(AdRequest.Builder().build())
 		}.onFailure {
 			container.removeAllViews()
@@ -131,7 +154,7 @@ object MangoAds {
 
 	/** Small Start.io banner in [container] (once). */
 	fun showTopBanner(activity: Activity, container: FrameLayout) {
-		if (MangoAccount.isProNow) {
+		if (!showsAds) {
 			container.removeAllViews()
 			setShown(container, false)
 			return
@@ -139,8 +162,18 @@ object MangoAds {
 		setShown(container, true)
 		if (container.childCount > 0) return
 		runCatching {
-			container.addView(Banner(activity), centered())
+			val banner = Banner(activity)
+			container.addView(banner, centered())
+			startioStatus = "requested"
+			banner.postDelayed({
+				startioStatus = if (banner.height > 0 && banner.childCount > 0) {
+					"shown (${banner.width}x${banner.height})"
+				} else {
+					"no ad after 15s"
+				}
+			}, 15_000)
 		}.onFailure {
+			startioStatus = "error: $it"
 			setShown(container, false)
 		}
 	}
