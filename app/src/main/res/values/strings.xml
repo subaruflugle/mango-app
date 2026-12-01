@@ -1406,4 +1406,12 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_notify_dm">New message from %s</string>
 	<string name="mango_notify_follow">%s started following you</string>
 	<string name="mango_notify_follow_text">Tap to see their account</string>
+	<string name="mango_admin_tab_users">Users</string>
+	<string name="mango_admin_tab_ads">Ads</string>
+	<string name="mango_admin_test_ads_summary">Your admin account has no ads, like Pro. Turn this on to see them yourself and check they work.</string>
+	<string name="mango_admin_ads_refresh">Refresh status</string>
+	<string name="mango_admin_ads_report">AdMob: %1$s\nStart.io: %2$s\nAds shown on this device: %3$s\n\nOpen a few screens, then come back and refresh.</string>
+	<string name="mango_yes">Yes</string>
+	<string name="mango_no">No</string>
+	<string name="mango_captcha_verified">Verified ✅</string>
 </resources>

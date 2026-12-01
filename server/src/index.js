@@ -272,8 +272,17 @@ export class Store extends DurableObject {
 	}
 
 	async whois(display) {
-		const k = await this.s.get("b:" + String(display).trim());
-		return json({ username: k || null });
+		const name = String(display).trim();
+		const k = await this.s.get("b:" + name);
+		if (k) return json({ username: k });
+		// Comment names follow the username, so try it as one too (also without a "#tag" or "(…)" ending).
+		const tries = [name, name.split("#")[0], name.split(" ")[0], name.replace(/\s*\(.*\)$/, "")]
+			.map((x) => x.trim().toLowerCase())
+			.filter((x) => /^[a-z0-9_.-]{1,32}$/.test(x));
+		for (const t of [...new Set(tries)]) {
+			if (await this.s.get("u:" + t)) return json({ username: t });
+		}
+		return json({ username: null });
 	}
 
 	async profile(me, key) {

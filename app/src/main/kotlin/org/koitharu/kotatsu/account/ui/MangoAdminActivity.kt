@@ -47,6 +47,7 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 		setTitle(R.string.mango_admin_panel)
 		viewBinding.recyclerView.adapter = adapter
+		setupSections()
 		viewBinding.editSearch.doAfterTextChanged { search(delayMs = 400) }
 		viewBinding.editSearch.setOnEditorActionListener { _, action, _ ->
 			if (action == EditorInfo.IME_ACTION_SEARCH) {
@@ -59,80 +60,77 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 		search(delayMs = 0)
 	}
 
-	override fun onCreateOptionsMenu(menu: android.view.Menu): Boolean {
-		menu.add(0, MENU_TEST_ADS, 0, R.string.mango_admin_test_ads).apply {
-			isCheckable = true
-			isChecked = org.koitharu.kotatsu.core.ads.MangoAds.adminTest
+	/** Sections at the top of the panel: users, maintenance, ads. */
+	private fun setupSections() {
+		val tabs = viewBinding.tabs
+		tabs.addTab(tabs.newTab().setText(R.string.mango_admin_tab_users))
+		tabs.addTab(tabs.newTab().setText(R.string.mango_admin_maintenance))
+		tabs.addTab(tabs.newTab().setText(R.string.mango_admin_tab_ads))
+		tabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+			override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) = showSection(tab.position)
+			override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
+			override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) = showSection(tab.position)
+		})
+		viewBinding.buttonMaintenanceOn.setOnClickListener {
+			setMaintenance(true, viewBinding.editMaintenance.text?.toString().orEmpty().trim())
 		}
-		menu.add(0, MENU_ADS_STATUS, 0, R.string.mango_admin_ads_status)
-		menu.add(0, MENU_MAINTENANCE, 0, R.string.mango_admin_maintenance)
-		return super.onCreateOptionsMenu(menu)
-	}
-
-	override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean = when (item.itemId) {
-		MENU_TEST_ADS -> {
-			val on = !item.isChecked
-			item.isChecked = on
-			org.koitharu.kotatsu.core.ads.MangoAds.adminTest = on
+		viewBinding.buttonMaintenanceOff.setOnClickListener { setMaintenance(false, "") }
+		val ads = org.koitharu.kotatsu.core.ads.MangoAds
+		viewBinding.switchTestAds.isChecked = ads.adminTest
+		viewBinding.switchTestAds.setOnCheckedChangeListener { _, on ->
+			ads.adminTest = on
 			getSharedPreferences("mango_account", MODE_PRIVATE).edit().putBoolean("admin_test_ads", on).apply()
-			true
+			showAdsStatus()
 		}
-
-		MENU_ADS_STATUS -> {
-			val ads = org.koitharu.kotatsu.core.ads.MangoAds
-			MaterialAlertDialogBuilder(this)
-				.setTitle(R.string.mango_admin_ads_status)
-				.setMessage("AdMob: ${ads.admobStatus}\nStart.io: ${ads.startioStatus}\nShows ads: ${ads.showsAds}")
-				.setPositiveButton(android.R.string.ok, null)
-				.show()
-			true
-		}
-
-		MENU_MAINTENANCE -> {
-			showMaintenanceDialog()
-			true
-		}
-
-		else -> super.onOptionsItemSelected(item)
+		viewBinding.buttonAdsRefresh.setOnClickListener { showAdsStatus() }
 	}
 
-	/** Closes the app for every user until turned off again, e.g. while a new version is being made. */
-	private fun showMaintenanceDialog() {
-		lifecycleScope.launch {
-			val state = account.maintenance()
-			val on = state?.first == true
-			val pad = resources.getDimensionPixelOffset(R.dimen.screen_padding)
-			val layout = com.google.android.material.textfield.TextInputLayout(this@MangoAdminActivity).apply {
-				hint = getString(R.string.mango_admin_maintenance_message)
-			}
-			val edit = com.google.android.material.textfield.TextInputEditText(layout.context).apply {
-				setText(state?.second ?: getString(R.string.mango_maintenance_default))
-				maxLines = 5
-			}
-			layout.addView(edit)
-			val box = android.widget.FrameLayout(this@MangoAdminActivity).apply {
-				setPadding(pad, pad / 2, pad, 0)
-				addView(layout)
-			}
-			MaterialAlertDialogBuilder(this@MangoAdminActivity)
-				.setTitle(R.string.mango_admin_maintenance)
-				.setMessage(if (on) R.string.mango_admin_maintenance_is_on else R.string.mango_admin_maintenance_is_off)
-				.setView(box)
-				.setPositiveButton(R.string.mango_admin_maintenance_turn_on) { _, _ ->
-					setMaintenance(true, edit.text?.toString().orEmpty().trim())
-				}
-				.setNeutralButton(R.string.mango_admin_maintenance_turn_off) { _, _ ->
-					setMaintenance(false, "")
-				}
-				.setNegativeButton(android.R.string.cancel, null)
-				.show()
+	private fun showSection(position: Int) {
+		viewBinding.panelUsers.isVisible = position == 0
+		viewBinding.panelMaintenance.isVisible = position == 1
+		viewBinding.panelAds.isVisible = position == 2
+		when (position) {
+			1 -> loadMaintenance()
+			2 -> showAdsStatus()
 		}
+	}
+
+	private fun showAdsStatus() {
+		val ads = org.koitharu.kotatsu.core.ads.MangoAds
+		viewBinding.textAdsStatus.text = getString(
+			R.string.mango_admin_ads_report,
+			ads.admobStatus,
+			ads.startioStatus,
+			getString(if (ads.showsAds) R.string.mango_yes else R.string.mango_no),
+		)
+	}
+
+	private fun loadMaintenance() {
+		lifecycleScope.launch {
+			viewBinding.progressBar.isVisible = true
+			val state = account.maintenance()
+			viewBinding.progressBar.isVisible = false
+			showMaintenanceState(state?.first == true)
+			if (viewBinding.editMaintenance.text.isNullOrEmpty()) {
+				viewBinding.editMaintenance.setText(
+					state?.second?.takeIf { it.isNotBlank() } ?: getString(R.string.mango_maintenance_default),
+				)
+			}
+		}
+	}
+
+	private fun showMaintenanceState(on: Boolean) {
+		viewBinding.textMaintenanceState.setText(
+			if (on) R.string.mango_admin_maintenance_is_on else R.string.mango_admin_maintenance_is_off,
+		)
+		viewBinding.textMaintenanceState.setTextColor(if (on) 0xFFE53935.toInt() else 0xFF43A047.toInt())
 	}
 
 	private fun setMaintenance(on: Boolean, message: String) {
 		lifecycleScope.launch {
 			runCatching { account.setMaintenance(on, message) }
 				.onSuccess {
+					showMaintenanceState(on)
 					Toast.makeText(
 						this@MangoAdminActivity,
 						if (on) R.string.mango_admin_maintenance_is_on else R.string.mango_admin_maintenance_is_off,
@@ -147,6 +145,8 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 		val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 		viewBinding.appbar.updatePadding(left = bars.left, right = bars.right)
 		viewBinding.recyclerView.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+		viewBinding.panelMaintenance.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+		viewBinding.panelAds.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
 		return WindowInsetsCompat.Builder(insets)
 			.setInsets(WindowInsetsCompat.Type.systemBars(), Insets.NONE)
 			.build()
@@ -249,11 +249,5 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 				},
 			)
 		}
-	}
-
-	private companion object {
-		const val MENU_TEST_ADS = 7001
-		const val MENU_ADS_STATUS = 7002
-		const val MENU_MAINTENANCE = 7003
 	}
 }

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:layout_width="match_parent"
-	android:layout_height="match_parent">
+	android:layout_height="match_parent"
+	android:orientation="vertical">
 
 	<com.google.android.material.appbar.AppBarLayout
 		android:id="@+id/appbar"
@@ -16,25 +17,11 @@
 			android:layout_width="match_parent"
 			android:layout_height="?attr/actionBarSize" />
 
-		<com.google.android.material.textfield.TextInputLayout
-			android:id="@+id/layout_search"
-			style="?textInputOutlinedStyle"
+		<com.google.android.material.tabs.TabLayout
+			android:id="@+id/tabs"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:layout_marginHorizontal="@dimen/screen_padding"
-			android:layout_marginBottom="8dp"
-			android:hint="@string/mango_admin_username_hint"
-			app:endIconMode="clear_text">
-
-			<com.google.android.material.textfield.TextInputEditText
-				android:id="@+id/edit_search"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:imeOptions="actionSearch"
-				android:inputType="text"
-				android:singleLine="true" />
-
-		</com.google.android.material.textfield.TextInputLayout>
+			app:tabMode="fixed" />
 
 		<com.google.android.material.progressindicator.LinearProgressIndicator
 			android:id="@+id/progressBar"
@@ -45,22 +32,186 @@
 
 	</com.google.android.material.appbar.AppBarLayout>
 
-	<androidx.recyclerview.widget.RecyclerView
-		android:id="@+id/recyclerView"
+	<FrameLayout
 		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:clipToPadding="false"
-		app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-		app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior" />
+		android:layout_height="0dp"
+		android:layout_weight="1">
 
-	<TextView
-		android:id="@+id/textViewEmpty"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:layout_gravity="center"
-		android:gravity="center"
-		android:padding="@dimen/screen_padding"
-		android:text="@string/mango_admin_empty"
-		android:visibility="gone" />
+		<!-- Users -->
+		<LinearLayout
+			android:id="@+id/panelUsers"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:orientation="vertical">
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+			<com.google.android.material.textfield.TextInputLayout
+				android:id="@+id/layout_search"
+				style="?textInputOutlinedStyle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="@dimen/screen_padding"
+				android:layout_marginTop="8dp"
+				android:hint="@string/mango_admin_username_hint"
+				app:endIconMode="clear_text">
+
+				<com.google.android.material.textfield.TextInputEditText
+					android:id="@+id/edit_search"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:imeOptions="actionSearch"
+					android:inputType="text"
+					android:singleLine="true" />
+
+			</com.google.android.material.textfield.TextInputLayout>
+
+			<FrameLayout
+				android:layout_width="match_parent"
+				android:layout_height="0dp"
+				android:layout_weight="1">
+
+				<androidx.recyclerview.widget.RecyclerView
+					android:id="@+id/recyclerView"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:clipToPadding="false"
+					app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+				<TextView
+					android:id="@+id/textViewEmpty"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_gravity="center"
+					android:gravity="center"
+					android:padding="@dimen/screen_padding"
+					android:text="@string/mango_admin_empty"
+					android:visibility="gone" />
+
+			</FrameLayout>
+
+		</LinearLayout>
+
+		<!-- Maintenance -->
+		<ScrollView
+			android:id="@+id/panelMaintenance"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:padding="@dimen/screen_padding">
+
+				<com.google.android.material.card.MaterialCardView
+					android:id="@+id/cardMaintenance"
+					style="?materialCardViewFilledStyle"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					app:cardCornerRadius="20dp">
+
+					<TextView
+						android:id="@+id/textMaintenanceState"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:padding="16dp"
+						android:textAppearance="?textAppearanceTitleMedium" />
+
+				</com.google.android.material.card.MaterialCardView>
+
+				<com.google.android.material.textfield.TextInputLayout
+					style="?textInputOutlinedStyle"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					android:hint="@string/mango_admin_maintenance_message">
+
+					<com.google.android.material.textfield.TextInputEditText
+						android:id="@+id/editMaintenance"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:inputType="textMultiLine"
+						android:maxLines="6"
+						android:minLines="3" />
+
+				</com.google.android.material.textfield.TextInputLayout>
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/buttonMaintenanceOn"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					android:text="@string/mango_admin_maintenance_turn_on" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/buttonMaintenanceOff"
+					style="?materialButtonOutlinedStyle"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:text="@string/mango_admin_maintenance_turn_off" />
+
+			</LinearLayout>
+
+		</ScrollView>
+
+		<!-- Ads -->
+		<ScrollView
+			android:id="@+id/panelAds"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:visibility="gone">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:padding="@dimen/screen_padding">
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/switchTestAds"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/mango_admin_test_ads" />
+
+				<TextView
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="4dp"
+					android:text="@string/mango_admin_test_ads_summary"
+					android:textAppearance="?textAppearanceBodySmall"
+					android:textColor="?android:textColorSecondary" />
+
+				<com.google.android.material.card.MaterialCardView
+					style="?materialCardViewFilledStyle"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="16dp"
+					app:cardCornerRadius="20dp">
+
+					<TextView
+						android:id="@+id/textAdsStatus"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:lineSpacingMultiplier="1.3"
+						android:padding="16dp"
+						android:textAppearance="?textAppearanceBodyMedium"
+						android:textIsSelectable="true" />
+
+				</com.google.android.material.card.MaterialCardView>
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/buttonAdsRefresh"
+					style="?materialButtonOutlinedStyle"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_marginTop="8dp"
+					android:text="@string/mango_admin_ads_refresh" />
+
+			</LinearLayout>
+
+		</ScrollView>
+
+	</FrameLayout>
+
+</LinearLayout>

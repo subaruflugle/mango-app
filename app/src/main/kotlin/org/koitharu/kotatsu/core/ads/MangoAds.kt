@@ -140,7 +140,8 @@ object MangoAds {
 					if (activity.isFinishing || activity.isDestroyed) return
 					adView.destroy()
 					container.removeAllViews()
-					setShown(container, false)
+					// Mango: nothing from AdMob (a new account often has no ads yet), so Start.io fills the place
+					addStartioBanner(activity, container, bottom = true)
 				}
 			}
 			container.addView(adView, centered())
@@ -161,19 +162,56 @@ object MangoAds {
 		}
 		setShown(container, true)
 		if (container.childCount > 0) return
+		addStartioBanner(activity, container, bottom = false)
+	}
+
+	/** Start.io banner with a listener (made by reflection, so SDK updates cannot break the build). */
+	private fun addStartioBanner(activity: Activity, container: FrameLayout, bottom: Boolean) {
 		runCatching {
-			val banner = Banner(activity)
-			container.addView(banner, centered())
-			startioStatus = "requested"
-			banner.postDelayed({
-				startioStatus = if (banner.height > 0 && banner.childCount > 0) {
-					"shown (${banner.width}x${banner.height})"
-				} else {
-					"no ad after 15s"
+			val listenerClass = Class.forName("com.startapp.sdk.ads.banner.BannerListener")
+			val listener = java.lang.reflect.Proxy.newProxyInstance(
+				listenerClass.classLoader,
+				arrayOf(listenerClass),
+			) { proxy, method, args ->
+				when (method.name) {
+					"onReceiveAd" -> {
+						startioStatus = (if (bottom) "bottom" else "top") + ": loaded"
+						activity.runOnUiThread { setShown(container, true) }
+					}
+
+					"onFailedToReceiveAd" -> {
+						val reason = runCatching {
+							(args?.firstOrNull() as? Banner)?.javaClass?.getMethod("getErrorMessage")?.invoke(args[0])
+						}.getOrNull()
+						startioStatus = (if (bottom) "bottom" else "top") + ": no ad ${reason ?: ""}"
+						activity.runOnUiThread {
+							if (!activity.isFinishing && !activity.isDestroyed) {
+								container.removeAllViews()
+								setShown(container, false)
+							}
+						}
+					}
+
+					"toString" -> return@newProxyInstance "MangoBannerListener"
+					"hashCode" -> return@newProxyInstance System.identityHashCode(proxy)
+					"equals" -> return@newProxyInstance proxy === args?.firstOrNull()
 				}
-			}, 15_000)
+				null
+			}
+			val banner = runCatching {
+				Banner::class.java.getConstructor(Activity::class.java, listenerClass).newInstance(activity, listener)
+			}.getOrElse {
+				Banner(activity).also { b ->
+					runCatching { b.javaClass.getMethod("setBannerListener", listenerClass).invoke(b, listener) }
+				}
+			}
+			setShown(container, true)
+			container.addView(banner, centered())
+			startioStatus = (if (bottom) "bottom" else "top") + ": requested"
+			runCatching { banner.javaClass.getMethod("loadAd").invoke(banner) }
 		}.onFailure {
 			startioStatus = "error: $it"
+			container.removeAllViews()
 			setShown(container, false)
 		}
 	}

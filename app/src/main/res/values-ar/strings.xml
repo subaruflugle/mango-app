@@ -1388,4 +1388,12 @@
 	<string name="mango_notify_dm">رسالة جديدة من %s</string>
 	<string name="mango_notify_follow">%s بدأ يتابعك</string>
 	<string name="mango_notify_follow_text">اضغط لعرض حسابه</string>
+	<string name="mango_admin_tab_users">المستخدمين</string>
+	<string name="mango_admin_tab_ads">الإعلانات</string>
+	<string name="mango_admin_test_ads_summary">حساب الأدمن مفيهوش إعلانات زي البرو. شغّل ده عشان تشوفها بنفسك وتتأكد إنها شغالة.</string>
+	<string name="mango_admin_ads_refresh">تحديث الحالة</string>
+	<string name="mango_admin_ads_report">AdMob: %1$s\nStart.io: %2$s\nالإعلانات بتظهر على الجهاز ده: %3$s\n\nافتح كذا شاشة وارجع اضغط تحديث.</string>
+	<string name="mango_yes">نعم</string>
+	<string name="mango_no">لا</string>
+	<string name="mango_captcha_verified">تم التحقق ✅</string>
 </resources>
