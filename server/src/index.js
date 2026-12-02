@@ -13,6 +13,9 @@ const ADMIN = "admin";
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
+		if (url.pathname === "/api/latest") return latestRelease(env, url);
+		if (url.pathname === "/dl/Mango.apk") return downloadApk(env);
+		if (url.pathname.startsWith("/site/")) return siteFile(env, url.pathname.slice(6));
 		if (!url.pathname.startsWith("/api/")) {
 			return new Response("Mango", { status: 200 });
 		}
@@ -20,6 +23,60 @@ export default {
 		return stub.fetch(request);
 	},
 };
+
+// The code lives in a private repository; the website and the downloads are served from here with a read-only token.
+const REPO = "subaruflugle/mango-app";
+const SITE_TYPES = { html: "text/html; charset=utf-8", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", xml: "application/xml; charset=utf-8", txt: "text/plain; charset=utf-8", webp: "image/webp", svg: "image/svg+xml", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8" };
+
+function gh(env, path, accept) {
+	return fetch("https://api.github.com/repos/" + REPO + path, {
+		headers: { Authorization: "Bearer " + (env.GH_TOKEN || ""), Accept: accept || "application/vnd.github+json", "User-Agent": "mango-accounts", "X-GitHub-Api-Version": "2022-11-28" },
+		redirect: "follow",
+	});
+}
+
+async function latestRelease(env, url) {
+	const r = await gh(env, "/releases/latest");
+	if (!r.ok) return json({ error: "No release" }, 502);
+	const rel = await r.json();
+	const asset = (rel.assets || []).find((a) => a.name === "Mango.apk");
+	return new Response(JSON.stringify({
+		version: String(rel.tag_name || "").replace(/^v/, ""),
+		apk: asset ? url.origin + "/dl/Mango.apk" : "",
+		size: asset ? asset.size : 0,
+		page: "https://manga-mango.pages.dev/",
+	}), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60", "Access-Control-Allow-Origin": "*" } });
+}
+
+async function downloadApk(env) {
+	const r = await gh(env, "/releases/latest");
+	if (!r.ok) return new Response("Not available", { status: 502 });
+	const rel = await r.json();
+	const asset = (rel.assets || []).find((a) => a.name === "Mango.apk");
+	if (!asset) return new Response("Not available", { status: 404 });
+	const f = await gh(env, "/releases/assets/" + asset.id, "application/octet-stream");
+	if (!f.ok) return new Response("Not available", { status: 502 });
+	return new Response(f.body, { headers: {
+		"Content-Type": "application/vnd.android.package-archive",
+		"Content-Disposition": 'attachment; filename="Mango.apk"',
+		"Content-Length": String(asset.size),
+		"Cache-Control": "no-cache",
+		"Access-Control-Allow-Origin": "*",
+	} });
+}
+
+async function siteFile(env, path) {
+	let p = path === "" ? "index.html" : path;
+	if (p.includes("..")) return new Response("Not found", { status: 404 });
+	const r = await gh(env, "/contents/site/" + p.split("/").map(encodeURIComponent).join("/") + "?ref=main", "application/vnd.github.raw+json");
+	if (!r.ok) return new Response("Not found", { status: r.status === 404 ? 404 : 502 });
+	const ext = p.split(".").pop().toLowerCase();
+	return new Response(r.body, { headers: {
+		"Content-Type": SITE_TYPES[ext] || "application/octet-stream",
+		"Cache-Control": "no-cache, must-revalidate",
+		"X-Content-Type-Options": "nosniff",
+	} });
+}
 
 export class Store extends DurableObject {
 	constructor(ctx, env) {
