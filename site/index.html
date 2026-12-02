@@ -21,11 +21,11 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; max-width: 100%; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.7;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 0; overflow-x: hidden; direction: rtl; margin: 0;
+  padding-block: 0; overflow-x: hidden; overflow-x: clip; direction: rtl; margin: 0; width: 100%; position: relative;
 }
 #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 main { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; }
@@ -52,7 +52,7 @@ h1 { font-family: var(--font-latin); font-size: clamp(44px, 9vw, 76px); letter-s
 /* gallery */
 h2 { font-size: clamp(26px, 5vw, 36px); text-align: center; margin: 0 0 8px; text-wrap: balance; }
 .sub { text-align: center; color: var(--dim); margin: 0 0 28px; }
-.stage { position: relative; height: min(640px, 150vw); perspective: 1400px; direction: ltr; touch-action: pan-y; user-select: none; }
+.stage { position: relative; overflow: hidden; width: 100%; height: min(640px, 150vw); perspective: 1400px; direction: ltr; touch-action: pan-y; user-select: none; }
 .slide {
   position: absolute; top: 0; left: 50%; width: min(300px, 62vw); aspect-ratio: 480 / 993; margin-left: calc(min(300px, 62vw) / -2);
   border-radius: 28px; border: 6px solid #1c1c1c; background: #000; overflow: hidden; cursor: pointer;
