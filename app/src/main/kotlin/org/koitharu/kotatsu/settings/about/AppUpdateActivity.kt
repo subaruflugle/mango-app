@@ -134,6 +134,10 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
 	}
 
 	private fun doUpdate() {
+		// Mango: updates are downloaded from the official website, not from the release page
+		if (router.openExternalBrowser("https://manga-mango.pages.dev/", getString(R.string.open_in_browser))) {
+			return
+		}
 		viewModel.installIntent.value?.let { intent ->
 			try {
 				startActivity(intent)
@@ -151,7 +155,7 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
 
 	private fun openInBrowser() {
 		val latestVersion = viewModel.nextVersion.value ?: return
-		if (!router.openExternalBrowser(latestVersion.url, getString(R.string.open_in_browser))) {
+		if (!router.openExternalBrowser("https://manga-mango.pages.dev/", getString(R.string.open_in_browser))) {
 			Snackbar.make(viewBinding.scrollView, R.string.operation_not_supported, Snackbar.LENGTH_SHORT).show()
 		}
 	}

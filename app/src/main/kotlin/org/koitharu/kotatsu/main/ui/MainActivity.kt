@@ -458,7 +458,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 					message = getString(R.string.mango_update_message, update.versionName),
 					button = getString(R.string.mango_update_download),
 				) {
-					runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.apkUrl))) }
+					runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://manga-mango.pages.dev/"))) }
 				}
 				return@launch
 			}
