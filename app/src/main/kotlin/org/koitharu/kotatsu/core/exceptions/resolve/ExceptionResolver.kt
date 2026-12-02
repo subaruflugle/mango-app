@@ -57,6 +57,9 @@ class ExceptionResolver private constructor(
     private val sourceAuthContract = host.registerForActivityResult(SourceAuthActivity.Contract()) {
         handleActivityResult(SourceAuthActivity.TAG, it)
     }
+    private val captchaBrowserContract = host.registerForActivityResult(BrowserActivity.CaptchaContract()) {
+        handleActivityResult(CloudFlareActivity.TAG, it)
+    }
     private val cloudflareContract = host.registerForActivityResult(CloudFlareActivity.Contract()) {
         handleActivityResult(CloudFlareActivity.TAG, it)
     }
@@ -138,7 +141,7 @@ class ExceptionResolver private constructor(
         }
         return suspendCoroutine { cont ->
             continuations[CloudFlareActivity.TAG] = cont
-            cloudflareContract.launch(e)
+            captchaBrowserContract.launch(e)
         }
     }
 

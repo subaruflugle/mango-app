@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
@@ -82,6 +83,36 @@ class BrowserActivity : BaseBrowserActivity() {
 		)
 
 		override fun parseResult(resultCode: Int, intent: Intent?): Unit = Unit
+	}
+
+	/**
+	 * Mango: the manual "solve" button opens the plain browser page, the one that is known to pass the check on
+	 * every site. Closing it counts as done, so the list reloads with the cookies the page earned.
+	 */
+	class CaptchaContract : ActivityResultContract<org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException, Boolean>() {
+		override fun createIntent(
+			context: Context,
+			input: org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException,
+		): Intent {
+			if (input.source is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource) {
+				// the extension's own client has to present the same agent the page used
+				runCatching {
+					val host = input.url.toHttpUrlOrNull()?.host
+					val ua = android.webkit.WebSettings.getDefaultUserAgent(context)
+					if (host != null && !ua.isNullOrEmpty()) {
+						context.getSharedPreferences("mango_cf_agents", Context.MODE_PRIVATE).edit().putString(host, ua).apply()
+					}
+				}
+			}
+			return AppRouter.browserIntent(
+				context = context,
+				url = input.url,
+				source = input.source,
+				title = null,
+			)
+		}
+
+		override fun parseResult(resultCode: Int, intent: Intent?): Boolean = true
 	}
 
 	companion object {
