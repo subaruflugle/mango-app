@@ -1396,4 +1396,9 @@
 	<string name="mango_yes">نعم</string>
 	<string name="mango_no">لا</string>
 	<string name="mango_captcha_verified">تم التحقق ✅</string>
+	<string name="mango_top_rated">الأكثر تقييمًا</string>
+	<string name="mango_top_rated_summary">الأعمال اللي القرّاء قيّموها أعلى</string>
+	<string name="mango_top_rated_sort">ترتيب حسب عدد الأصوات / حسب التقييم</string>
+	<string name="mango_top_rated_empty">لا توجد تقييمات بعد. قيّم أي مانجا من صفحتها.</string>
+	<string name="mango_top_rated_votes">%d صوت</string>
 </resources>

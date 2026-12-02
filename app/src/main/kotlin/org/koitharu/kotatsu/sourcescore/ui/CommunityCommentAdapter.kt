@@ -123,6 +123,11 @@ class CommunityCommentAdapter(
 					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
 				}
 			}
+			binding.root.setOnClickListener { v ->
+				if (!comment.deleted) {
+					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
+				}
+			}
 			binding.textViewAuthor.contentDescription = if (hasCrown) {
 				context.getString(R.string.community_supporter_author, comment.author)
 			} else {
@@ -199,8 +204,10 @@ class CommunityCommentAdapter(
 			} else {
 				binding.textViewBody.text = comment.body
 				binding.textViewBody.setTextColor(onContainer)
-				binding.textViewBody.setOnClickListener(null)
-				binding.textViewBody.isClickable = false
+				// Mango: a tap on the text opens the author's account too
+				binding.textViewBody.setOnClickListener { v ->
+					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
+				}
 			}
 		}
 

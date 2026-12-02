@@ -1414,4 +1414,9 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_yes">Yes</string>
 	<string name="mango_no">No</string>
 	<string name="mango_captcha_verified">Verified ✅</string>
+	<string name="mango_top_rated">Top rated</string>
+	<string name="mango_top_rated_summary">The works readers rated highest</string>
+	<string name="mango_top_rated_sort">Sort by number of votes / by rating</string>
+	<string name="mango_top_rated_empty">No ratings yet. Rate a manga from its page.</string>
+	<string name="mango_top_rated_votes">%d votes</string>
 </resources>

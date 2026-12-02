@@ -59,7 +59,7 @@ class CommunityWorkResolver @Inject constructor(
 			return null
 		}
 		val title = manga.title.toWireTitle() ?: return null
-		database.getWorkRefDao().find(source, sourceKey)?.let { ref ->
+		database.getWorkRefDao().find(source, sourceKey)?.takeIf { it.workId.isMangoWorkId() }?.let { ref ->
 			reportCoverIfNew(manga, parserSource, ref, title)
 			return ref.workId
 		}
@@ -117,7 +117,7 @@ class CommunityWorkResolver @Inject constructor(
 		// A request that finished between the caller's cache read and this one starting has already
 		// stored the answer.
 		if (!isCoverReport) {
-			dao.find(source, sourceKey)?.let { return it.workId }
+			dao.find(source, sourceKey)?.takeIf { it.workId.isMangoWorkId() }?.let { return it.workId }
 		}
 
 		val resolved = runCatchingCancellable {
@@ -179,6 +179,9 @@ class CommunityWorkResolver @Inject constructor(
 	 */
 	fun chapterKey(chapterNumber: Float): Long? =
 		if (chapterNumber <= 0f) null else (chapterNumber * CHAPTER_SCALE).toLong()
+
+	/** Ids from the old outside server are not valid on this one; they get made again. */
+	private fun String.isMangoWorkId() = matches(Regex("w[0-9a-f]{16}"))
 
 	private fun String.toWireTitle(): String? = map { if (it.isISOControl()) ' ' else it }
 		.joinToString("")

@@ -333,6 +333,9 @@
 			android:name="org.koitharu.kotatsu.community.ProfileActivity"
 			android:exported="false" />
 		<activity
+			android:name="org.koitharu.kotatsu.community.TopRatedActivity"
+			android:exported="false" />
+		<activity
 			android:name="org.koitharu.kotatsu.community.ConversationsActivity"
 			android:exported="false" />
 		<activity

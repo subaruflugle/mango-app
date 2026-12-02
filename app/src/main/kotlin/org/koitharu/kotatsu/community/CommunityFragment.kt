@@ -205,6 +205,14 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 				b.root.setOnClickListener { startActivity(ProfileActivity.intent(it.context, null)) }
 				return
 			}
+			if (position == 3) {
+				b.imageViewIcon.setImageResource(R.drawable.ic_star_rate)
+				b.textViewTitle.setText(R.string.mango_top_rated)
+				b.textViewSubtitle.setText(R.string.mango_top_rated_summary)
+				b.textViewMeta.text = null
+				b.root.setOnClickListener { startActivity(Intent(it.context, TopRatedActivity::class.java)) }
+				return
+			}
 			val g = groups[position - HEADERS]
 			b.imageViewIcon.setImageResource(R.drawable.ic_mango_community)
 			b.textViewTitle.text = g.name
@@ -222,6 +230,6 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 	}
 
 	private companion object {
-		const val HEADERS = 3
+		const val HEADERS = 4
 	}
 }

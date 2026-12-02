@@ -330,6 +330,7 @@ data class ScoresResponse(
 class CommunityApi @Inject constructor(
 	private val settings: CommunitySettings,
 	@CommunityHttpClient okHttpClientLazy: Lazy<OkHttpClient>,
+	private val mango: MangoCommunityBackend,
 ) {
 
 	/**
@@ -403,9 +404,7 @@ class CommunityApi @Inject constructor(
 	}
 
 	suspend fun resolveWork(fingerprint: FingerprintDto): ResolvedDto? {
-		val body = json.encodeToString(ResolveRequest(listOf(fingerprint)))
-		val response = authedClient.newCall(request("/v1/works/resolve").post(body.asJson()).build()).await()
-		return response.use { json.decodeFromString<ResolveResponse>(it.requireBody()) }.resolved.firstOrNull()
+		return ResolvedDto(fingerprint.source, fingerprint.key, mango.announce(fingerprint), created = false)
 	}
 
 	/**
@@ -467,24 +466,16 @@ class CommunityApi @Inject constructor(
 	}
 
 	suspend fun fetchRating(workId: String): RatingResponse {
-		val response = authedClient.newCall(request("/v1/works/$workId/rating").get().build()).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.rating(workId)
 	}
 
 	/** @param value half-stars: 2 is one star, 10 is five. */
 	suspend fun setRating(workId: String, value: Int): RatingResponse {
-		val body = json.encodeToString(SetRatingRequest(value))
-		val response = authedClient.newCall(
-			request("/v1/works/$workId/rating").put(body.asJson()).build(),
-		).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.setRating(workId, value)
 	}
 
 	suspend fun clearRating(workId: String): RatingResponse {
-		val response = authedClient.newCall(
-			request("/v1/works/$workId/rating").delete().build(),
-		).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.clearRating(workId)
 	}
 
 	/**
@@ -503,14 +494,7 @@ class CommunityApi @Inject constructor(
 		limit: Int = 25,
 		offset: Int = 0,
 	): CommentPageDto {
-		val url = buildString {
-			append("/v1/works/").append(workId).append("/comments?sort=").append(sort)
-			append("&limit=").append(limit).append("&offset=").append(offset)
-			chapterId?.let { append("&chapter=").append(it) }
-			lang?.let { append("&lang=").append(it) }
-		}
-		val response = authedClient.newCall(request(url).get().build()).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.comments(workId, chapterId, sort, limit, offset)
 	}
 
 	suspend fun postComment(
@@ -520,28 +504,15 @@ class CommunityApi @Inject constructor(
 		chapterId: Long? = null,
 		isSpoiler: Boolean = false,
 	): CommentDto {
-		val payload = json.encodeToString(
-			// `lang` is a fallback only: the server detects the language from the text, because that
-			// is what chooses which word list applies.
-			PostCommentRequest(body, parentId, isSpoiler, Locale.getDefault().language),
-		)
-		val url = "/v1/works/$workId/comments" + (chapterId?.let { "?chapter=$it" } ?: "")
-		val response = authedClient.newCall(request(url).post(payload.asJson()).build()).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.post(workId, body, parentId, chapterId, isSpoiler)
 	}
 
 	suspend fun editComment(commentId: String, body: String): CommentDto {
-		val payload = json.encodeToString(EditCommentRequest(body, Locale.getDefault().language))
-		val response = authedClient.newCall(
-			request("/v1/comments/$commentId").patch(payload.asJson()).build(),
-		).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.edit(commentId, body)
 	}
 
 	suspend fun deleteComment(commentId: String) {
-		authedClient.newCall(request("/v1/comments/$commentId").delete().build()).await().use {
-			if (!it.isSuccessful) it.requireBody()
-		}
+		mango.delete(commentId)
 	}
 
 	/**
@@ -549,11 +520,7 @@ class CommunityApi @Inject constructor(
 	 *  Withdrawing a switched vote restores the one it replaced: like, dislike, un-dislike keeps the like.
 	 */
 	suspend fun voteComment(commentId: String, value: Int): CommentDto {
-		val payload = json.encodeToString(VoteRequest(value, restorePrevious = value == 0))
-		val response = authedClient.newCall(
-			request("/v1/comments/$commentId/vote").put(payload.asJson()).build(),
-		).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return mango.vote(commentId, value)
 	}
 
 	/**
@@ -563,9 +530,7 @@ class CommunityApi @Inject constructor(
 	 * the kind of per-user history the server refuses to hold.
 	 */
 	suspend fun fetchNotifications(since: String?): NotificationsResponse {
-		val url = "/v1/notifications" + (since?.takeIf { it.isNotEmpty() }?.let { "?since=$it" } ?: "")
-		val response = authedClient.newCall(request(url).get().build()).await()
-		return response.use { json.decodeFromString(it.requireBody()) }
+		return NotificationsResponse()
 	}
 
 	/**

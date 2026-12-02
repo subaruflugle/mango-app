@@ -71,6 +71,25 @@ export class Store extends DurableObject {
 			if (m === "GET") return this.dmMessages(session.u, other, searchParams.get("after"));
 			if (m === "POST") return this.dmSend(session.u, other, await body(request));
 		}
+		const wm = pathname.match(/^\/api\/works\/(w[0-9a-f]{8,40})\/(rating|comments)$/);
+		if (wm) {
+			if (wm[2] === "rating") {
+				if (m === "GET") return this.getRating(session.u, wm[1]);
+				if (m === "PUT") return this.setRating(session.u, wm[1], await body(request));
+				if (m === "DELETE") return this.setRating(session.u, wm[1], { value: 0 });
+			} else {
+				if (m === "GET") return this.listComments(session.u, wm[1], searchParams);
+				if (m === "POST") return this.postComment(session.u, wm[1], await body(request));
+			}
+		}
+		if (pathname === "/api/works/resolve" && m === "POST") return this.resolveWork(await body(request));
+		if (pathname === "/api/top" && m === "GET") return this.topRated(searchParams.get("sort"));
+		const cm = pathname.match(/^\/api\/comments\/(w[0-9a-f]{8,40}\.[0-9a-z]+)(\/vote)?$/);
+		if (cm) {
+			if (cm[2] && m === "PUT") return this.voteComment(session.u, cm[1], await body(request));
+			if (!cm[2] && m === "PATCH") return this.editComment(session.u, cm[1], await body(request));
+			if (!cm[2] && m === "DELETE") return this.deleteComment(session.u, cm[1]);
+		}
 		if (pathname === "/api/ai" && m === "POST") return this.ai(session.u, await body(request));
 		if (pathname === "/api/groups" && m === "GET") return this.listGroups(session.u);
 		if (pathname === "/api/groups" && m === "POST") return this.createGroup(session.u, await body(request));
@@ -237,6 +256,203 @@ export class Store extends DurableObject {
 			else if (u.pro && u.pro.until > now) result[n] = u.pro.plan;
 		}
 		return json({ badges: result });
+	}
+
+	// --- ratings and comments on works (shared by title, whatever the source) ---
+
+	async resolveWork({ id, title, cover, source, key }) {
+		if (!/^w[0-9a-f]{8,40}$/.test(String(id))) throw new HttpError(400, "Bad work");
+		const w = (await this.s.get("w:" + id)) || { id, count: 0, sum: 0, hist: Array(10).fill(0) };
+		w.title = String(title || w.title || "").slice(0, 300);
+		if (cover && /^https:\/\//i.test(String(cover))) w.cover = String(cover).slice(0, 1000);
+		if (source) w.source = String(source).slice(0, 64);
+		if (key) w.key = String(key).slice(0, 512);
+		await this.s.put("w:" + id, w);
+		return json({ ok: true });
+	}
+
+	ratingView(w, mine) {
+		const count = w?.count || 0;
+		const average = count ? w.sum / count / 2 : 0;
+		const prior = 3.5, weight = 3;
+		return {
+			work_id: w?.id,
+			count,
+			average,
+			bayesian: (prior * weight + average * count) / (weight + count),
+			histogram: w?.hist || Array(10).fill(0),
+			mine: mine ? mine / 2 : null,
+		};
+	}
+
+	async getRating(me, id) {
+		const w = (await this.s.get("w:" + id)) || { id, count: 0, sum: 0, hist: Array(10).fill(0) };
+		const mine = await this.s.get(`r:${id}:${me}`);
+		return json(this.ratingView({ ...w, id }, mine));
+	}
+
+	async setRating(me, id, { value }) {
+		const v = Math.max(0, Math.min(10, Math.round(Number(value) || 0)));
+		const w = (await this.s.get("w:" + id)) || { id, count: 0, sum: 0, hist: Array(10).fill(0) };
+		const old = (await this.s.get(`r:${id}:${me}`)) || 0;
+		if (old) {
+			w.count -= 1;
+			w.sum -= old;
+			w.hist[old - 1] = Math.max(0, (w.hist[old - 1] || 0) - 1);
+		}
+		if (v) {
+			w.count += 1;
+			w.sum += v;
+			w.hist[v - 1] = (w.hist[v - 1] || 0) + 1;
+			await this.s.put(`r:${id}:${me}`, v);
+		} else {
+			await this.s.delete(`r:${id}:${me}`);
+		}
+		await this.s.put("w:" + id, w);
+		return json(this.ratingView(w, v));
+	}
+
+	async topRated(sort) {
+		const all = [...(await this.s.list({ prefix: "w:", limit: 2000 })).values()].filter((w) => w.count > 0 && w.title);
+		const score = (w) => (3.5 * 3 + (w.sum / w.count / 2) * w.count) / (3 + w.count);
+		all.sort(sort === "count" ? (a, b) => b.count - a.count : (a, b) => score(b) - score(a));
+		return json({
+			works: all.slice(0, 50).map((w) => ({
+				work_id: w.id,
+				title: w.title,
+				cover: w.cover || null,
+				count: w.count,
+				average: w.sum / w.count / 2,
+				score: score(w),
+			})),
+		});
+	}
+
+	async authorOf(key) {
+		const u = await this.s.get("u:" + key);
+		return u?.badge || u?.display || u?.name || key;
+	}
+
+	async commentView(me, c) {
+		const [votes, mine] = [c.up || 0, await this.s.get(`cv:${c.id}:${me}`)];
+		const author = c.deleted ? "" : await this.authorOf(c.u);
+		return {
+			id: c.id,
+			work_id: c.work,
+			chapter_id: c.chapter ? String(c.chapter) : null,
+			parent_id: c.parent || null,
+			depth: c.depth || 0,
+			author,
+			body: c.deleted ? "" : c.body,
+			is_spoiler: !!c.spoiler,
+			lang: c.lang || null,
+			created_at: new Date(c.t).toISOString(),
+			up: votes,
+			down: c.down || 0,
+			score: votes - (c.down || 0),
+			my_vote: mine || 0,
+			is_mine: c.u === me,
+			deleted: !!c.deleted,
+			is_supporter: false,
+		};
+	}
+
+	async listComments(me, id, params) {
+		const chapter = params.get("chapter");
+		const sort = params.get("sort") || "top";
+		const limit = Math.min(50, Number(params.get("limit")) || 25);
+		const offset = Math.max(0, Number(params.get("offset")) || 0);
+		let all = [...(await this.s.list({ prefix: `cmt:${id}:`, limit: 1500 })).values()];
+		all = all.filter((c) => (chapter ? String(c.chapter) === chapter : !c.chapter));
+		const roots = all.filter((c) => !c.parent);
+		roots.sort(sort === "new" ? (a, b) => b.t - a.t : (a, b) => (b.up || 0) - (b.down || 0) - ((a.up || 0) - (a.down || 0)) || b.t - a.t);
+		const page = roots.slice(offset, offset + limit);
+		const ids = new Set(page.map((c) => c.id));
+		// replies of the roots on this page, oldest first
+		const replies = all.filter((c) => c.parent).sort((a, b) => a.t - b.t);
+		const keep = [...page];
+		for (let changed = true; changed; ) {
+			changed = false;
+			for (const r of replies) {
+				if (!ids.has(r.id) && ids.has(r.parent)) {
+					ids.add(r.id);
+					keep.push(r);
+					changed = true;
+				}
+			}
+		}
+		const comments = [];
+		for (const c of keep) comments.push(await this.commentView(me, c));
+		return json({
+			comments,
+			total: all.filter((c) => !c.deleted).length,
+			by_language: {},
+			rules: { min_length: 2, max_length: 2000 },
+		});
+	}
+
+	async postComment(me, id, { body: text, parent_id, is_spoiler, lang, chapter }) {
+		const t = String(text || "").trim();
+		if (t.length < 2) throw new HttpError(400, "Too short");
+		if (t.length > 2000) throw new HttpError(400, "Too long");
+		const rateKey = "r:" + me;
+		const last = (await this.s.get(rateKey)) || 0;
+		if (Date.now() - last < 1500) throw new HttpError(429, "Slow down");
+		let depth = 0;
+		if (parent_id) {
+			const parent = await this.s.get(`cmt:${id}:${parent_id}`);
+			if (!parent) throw new HttpError(404, "No such comment");
+			depth = Math.min(3, (parent.depth || 0) + 1);
+		}
+		const now = Date.now();
+		const cid = `${id}.${now.toString(36)}${randomHex(2)}`;
+		const c = {
+			id: cid, work: id, chapter: chapter ? Number(chapter) || null : null, parent: parent_id || null, depth,
+			u: me, body: t, spoiler: !!is_spoiler, lang: lang ? String(lang).slice(0, 8) : null, t: now, up: 0, down: 0,
+		};
+		await this.s.put({ [rateKey]: now, [`cmt:${id}:${cid}`]: c });
+		const author = await this.authorOf(me);
+		if (!(await this.s.get("b:" + author))) await this.s.put("b:" + author, me);
+		return json(await this.commentView(me, c));
+	}
+
+	async editComment(me, cid, { body: text }) {
+		const id = cid.split(".")[0];
+		const c = await this.s.get(`cmt:${id}:${cid}`);
+		if (!c || c.deleted) throw new HttpError(404, "No such comment");
+		if (c.u !== me) throw new HttpError(403, "Not yours");
+		const t = String(text || "").trim();
+		if (t.length < 2 || t.length > 2000) throw new HttpError(400, "Bad length");
+		c.body = t;
+		await this.s.put(`cmt:${id}:${cid}`, c);
+		return json(await this.commentView(me, c));
+	}
+
+	async deleteComment(me, cid) {
+		const id = cid.split(".")[0];
+		const c = await this.s.get(`cmt:${id}:${cid}`);
+		if (!c) return json({ ok: true });
+		if (c.u !== me && me !== ADMIN) throw new HttpError(403, "Not yours");
+		c.deleted = true;
+		c.body = "";
+		await this.s.put(`cmt:${id}:${cid}`, c);
+		return json({ ok: true });
+	}
+
+	async voteComment(me, cid, { value }) {
+		const id = cid.split(".")[0];
+		const c = await this.s.get(`cmt:${id}:${cid}`);
+		if (!c || c.deleted) throw new HttpError(404, "No such comment");
+		const v = Math.sign(Number(value) || 0);
+		const old = (await this.s.get(`cv:${cid}:${me}`)) || 0;
+		if (old === 1) c.up = Math.max(0, (c.up || 0) - 1);
+		if (old === -1) c.down = Math.max(0, (c.down || 0) - 1);
+		if (v === 1) c.up = (c.up || 0) + 1;
+		if (v === -1) c.down = (c.down || 0) + 1;
+		if (v) await this.s.put(`cv:${cid}:${me}`, v);
+		else await this.s.delete(`cv:${cid}:${me}`);
+		await this.s.put(`cmt:${id}:${cid}`, c);
+		return json(await this.commentView(me, c));
 	}
 
 	// --- profiles, following, private messages and notifications ---
