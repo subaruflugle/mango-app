@@ -45,33 +45,27 @@ object MangoGuard {
 
 	data class Update(val versionName: String, val apkUrl: String, val pageUrl: String)
 
-	/** A newer release, asked from Mango's own server first and from GitHub if that does not answer; null if none. */
+	/** A newer release on GitHub, or null (also when GitHub cannot be reached). */
 	suspend fun findUpdate(client: OkHttpClient): Update? = withContext(Dispatchers.IO) {
 		runCatching {
-			val own = runCatching {
-				val request = Request.Builder().url(BuildConfig.MANGO_SERVER_URL.trimEnd('/') + "/api/latest").build()
-				client.newCall(request).execute().use { response ->
-					if (!response.isSuccessful) return@use null
-					val json = JSONObject(response.body.string())
-					val name = json.getString("version")
-					if (name.isEmpty()) return@use null
-					Update(name, json.optString("apk"), json.optString("page"))
+			val request = Request.Builder()
+				.url("https://api.github.com/repos/${BuildConfig.MANGO_REPO}/releases/latest")
+				.header("Accept", "application/vnd.github+json")
+				.build()
+			client.newCall(request).execute().use { response ->
+				if (!response.isSuccessful) return@runCatching null
+				val json = JSONObject(response.body.string())
+				val name = json.getString("tag_name").removePrefix("v")
+				if (versionCode(name) <= BuildConfig.VERSION_CODE) return@runCatching null
+				val assets = json.optJSONArray("assets")
+				var apk: String? = null
+				for (i in 0 until (assets?.length() ?: 0)) {
+					val a = assets!!.getJSONObject(i)
+					if (a.optString("name").endsWith(".apk")) apk = a.optString("browser_download_url")
 				}
-			}.getOrNull()
-			val found = own ?: run {
-				val request = Request.Builder()
-					.url("https://api.github.com/repos/${BuildConfig.MANGO_REPO}/releases/latest")
-					.header("Accept", "application/vnd.github+json")
-					.build()
-				client.newCall(request).execute().use { response ->
-					if (!response.isSuccessful) return@use null
-					val json = JSONObject(response.body.string())
-					val name = json.getString("tag_name").removePrefix("v")
-					val page = json.optString("html_url")
-					Update(name, page, page)
-				}
+				val page = json.optString("html_url")
+				Update(name, apk ?: page, page)
 			}
-			found?.takeIf { versionCode(it.versionName) > BuildConfig.VERSION_CODE }
 		}.getOrNull()
 	}
 
