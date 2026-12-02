@@ -80,6 +80,18 @@ h2 { font-size: clamp(26px, 5vw, 36px); text-align: center; margin: 0 0 8px; tex
 .cta { text-align: center; display: grid; justify-items: center; gap: 14px; }
 .ad { display: flex; justify-content: center; align-items: center; margin: 28px auto; min-height: 50px; max-width: 100%; overflow: hidden; direction: ltr; }
 .ad small { display: block; text-align: center; color: var(--dim); font-size: 11px; }
+#wait { position: fixed; inset: 0; z-index: 50; background: #000e; backdrop-filter: blur(6px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; overflow-y: auto; }
+#wait.on { display: flex; }
+#wait h2 { margin: 0; font-size: 20px; }
+#wait p { margin: 0; color: var(--dim); font-size: 14px; }
+#wait button { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 999px; padding: 8px 22px; font: inherit; cursor: pointer; }
+.solar { position: relative; width: min(300px, 80vw); aspect-ratio: 1; direction: ltr; }
+.solar .sun { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle, #fff, #ddd 60%, #888); box-shadow: 0 0 30px 8px #fff8; }
+.solar .orbit { position: absolute; left: 50%; top: 50%; border: 1px solid #ffffff22; border-radius: 50%; animation: spin linear infinite; }
+.solar .orbit i { position: absolute; top: -4px; left: 50%; border-radius: 50%; background: #fff; transform: translateX(-50%); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bar { width: min(300px, 80vw); height: 4px; background: #222; border-radius: 4px; overflow: hidden; }
+.bar b { display: block; height: 100%; width: 0; background: #fff; }
 footer { text-align: center; color: var(--dim); font-size: 14px; padding-block: 36px 48px; border-top: 1px solid var(--line); }
 footer a { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .logo { animation: none; } .slide { transition: none; } html { scroll-behavior: auto; } }
@@ -128,6 +140,15 @@ footer a { color: var(--fg); }
   </section>
 
   <div class="ad" id="nativeAd"></div>
+
+  <div id="wait" role="dialog" aria-live="polite" aria-label="التحميل هيبدأ بعد شوية">
+    <h2>التحميل هيبدأ بعد <span id="secs">30</span> ثانية</h2>
+    <div class="solar" id="solar"><div class="sun"></div></div>
+    <div class="bar"><b id="bar"></b></div>
+    <div class="ad" id="waitAd"></div>
+    <p>دعمك بالإعلانات هو اللي بيخلّي التطبيق مجاني ❤</p>
+    <button id="cancel" type="button">إلغاء</button>
+  </div>
 
   <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/888ada8c417ed0a35af26d429aafca34" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
 </main>
@@ -247,6 +268,46 @@ footer a { color: var(--fg); }
     var sc = document.createElement("script"); sc.async = true; sc.setAttribute("data-cfasync", "false");
     sc.src = "https://bauval.org/21/56b474008cdfc37607325f47d798671e"; n.appendChild(sc);
   }
+})();
+</script>
+<script>
+/* Download: an ad opens, then a 30 second solar-system countdown, then the file starts. */
+(function () {
+  var APK = "https://github.com/subaruflugle/mango-app/releases/latest/download/Mango.apk";
+  var AD = "https://araplhn.org/4/888ada8c417ed0a35af26d429aafca34";
+  var wait = document.getElementById("wait"), secs = document.getElementById("secs"),
+      bar = document.getElementById("bar"), solar = document.getElementById("solar");
+  var sizes = [60, 92, 124, 156, 188, 220, 252, 284], dots = [5, 6, 8, 7, 14, 12, 10, 9], speeds = [4, 7, 11, 16, 26, 34, 46, 58];
+  sizes.forEach(function (d, i) {
+    var o = document.createElement("div"); o.className = "orbit";
+    var pct = d / 300 * 100;
+    o.style.cssText = "width:" + pct + "%;height:" + pct + "%;margin:-" + pct / 2 + "% 0 0 -" + pct / 2 + "%;animation-duration:" + speeds[i] + "s";
+    var p = document.createElement("i"); p.style.width = p.style.height = dots[i] + "px"; o.appendChild(p); solar.appendChild(o);
+  });
+  var timer = null, adLoaded = false;
+  function stop() { clearInterval(timer); timer = null; wait.classList.remove("on"); }
+  function start(e) {
+    e.preventDefault();
+    if (timer) return;
+    try { window.open(AD, "_blank", "noopener"); } catch (x) {}
+    if (!adLoaded) {
+      adLoaded = true;
+      var f = document.createElement("iframe");
+      f.width = 300; f.height = 250; f.scrolling = "no"; f.style.border = "0"; f.style.maxWidth = "100%";
+      f.srcdoc = '<body style="margin:0"><script>atOptions={key:"db1a72bfb30395ec99ebf89817daf05f",format:"iframe",height:250,width:300,params:{}};<\/script><script src="https://bauval.org/22/db1a72bfb30395ec99ebf89817daf05f"><\/script></body>';
+      document.getElementById("waitAd").appendChild(f);
+    }
+    var t0 = Date.now();
+    secs.textContent = 30; bar.style.width = "0";
+    wait.classList.add("on");
+    timer = setInterval(function () {
+      var passed = (Date.now() - t0) / 1000;
+      secs.textContent = Math.max(0, Math.ceil(30 - passed)); bar.style.width = Math.min(100, passed / 30 * 100) + "%";
+      if (passed >= 30) { stop(); window.location.href = APK; }
+    }, 250);
+  }
+  document.querySelectorAll('a.btn[href$="Mango.apk"]').forEach(function (a) { a.addEventListener("click", start); });
+  document.getElementById("cancel").addEventListener("click", stop);
 })();
 </script>
 </body>
