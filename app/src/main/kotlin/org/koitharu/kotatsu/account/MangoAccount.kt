@@ -436,7 +436,7 @@ class MangoAccount @Inject constructor(
 		withContext(Dispatchers.IO) {
 			val base = BuildConfig.MANGO_SERVER_URL.trimEnd('/')
 			if (base.isEmpty()) throw IOException("Server not set up")
-			val builder = Request.Builder().url(base + path)
+			val builder = Request.Builder().url(base + path).header("X-Koma", "1")
 			if (auth) builder.header("Authorization", "Bearer " + prefs.getString(KEY_TOKEN, "").orEmpty())
 			val requestBody = body?.toString()?.toRequestBody("application/json; charset=utf-8".toMediaType())
 			builder.method(method, if (method == "GET") null else requestBody)

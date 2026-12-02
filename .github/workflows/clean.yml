@@ -1,0 +1,17 @@
+name: Remove all releases
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete every release and its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for t in $(gh release list -R "$GITHUB_REPOSITORY" --limit 300 --json tagName -q '.[].tagName'); do
+            echo "deleting $t"
+            gh release delete "$t" -R "$GITHUB_REPOSITORY" --cleanup-tag -y
+          done

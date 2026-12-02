@@ -341,7 +341,7 @@
     <string name="reader_slider">إظهار شريط التمرير لتبديل الصفحات</string>
     <string name="server_error">خطأ من جانب الخادم (%1$d). الرجاء المحاولة مرة أخرى لاحقًا</string>
     <string name="chapters_grid_view">عرض الشبكة</string>
-    <string name="manga_error_description_pattern">تفاصيل الخطأ:&lt;br&gt;&lt;tt&gt;%1$s&lt;/tt&gt;&lt;br&gt;&lt;br&gt;1. حاول &lt;a href=\"%2$s\"&gt;فتح المانجا في متصفح ويب&lt;/a&gt; للتأكد من أنها متوفرة على مصدرها&lt;br&gt;2. تأكد من أنك تستخدم &lt;a href=kotatsu://about&gt;أحدث إصدار من Mango&lt;/a&gt;&lt;br&gt;3. إذا كانت متوفرة، أرسل تقرير خطأ إلى المطورين.</string>
+    <string name="manga_error_description_pattern">تفاصيل الخطأ:&lt;br&gt;&lt;tt&gt;%1$s&lt;/tt&gt;&lt;br&gt;&lt;br&gt;1. حاول &lt;a href=\"%2$s\"&gt;فتح المانجا في متصفح ويب&lt;/a&gt; للتأكد من أنها متوفرة على مصدرها&lt;br&gt;2. تأكد من أنك تستخدم &lt;a href=kotatsu://about&gt;أحدث إصدار من Koma&lt;/a&gt;&lt;br&gt;3. إذا كانت متوفرة، أرسل تقرير خطأ إلى المطورين.</string>
     <string name="history_shortcuts_summary">إتاحة المانجا الحديثة بالضغط المطول على أيقونة التطبيق</string>
     <string name="reader_control_ltr_summary">النقر على الحافة اليمنى أو الضغط على المفتاح الأيمن يؤدي دائمًا إلى الانتقال للصفحة التالية</string>
     <string name="reader_control_ltr">تحكم مريح في القراءة</string>
@@ -617,7 +617,7 @@
     <string name="long_ago_read">قرأت منذ وقت طويل</string>
     <string name="unread">غير مقروءة</string>
     <string name="show_pages_thumbs">إظهار الصور المصغرة للصفحات</string>
-    <string name="unsupported_backup_message">الرجاء تحديد ملف النسخ الاحتياطي السليم لMango</string>
+    <string name="unsupported_backup_message">الرجاء تحديد ملف النسخ الاحتياطي السليم لKoma</string>
     <string name="minutes_short">%d ش</string>
     <string name="hours_minutes_short">%1$d س %2$d ش</string>
     <string name="webtoon_gaps">الفجوات في وضع الويبتون</string>
@@ -656,7 +656,7 @@
     <string name="text_empty_holder_secondary_filtered">لا توجد مانجا تطابق التصفيات التي حددتها</string>
     <string name="connection_ok">الاتصال جيد</string>
     <string name="external_source">خارجي/إضافي</string>
-    <string name="plugin_incompatible">مكون إضافي غير متوافق أو خطأ داخلي. تأكد من استخدام أحدث إصدار من المكون الإضافي وMango</string>
+    <string name="plugin_incompatible">مكون إضافي غير متوافق أو خطأ داخلي. تأكد من استخدام أحدث إصدار من المكون الإضافي وKoma</string>
     <string name="invalid_server_address_message">عنوان الخادم غير صالح</string>
     <string name="retry">‮حاول مجددا</string>
     <string name="pages_saved">الصفحات المحفوظة</string>
@@ -786,9 +786,9 @@
     <string name="screen_rotation_locked">تم ايقاف دوران الشاشة</string>
     <string name="screen_rotation_unlocked">تم تشغيل دوران الشاشة</string>
     <string name="link_to_manga_on_s">رابط المانجا على %s</string>
-    <string name="link_to_manga_in_app">رابط المانجا في Mango</string>
+    <string name="link_to_manga_in_app">رابط المانجا في Koma</string>
     <string name="backup_restored_background">سوف يتم استعادة النسخة الاحتياطية في الخلفية</string>
-    <string name="error_disclaimer_app_outdated">يبدو أن إصدار Mango الخاص بك قديم. يرجى تثبيت أحدث إصدار للحصول على جميع الإصلاحات المتاحة.</string>
+    <string name="error_disclaimer_app_outdated">يبدو أن إصدار Koma الخاص بك قديم. يرجى تثبيت أحدث إصدار للحصول على جميع الإصلاحات المتاحة.</string>
     <string name="disable_captcha_notifications">تعطيل اشعارات captcha</string>
     <string name="disable_captcha_notifications_summary">لن تتلقى إشعارات حول حل CAPTCHA لهذا المصدر ولكن هذا قد يؤدي إلى تعطيل العمليات الخلفية (التحقق من وجود فصول جديدة، الحصول على توصيات، وما إلى ذلك...)</string>
     <string name="global_search">البحث العالمي</string>
@@ -866,11 +866,11 @@
 	<string name="community_delete">حذف كل ما يخصني</string>
 	<string name="community_delete_summary">يمحو تقييماتك وتعليقاتك من الخادم نهائيًا</string>
 	<string name="community_delete_confirm">سيؤدي هذا إلى محو تقييماتك وإزالة تعليقاتك وحذف هويتك. لا يمكن التراجع عن ذلك.</string>
-	<string name="community_sponsor">ادعم Mango</string>
+	<string name="community_sponsor">ادعم Koma</string>
 	<string name="community_intro_replay">عرض المقدمة</string>
 	<string name="community_intro_replay_summary">استعرض ميزات المجتمع مرة أخرى</string>
 	<string name="community_intro_title">التعليقات والتقييمات</string>
-	<string name="community_intro_body">يمكن لـ Mango الآن عرض تعليقات وتقييمات القرّاء الآخرين، والاستفادة مما يتعلمه الجميع لوضع المصادر التي تعمل فعلًا في أعلى نتائج بحثك.\n\nلا يوجد حساب. لا بريد إلكتروني ولا كلمة مرور. يُنشئ جهازك مفتاحًا عشوائيًا وهو هويتك بالكامل — يمكنك نسخه احتياطيًا ونقله إلى هاتف جديد.</string>
+	<string name="community_intro_body">يمكن لـ Koma الآن عرض تعليقات وتقييمات القرّاء الآخرين، والاستفادة مما يتعلمه الجميع لوضع المصادر التي تعمل فعلًا في أعلى نتائج بحثك.\n\nلا يوجد حساب. لا بريد إلكتروني ولا كلمة مرور. يُنشئ جهازك مفتاحًا عشوائيًا وهو هويتك بالكامل — يمكنك نسخه احتياطيًا ونقله إلى هاتف جديد.</string>
 	<string name="community_recover">استعادة</string>
 	<string name="community_recover_title">استعادة حسابك</string>
 	<string name="community_recover_body">الصق مفتاح الاستعادة من جهازك الآخر. ستجده هناك في الإعدادات، الخدمات، المجتمع.\n\nستعود معه تعليقاتك وتقييماتك واسمك المستعار.</string>
@@ -898,9 +898,9 @@
 	<string name="community_nickname_too_long">24 حرفًا كحد أقصى</string>
 	<string name="community_nickname_blocked">&#8220;%s&#8221; غير مسموح به في الاسم المستعار</string>
 	<string name="community_sponsor_title">أين تذهب الأموال</string>
-	<string name="community_sponsor_body">Mango مجاني وبلا إعلانات. تذهب جميع التبرعات إلى المشروع.</string>
+	<string name="community_sponsor_body">Koma مجاني وبلا إعلانات. تذهب جميع التبرعات إلى المشروع.</string>
 	<string name="community_sponsor_perk">كعربون شكر بسيط، يحصل المتبرعون على تاج صغير بجانب أسمائهم في التعليقات.</string>
-	<string name="community_donation_reminder">Mango مجاني وبلا إعلانات. تذهب جميع التبرعات إلى المشروع، وكعربون شكر بسيط، يحصل المتبرعون على تاج صغير بجانب أسمائهم في التعليقات.</string>
+	<string name="community_donation_reminder">Koma مجاني وبلا إعلانات. تذهب جميع التبرعات إلى المشروع، وكعربون شكر بسيط، يحصل المتبرعون على تاج صغير بجانب أسمائهم في التعليقات.</string>
 	<string name="community_supporter_author">%s، داعم</string>
 	<string name="community_sponsor_reports">تُنشر التقارير على Discord.</string>
 	<string name="community_sponsor_open">كن داعمًا</string>
@@ -1004,7 +1004,7 @@
 	<string name="discord_token_hint">الصق رمز Discord هنا</string>
 	<string name="discord_rpc_summary">اعرض حالة قراءتك على Discord</string>
 	<string name="obtain">الحصول عليه</string>
-	<string name="discord_rpc_description">يقرأ المانجا على Mango - تطبيق لقراءة المانجا</string>
+	<string name="discord_rpc_description">يقرأ المانجا على Koma - تطبيق لقراءة المانجا</string>
 	<string name="reading_s">يقرأ %s</string>
 	<string name="read_on_s">اقرأ على %s</string>
 	<string name="rpc_skip_nsfw_summary">عدم استخدام RPC للمحتوى المخصص للبالغين</string>
@@ -1173,7 +1173,7 @@
 	<string name="sources_up_to_date">مصادر المانجا محدّثة</string>
 	<string name="sources_updated">تم تحديث مصادر المانجا</string>
 	<string name="about_attribution_title">ترخيص مفتوح المصدر</string>
-	<string name="about_attribution_text">يعتمد Mango على Kotatsu-Redo، وهو تفرّع من Kotatsu بواسطة Koitharu والمساهمين. حقوق النشر (C) لـ Koitharu ومساهمي Kotatsu وKotatsu-Redo. مرخّص بموجب رخصة GNU العمومية العامة الإصدار 3.0 (انظر ملف LICENSE في الشيفرة المصدرية). المصدر: github.com/subaruflugle/mango-app. يأتي هذا البرنامج دون أي ضمان.</string>
+	<string name="about_attribution_text">يعتمد Koma على Kotatsu-Redo، وهو تفرّع من Kotatsu بواسطة Koitharu والمساهمين. حقوق النشر (C) لـ Koitharu ومساهمي Kotatsu وKotatsu-Redo. مرخّص بموجب رخصة GNU العمومية العامة الإصدار 3.0 (انظر ملف LICENSE في الشيفرة المصدرية). المصدر: github.com/subaruflugle/mango-app. يأتي هذا البرنامج دون أي ضمان.</string>
 	<plurals name="community_rating_count">
 		<item quantity="zero">لا توجد تقييمات</item>
 		<item quantity="one">تقييم واحد</item>
@@ -1238,7 +1238,7 @@
 		<item quantity="many">%1$d صفحة</item>
 		<item quantity="other">%1$d صفحة</item>
 	</plurals>
-	<!-- Mango: external sources -->
+	<!-- Koma: external sources -->
 	<string name="external_sources">مصادر خارجية</string>
 	<string name="external_sources_summary">ثبّت إضافات Mihon / Tachiyomi من المستودعات</string>
 	<string name="external_add_repo">إضافة مستودع</string>
@@ -1249,7 +1249,7 @@
 	<string name="external_installed">مثبّتة</string>
 	<string name="external_uninstall_confirm">إلغاء تثبيت هذه الإضافة؟</string>
 	<string name="external_remove_repo_confirm">إزالة هذا المستودع من القائمة؟</string>
-	<string name="external_allow_install">اسمح لـ Mango بتثبيت التطبيقات، ثم اضغط تثبيت مرة أخرى</string>
+	<string name="external_allow_install">اسمح لـ Koma بتثبيت التطبيقات، ثم اضغط تثبيت مرة أخرى</string>
 	<string name="external_installed_sources">المثبتات</string>
 	<string name="external_installed_empty">لا توجد إضافات مثبتة بعد. افتح المصادر الخارجية واختر اللغة وثبّت إضافة</string>
 	<string name="external_all_extensions">كل الإضافات</string>
@@ -1281,7 +1281,7 @@
 	<string name="mango_admin_username_hint">اسم المستخدم</string>
 	<string name="mango_admin_empty">مفيش مستخدمين</string>
 	<string name="mango_admin_done">تم الحفظ</string>
-	<string name="mango_pro_title">Mango Pro</string>
+	<string name="mango_pro_title">Koma Pro</string>
 	<string name="mango_pro_summary">بدون أي إعلانات في التطبيق. للاشتراك ابعت اسم المستخدم بتاعك للأدمن على تلجرام، والأدمن هيفعّل Pro على حسابك.</string>
 	<string name="mango_pro_monthly">شهري</string>
 	<string name="mango_pro_yearly">سنوي</string>
@@ -1292,23 +1292,23 @@
 	<string name="mango_sign_out">تسجيل الخروج</string>
 	<string name="mango_sign_out_confirm">التقدّم بتاعك هيتحفظ في حسابك الأول.</string>
 	<string name="mango_update_title">لازم تحدّث</string>
-	<string name="mango_update_message">نزلت نسخة Mango %s. ثبّتها عشان تكمل استخدام التطبيق.</string>
+	<string name="mango_update_message">نزلت نسخة Koma %s. ثبّتها عشان تكمل استخدام التطبيق.</string>
 	<string name="mango_update_download">تحميل</string>
 	<string name="mango_adblock_title">فيه مانع إعلانات</string>
-	<string name="mango_adblock_message">Mango مجاني بفضل الإعلانات. اقفل مانع الإعلانات أو الـ Private DNS اللي بيمنع الإعلانات وافتح التطبيق تاني. أو اشترك في Pro وتستخدم Mango من غير إعلانات.</string>
+	<string name="mango_adblock_message">Koma مجاني بفضل الإعلانات. اقفل مانع الإعلانات أو الـ Private DNS اللي بيمنع الإعلانات وافتح التطبيق تاني. أو اشترك في Pro وتستخدم Koma من غير إعلانات.</string>
 	<string name="mango_close">إغلاق</string>
 	<string name="mango_retry">حاول تاني</string>
 	<string name="mango_account">الحساب</string>
 	<string name="mango_support">الدعم</string>
 	<string name="mango_support_summary">راسلنا على تيليجرام @MotgerNot</string>
 	<string name="mango_about_app">عن التطبيق</string>
-	<string name="mango_about_app_text">Mango تطبيق مجاني لقراءة المانجا والمانهوا والمانها. تصفّح مئات المصادر، وأضف المزيد من الإضافات، وحمّل الفصول للقراءة بدون إنترنت، وتقدّمك محفوظ في حسابك.</string>
+	<string name="mango_about_app_text">Koma تطبيق مجاني لقراءة المانجا والمانهوا والمانها. تصفّح مئات المصادر، وأضف المزيد من الإضافات، وحمّل الفصول للقراءة بدون إنترنت، وتقدّمك محفوظ في حسابك.</string>
 	<string name="mango_creator">الترخيص</string>
 	<string name="mango_creator_text">تم إنشاء التطبيق من طرف مـــــــتـــــــغـــــــيـــــر صانع التطبيق الأصلي. اضغط للدخول على قناته في واتساب.</string>
 	<string name="mango_share">مشاركة التطبيق</string>
-	<string name="mango_share_summary">ابعت Mango لأصحابك</string>
-	<string name="mango_share_subject">Mango لقراءة المانجا</string>
-	<string name="mango_share_text">📚 Mango – اقرأ المانجا والمانهوا والمانها مجانًا!\n\n✨ مئات المصادر في تطبيق واحد\n⬇️ حمّل الفصول واقرأ بدون إنترنت\n💬 تعليقات وتقييمات من القرّاء\n☁️ تقدّمك محفوظ في حسابك\n\nحمّل آخر إصدار من هنا:\n%1$s</string>
+	<string name="mango_share_summary">ابعت Koma لأصحابك</string>
+	<string name="mango_share_subject">Koma لقراءة المانجا</string>
+	<string name="mango_share_text">📚 Koma – اقرأ المانجا والمانهوا والمانها مجانًا!\n\n✨ مئات المصادر في تطبيق واحد\n⬇️ حمّل الفصول واقرأ بدون إنترنت\n💬 تعليقات وتقييمات من القرّاء\n☁️ تقدّمك محفوظ في حسابك\n\nحمّل آخر إصدار من هنا:\n%1$s</string>
 	<string name="mango_community">المجتمع</string>
 	<string name="mango_group_create">مجموعة جديدة</string>
 	<string name="mango_group_create_action">إنشاء</string>
@@ -1326,11 +1326,11 @@
 	<string name="mango_chat_send">إرسال</string>
 	<string name="mango_chat_empty">لا توجد رسائل بعد. ابدأ الكلام!</string>
 	<string name="mango_chat_delete_message">حذف الرسالة دي؟</string>
-	<string name="mango_assistant">مساعد Mango</string>
+	<string name="mango_assistant">مساعد Koma</string>
 	<string name="mango_assistant_summary">اسأل عن المانجا والمانهوا: ترشيحات، قصص، شخصيات</string>
 	<string name="mango_assistant_meta">ذكاء اصطناعي</string>
 	<string name="mango_assistant_hint">اسأل أي حاجة عن المانجا…</string>
-	<string name="mango_assistant_greeting">أهلاً! أنا مساعد Mango. قولّي بتحب إيه وأنا أرشّحلك مانجا ومانهوا، أو اسألني عن أي عمل.</string>
+	<string name="mango_assistant_greeting">أهلاً! أنا مساعد Koma. قولّي بتحب إيه وأنا أرشّحلك مانجا ومانهوا، أو اسألني عن أي عمل.</string>
 	<string name="mango_color_pick">لون التطبيق</string>
 	<string name="mango_color_pick_summary">اختار اللون اللي على مزاجك</string>
 	<string name="mango_color_unsupported">تغيير اللون محتاج أندرويد 12 أو أحدث</string>
@@ -1402,5 +1402,5 @@
 	<string name="mango_top_rated_empty">لا توجد تقييمات بعد. قيّم أي مانجا من صفحتها.</string>
 	<string name="mango_top_rated_votes">%d صوت</string>
 	<string name="mango_website">موقعنا</string>
-	<string name="mango_website_summary">الموقع الرسمي لتطبيق مانجو: حمّل أحدث نسخة من التطبيق وشوف المميزات والصور. manga-mango.pages.dev</string>
+	<string name="mango_website_summary">الموقع الرسمي لتطبيق Koma: حمّل أحدث نسخة من التطبيق وشوف المميزات والصور. manga-mango.pages.dev</string>
 </resources>

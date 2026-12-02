@@ -88,7 +88,7 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
 			}
 
 			"mango_website" -> {
-				openUri("https://manga-mango.pages.dev")
+				openUri("https://manga-koma.pages.dev")
 				true
 			}
 

@@ -24,7 +24,7 @@ object MangoGuard {
 		if (BuildConfig.DEBUG || BuildConfig.MANGO_CERT_SHA256.isEmpty()) return
 		val digests = signingDigests(context)
 		if (digests.isNotEmpty() && BuildConfig.MANGO_CERT_SHA256.lowercase() !in digests) {
-			throw SecurityException("This copy of Mango has been modified")
+			throw SecurityException("This copy has been modified")
 		}
 	}
 
@@ -56,7 +56,10 @@ object MangoGuard {
 				if (!response.isSuccessful) return@runCatching null
 				val json = JSONObject(response.body.string())
 				val name = json.getString("tag_name").removePrefix("v")
-				if (versionCode(name) <= BuildConfig.VERSION_CODE) return@runCatching null
+				// newer than this copy, or this copy's own release was removed: the app has to move to the newest one
+				if (versionCode(name) <= BuildConfig.VERSION_CODE && releaseExists(client, BuildConfig.VERSION_NAME)) {
+					return@runCatching null
+				}
 				val assets = json.optJSONArray("assets")
 				var apk: String? = null
 				for (i in 0 until (assets?.length() ?: 0)) {
@@ -69,10 +72,22 @@ object MangoGuard {
 		}.getOrNull()
 	}
 
-	/** Same numbering as the build: 100000 + major * 10000 + minor * 100 + patch. */
+	/** True when the release tagged with this version still exists; also true when it cannot be told (offline, rate limit). */
+	private fun releaseExists(client: OkHttpClient, version: String): Boolean {
+		val tag = if (version.startsWith("v")) version else "v$version"
+		return runCatching {
+			val request = Request.Builder()
+				.url("https://api.github.com/repos/${BuildConfig.MANGO_REPO}/releases/tags/$tag")
+				.header("Accept", "application/vnd.github+json")
+				.build()
+			client.newCall(request).execute().use { it.code != 404 }
+		}.getOrDefault(true)
+	}
+
+	/** Same numbering as the build: 200000 + major * 10000 + minor * 100 + patch. */
 	fun versionCode(name: String): Int {
 		val p = name.split('.').map { it.filter(Char::isDigit).toIntOrNull() ?: 0 }
-		return 100000 + p.getOrElse(0) { 0 } * 10000 + p.getOrElse(1) { 0 } * 100 + p.getOrElse(2) { 0 }
+		return 200000 + p.getOrElse(0) { 0 } * 10000 + p.getOrElse(1) { 0 } * 100 + p.getOrElse(2) { 0 }
 	}
 
 	/**

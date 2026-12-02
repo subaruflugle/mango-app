@@ -1,4 +1,4 @@
-name: Build Mango APK
+name: Build Koma APK
 on:
   workflow_dispatch:
     inputs:
@@ -23,9 +23,9 @@ jobs:
           V="${{ inputs.version }}"
           if [ -z "$V" ]; then V="1.0.${{ github.run_number }}"; elif [[ "$V" != *.* ]]; then V="1.0.$V"; fi
           IFS=. read -r A B C <<< "$V"; C=${C:-0}
-          # 100000 + A*10000 + B*100 + C: above every code of the releases before the relaunch at 1.0.0,
+          # 200000 + A*10000 + B*100 + C: above every code of the Mango releases before the rename to Koma,
           # and the same formula the app uses to compare itself with the latest release
-          CODE=$((100000 + A*10000 + B*100 + C))
+          CODE=$((200000 + A*10000 + B*100 + C))
           echo "MANGO_VERSION_NAME=$V" >> "$GITHUB_ENV"
           echo "MANGO_VERSION_CODE=$CODE" >> "$GITHUB_ENV"
           echo "Building $V ($CODE)"
@@ -38,7 +38,7 @@ jobs:
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
             git add -A
-            git commit -q -m "Add Mango source tree as normal files"
+            git commit -q -m "Add source tree as normal files"
             git push origin HEAD:main
           fi
       - name: Apply source patch (one time)
@@ -52,7 +52,7 @@ jobs:
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
             git add -A
-            git commit -q -m "Mango branding, README, NOTICE, remove adult-content settings"
+            git commit -q -m "Branding, README, NOTICE, remove adult-content settings"
             git push origin HEAD:main
           fi
       - name: Bundle the latest sources index
@@ -82,16 +82,16 @@ jobs:
       - name: Verify APK
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$APK" Mango.apk
-          ls -la Mango.apk
-          $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging Mango.apk | grep -E "^package|application-label:|application-icon-640|launchable-activity"
-          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs Mango.apk | head -3
+          cp "$APK" Koma.apk
+          ls -la Koma.apk
+          $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging Koma.apk | grep -E "^package|application-label:|application-icon-640|launchable-activity"
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs Koma.apk | head -3
       - uses: actions/upload-artifact@v4
         with:
-          name: Mango-apk
-          path: Mango.apk
+          name: Koma-apk
+          path: Koma.apk
       - name: Publish release
         if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v${{ env.MANGO_VERSION_NAME }} Mango.apk --title "Mango ${{ env.MANGO_VERSION_NAME }}" --notes "Mango release build"
+        run: gh release create v${{ env.MANGO_VERSION_NAME }} Koma.apk --title "Koma ${{ env.MANGO_VERSION_NAME }}" --notes "Koma release build"

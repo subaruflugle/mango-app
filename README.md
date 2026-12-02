@@ -1,6 +1,6 @@
-# Mango
+# Koma
 
-Mango is a free and open-source manga reader for Android.
+Koma is a free and open-source manga reader for Android.
 
 ## Features
 
@@ -27,4 +27,4 @@ The APK is built by the GitHub Actions workflow in `.github/workflows/build.yml`
 
 ## License
 
-Mango is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Koma is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

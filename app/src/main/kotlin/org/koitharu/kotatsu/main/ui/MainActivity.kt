@@ -423,6 +423,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	 * Mango: Pro is read again from the account; then the app stops for an update to install, or for an ad blocker
 	 * (Pro users have no ads, so nothing to block).
 	 */
+	private var mangoSiteOpened = false
+
 	private fun runMangoChecks() {
 		startMangoSocial()
 		if (mangoMaintenanceWaiting) return
@@ -453,12 +455,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 			navigationDelegate.primaryFragment?.let { adjustAdBanner(it) }
 			val update = org.koitharu.kotatsu.account.MangoGuard.findUpdate(mangoHttpClient)
 			if (update != null) {
+				if (!mangoSiteOpened) {
+					mangoSiteOpened = true
+					runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://manga-koma.pages.dev/"))) }
+				}
 				showMangoBlocking(
 					title = getString(R.string.mango_update_title),
 					message = getString(R.string.mango_update_message, update.versionName),
 					button = getString(R.string.mango_update_download),
 				) {
-					runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://manga-mango.pages.dev/"))) }
+					runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://manga-koma.pages.dev/"))) }
 				}
 				return@launch
 			}

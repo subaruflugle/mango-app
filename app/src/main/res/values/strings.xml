@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Mango</string>
+    <string name="app_name" translatable="false">Koma</string>
     <string name="local_storage">Local storage</string>
     <string name="favourites">Favorites</string>
     <string name="history">History</string>
@@ -130,7 +130,7 @@
     <string name="enter_password">Enter password</string>
     <string name="wrong_password">Wrong password</string>
     <string name="protect_application">Protect the app</string>
-    <string name="protect_application_summary">Ask for password when starting Mango</string>
+    <string name="protect_application_summary">Ask for password when starting Koma</string>
     <string name="repeat_password">Repeat the password</string>
     <string name="passwords_mismatch">Mismatching passwords</string>
     <string name="about">About</string>
@@ -349,7 +349,7 @@
     <string name="import_completed_hint">You can delete the original file from storage to save space</string>
     <string name="import_will_start_soon">Import will start soon</string>
     <string name="feed">Feed</string>
-    <string name="manga_error_description_pattern">Error details:&lt;br&gt;&lt;tt&gt;%1$s&lt;/tt&gt;&lt;br&gt;&lt;br&gt;1. Try to &lt;a href="%2$s"&gt;open manga in a web browser&lt;/a&gt; to ensure it is available on its source&lt;br&gt;2. Make sure you are using the &lt;a href="kotatsu://about"&gt;latest version of Mango&lt;/a&gt;&lt;br&gt;3. If it is available, send an error report to the developers.</string>
+    <string name="manga_error_description_pattern">Error details:&lt;br&gt;&lt;tt&gt;%1$s&lt;/tt&gt;&lt;br&gt;&lt;br&gt;1. Try to &lt;a href="%2$s"&gt;open manga in a web browser&lt;/a&gt; to ensure it is available on its source&lt;br&gt;2. Make sure you are using the &lt;a href="kotatsu://about"&gt;latest version of Koma&lt;/a&gt;&lt;br&gt;3. If it is available, send an error report to the developers.</string>
     <string name="history_shortcuts">Show recent manga shortcuts</string>
     <string name="history_shortcuts_summary">Make recent manga available by long pressing on application icon</string>
     <string name="reader_control_ltr_summary">Do not adjust the page switching direction to the reader mode, e. g. pressing the right key always switches to the next page. This option affects only hardware input devices</string>
@@ -550,13 +550,13 @@
     <string name="community_delete">Delete everything about me</string>
     <string name="community_delete_summary">Erases your ratings and comments from the server, permanently</string>
     <string name="community_delete_confirm">This erases your ratings, removes your comments and deletes your identity. It cannot be undone.</string>
-    <string name="community_sponsor">Support Mango</string>
+    <string name="community_sponsor">Support Koma</string>
     <string name="community_intro_replay">Show introduction</string>
     <string name="community_intro_replay_summary">Walk through the community features again</string>
 
     <!-- Onboarding -->
     <string name="community_intro_title">Comments and ratings</string>
-    <string name="community_intro_body">Mango can now show comments and ratings from other readers, and use what everyone learns to put the sources that actually work at the top of your searches.\n\nThere is no account. No email, no password. Your device makes a random key and that is your whole identity — you can back it up and move it to a new phone.</string>
+    <string name="community_intro_body">Koma can now show comments and ratings from other readers, and use what everyone learns to put the sources that actually work at the top of your searches.\n\nThere is no account. No email, no password. Your device makes a random key and that is your whole identity — you can back it up and move it to a new phone.</string>
     <string name="community_recover">Restore</string>
     <string name="community_recover_title">Restore your account</string>
     <string name="community_recover_body">Paste the recovery key from your other device. You will find it there under Settings, Services, Community.
@@ -590,9 +590,9 @@ Optional — skip it and you appear as anon.</string>
     <string name="community_nickname_too_long">24 characters at most</string>
     <string name="community_nickname_blocked">&#8220;%s&#8221; isn\'t allowed in a nickname</string>
     <string name="community_sponsor_title">Where the money goes</string>
-    <string name="community_sponsor_body">Mango is free and has no ads. All donations go to the project.</string>
+    <string name="community_sponsor_body">Koma is free and has no ads. All donations go to the project.</string>
     <string name="community_sponsor_perk">As a little thank-you, donors get a small crown next to their name on comments.</string>
-    <string name="community_donation_reminder">Mango is free and has no ads. All donations go to the project, and as a little thank-you, donors get a small crown next to their name on comments.</string>
+    <string name="community_donation_reminder">Koma is free and has no ads. All donations go to the project, and as a little thank-you, donors get a small crown next to their name on comments.</string>
     <string name="community_supporter_author">%s, supporter</string>
     <string name="community_sponsor_reports">Reports are posted on the Discord.</string>
     <string name="community_sponsor_open">Become a sponsor</string>
@@ -789,7 +789,7 @@ Optional — skip it and you appear as anon.</string>
     <string name="show_pages_thumbs">Show pages thumbnails</string>
     <string name="show_pages_thumbs_summary">Enable the \"Pages\" tab on the details screen</string>
     <string name="error_no_data_received">No data was received from server</string>
-    <string name="unsupported_backup_message">Please select a proper Mango backup file</string>
+    <string name="unsupported_backup_message">Please select a proper Koma backup file</string>
     <string name="backup_file_incomplete">This backup file is incomplete. It was probably not fully saved or copied</string>
     <string name="list_ellipsize_pattern" translatable="false">(+%d)</string>
     <!-- Short hours format pattern -->
@@ -851,8 +851,8 @@ Optional — skip it and you appear as anon.</string>
     <string name="chapters_read">Chapters read</string>
     <string name="chapters_left">Chapters left</string>
     <string name="external_source">External/plugin</string>
-    <string name="plugin_incompatible">Incompatible plugin or internal error. Make sure you are using the latest version of the plugin and Mango</string>
-    <string name="plugin_incompatible_with_cause">Plugin error: %s\n Make sure you are using the latest version of the plugin and Mango</string>
+    <string name="plugin_incompatible">Incompatible plugin or internal error. Make sure you are using the latest version of the plugin and Koma</string>
+    <string name="plugin_incompatible_with_cause">Plugin error: %s\n Make sure you are using the latest version of the plugin and Koma</string>
     <string name="connection_ok">Connection is OK</string>
     <string name="invalid_proxy_configuration">Invalid proxy configuration</string>
     <string name="show_quick_filters">Show quick filters</string>
@@ -958,7 +958,7 @@ Optional — skip it and you appear as anon.</string>
     <string name="send_backups_telegram">Send backups in Telegram</string>
     <string name="test_connection">Test connection</string>
     <string name="telegram_chat_id_summary">Enter the chat ID where backups should be sent</string>
-    <string name="open_telegram_bot_summary">Press to open chat with Mango Backup Bot</string>
+    <string name="open_telegram_bot_summary">Press to open chat with Koma Backup Bot</string>
     <string name="clear_database">Clear database</string>
     <string name="clear_database_summary">Delete information about manga that is not used</string>
     <string name="enable_all_sources">Enable all manga sources</string>
@@ -988,10 +988,10 @@ Optional — skip it and you appear as anon.</string>
     <string name="search_disabled_sources">Search through disabled sources</string>
     <string name="error_details">Error details</string>
     <string name="error_disclaimer_manga">Try to open manga in a web browser to ensure it is available on its source.</string>
-    <string name="error_disclaimer_app_outdated">It looks like your version of Mango is out of date. Please install the latest version to get all available fixes.</string>
+    <string name="error_disclaimer_app_outdated">It looks like your version of Koma is out of date. Please install the latest version to get all available fixes.</string>
     <string name="error_disclaimer_report">You can submit a bug report to the developers. This will help us investigate and fix the issue.</string>
     <string name="link_to_manga_on_s">Link to manga on %s</string>
-    <string name="link_to_manga_in_app">Link to manga in Mango</string>
+    <string name="link_to_manga_in_app">Link to manga in Koma</string>
     <string name="clear_browser_data">Clear browser data</string>
     <string name="clear_browser_data_summary">Clear browser data such as cache and cookies. Warning: Authorization in manga sources may become invalid</string>
     <string name="no_write_permission_to_file">Does not have permission to write a file</string>
@@ -1038,7 +1038,7 @@ Optional — skip it and you appear as anon.</string>
     <string name="discord_token_hint">Paste your Discord Token here</string>
     <string name="discord_rpc_summary">Show your reading status on Discord</string>
     <string name="obtain">Obtain</string>
-    <string name="discord_rpc_description">Reading manga on Mango - a manga reader app</string>
+    <string name="discord_rpc_description">Reading manga on Koma - a manga reader app</string>
     <string name="reading_s">Reading %s</string>
     <string name="read_on_s">Read on %s</string>
     <string name="rpc_skip_nsfw_summary">Do not use RPC for adult content</string>
@@ -1248,8 +1248,8 @@ Optional — skip it and you appear as anon.</string>
 	<string name="sources_up_to_date">Manga sources are up to date</string>
 	<string name="sources_updated">Manga sources updated</string>
     <string name="about_attribution_title">Open source license</string>
-    <string name="about_attribution_text">Mango is based on Kotatsu-Redo, a fork of Kotatsu by Koitharu and contributors. Copyright (C) Koitharu and the Kotatsu and Kotatsu-Redo contributors. Licensed under the GNU General Public License v3.0 (see the LICENSE file in the source code). Source: github.com/subaruflugle/mango-app. This program comes with no warranty.</string>
-	<!-- Mango: external sources -->
+    <string name="about_attribution_text">Koma is based on Kotatsu-Redo, a fork of Kotatsu by Koitharu and contributors. Copyright (C) Koitharu and the Kotatsu and Kotatsu-Redo contributors. Licensed under the GNU General Public License v3.0 (see the LICENSE file in the source code). Source: github.com/subaruflugle/mango-app. This program comes with no warranty.</string>
+	<!-- Koma: external sources -->
 	<string name="external_sources">External sources</string>
 	<string name="external_sources_summary">Install Mihon / Tachiyomi extensions from repositories</string>
 	<string name="external_add_repo">Add repository</string>
@@ -1260,7 +1260,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="external_installed">Installed</string>
 	<string name="external_uninstall_confirm">Uninstall this extension?</string>
 	<string name="external_remove_repo_confirm">Remove this repository from the list?</string>
-	<string name="external_allow_install">Allow Mango to install apps, then press Install again</string>
+	<string name="external_allow_install">Allow Koma to install apps, then press Install again</string>
 	<string name="external_installed_sources">Installed</string>
 	<string name="external_installed_empty">No extensions installed yet. Open External sources, pick a language and install one</string>
 	<string name="external_all_extensions">All extensions</string>
@@ -1288,7 +1288,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_admin_username_hint">Username</string>
 	<string name="mango_admin_empty">No users found</string>
 	<string name="mango_admin_done">Saved</string>
-	<string name="mango_pro_title">Mango Pro</string>
+	<string name="mango_pro_title">Koma Pro</string>
 	<string name="mango_pro_summary">No ads anywhere in the app. To subscribe, message the admin on Telegram with your username; the admin turns Pro on for your account.</string>
 	<string name="mango_pro_monthly">Monthly</string>
 	<string name="mango_pro_yearly">Yearly</string>
@@ -1299,23 +1299,23 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_sign_out">Sign out</string>
 	<string name="mango_sign_out_confirm">Your progress is saved to your account first.</string>
 	<string name="mango_update_title">Update required</string>
-	<string name="mango_update_message">Mango %s is out. Install it to keep using the app.</string>
+	<string name="mango_update_message">Koma %s is out. Install it to keep using the app.</string>
 	<string name="mango_update_download">Download</string>
 	<string name="mango_adblock_title">Ad blocker detected</string>
-	<string name="mango_adblock_message">Mango is free thanks to ads. Turn off your ad blocker or ad-blocking Private DNS, then open the app again. Or get Pro to use Mango without ads.</string>
+	<string name="mango_adblock_message">Koma is free thanks to ads. Turn off your ad blocker or ad-blocking Private DNS, then open the app again. Or get Pro to use Koma without ads.</string>
 	<string name="mango_close">Close</string>
 	<string name="mango_retry">Try again</string>
 	<string name="mango_account">Account</string>
 	<string name="mango_support">Support</string>
 	<string name="mango_support_summary">Contact @MotgerNot on Telegram</string>
 	<string name="mango_about_app">About the app</string>
-	<string name="mango_about_app_text">Mango is a free manga, manhwa and manhua reader. Browse hundreds of sources, add more from extensions, download chapters to read offline and keep your progress saved in your account.</string>
+	<string name="mango_about_app_text">Koma is a free manga, manhwa and manhua reader. Browse hundreds of sources, add more from extensions, download chapters to read offline and keep your progress saved in your account.</string>
 	<string name="mango_creator">License</string>
 	<string name="mango_creator_text">This app was created by مـــــــتـــــــغـــــــيـــــر, the original maker of the app. Tap to join his WhatsApp channel.</string>
 	<string name="mango_share">Share the app</string>
-	<string name="mango_share_summary">Send Mango to your friends</string>
-	<string name="mango_share_subject">Mango, a manga reader</string>
-	<string name="mango_share_text">📚 Mango: read manga, manhwa and manhua for free!\n\n✨ Hundreds of sources in one app\n⬇️ Download chapters and read offline\n💬 Comments and ratings from other readers\n☁️ Your progress saved in your account\n\nDownload the latest version:\n%1$s</string>
+	<string name="mango_share_summary">Send Koma to your friends</string>
+	<string name="mango_share_subject">Koma, a manga reader</string>
+	<string name="mango_share_text">📚 Koma: read manga, manhwa and manhua for free!\n\n✨ Hundreds of sources in one app\n⬇️ Download chapters and read offline\n💬 Comments and ratings from other readers\n☁️ Your progress saved in your account\n\nDownload the latest version:\n%1$s</string>
 	<string name="mango_community">Community</string>
 	<string name="mango_group_create">New group</string>
 	<string name="mango_group_create_action">Create</string>
@@ -1333,11 +1333,11 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_chat_send">Send</string>
 	<string name="mango_chat_empty">No messages yet. Say hi!</string>
 	<string name="mango_chat_delete_message">Delete this message?</string>
-	<string name="mango_assistant">Mango Assistant</string>
+	<string name="mango_assistant">Koma Assistant</string>
 	<string name="mango_assistant_summary">Ask about manga and manhwa: recommendations, stories, characters</string>
 	<string name="mango_assistant_meta">AI</string>
 	<string name="mango_assistant_hint">Ask anything about manga…</string>
-	<string name="mango_assistant_greeting">Hi! I am Mango Assistant. Tell me what you like and I will recommend manga and manhwa, or ask me about any title.</string>
+	<string name="mango_assistant_greeting">Hi! I am Koma Assistant. Tell me what you like and I will recommend manga and manhwa, or ask me about any title.</string>
 	<string name="mango_color_pick">App colour</string>
 	<string name="mango_color_pick_summary">Pick the colour you like</string>
 	<string name="mango_color_unsupported">Custom colours need Android 12 or newer</string>
@@ -1420,5 +1420,5 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_top_rated_empty">No ratings yet. Rate a manga from its page.</string>
 	<string name="mango_top_rated_votes">%d votes</string>
 	<string name="mango_website">Our website</string>
-	<string name="mango_website_summary">The official Mango website: download the latest version, see the features and screenshots. manga-mango.pages.dev</string>
+	<string name="mango_website_summary">The official Koma website: download the latest version, see the features and screenshots. manga-mango.pages.dev</string>
 </resources>

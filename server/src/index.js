@@ -14,7 +14,7 @@ export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
 		if (!url.pathname.startsWith("/api/")) {
-			return new Response("Mango", { status: 200 });
+			return new Response("Koma", { status: 200 });
 		}
 		const stub = env.STORE.get(env.STORE.idFromName("main"));
 		return stub.fetch(request);
@@ -43,7 +43,16 @@ export class Store extends DurableObject {
 		if (pathname === "/api/register" && m === "POST") return this.register(await body(request));
 		if (pathname === "/api/login" && m === "POST") return this.login(await body(request));
 		if (pathname === "/api/badges" && m === "POST") return this.badges(await body(request));
-		if (pathname === "/api/status" && m === "GET") return json((await this.s.get("maintenance")) || { maintenance: false });
+		if (pathname === "/api/status" && m === "GET") {
+			// copies from before the rename do not send this header: they stop and are pointed to the new app
+			if (request.headers.get("X-Koma") !== "1") {
+				return json({
+					maintenance: true,
+					message: "تم تغيير اسم التطبيق إلى Koma. حمّل النسخة الجديدة من الموقع: manga-koma.pages.dev ثم احذف النسخة القديمة.",
+				});
+			}
+			return json((await this.s.get("maintenance")) || { maintenance: false });
+		}
 		const session = await this.session(request);
 		if (pathname === "/api/me" && m === "GET") return json({ user: await this.view(session.u) });
 		if (pathname === "/api/logout" && m === "POST") {
@@ -812,7 +821,7 @@ export class Store extends DurableObject {
 
 const AI_MODEL = "gemini-3.8-flash";
 const AI_PROMPT =
-	"You are Mango Assistant, the helper inside the Mango manga reader app. You help with manga, manhwa, manhua and webtoons: " +
+	"You are Koma Assistant, the helper inside the Koma manga reader app. You help with manga, manhwa, manhua and webtoons: " +
 	"recommendations based on taste, summaries without spoilers unless asked, characters, genres, reading order, similar titles, " +
 	"and how to use the app. Answer in the language the user writes in; Arabic users often write in Egyptian Arabic, so reply " +
 	"naturally in Arabic. Keep answers clear and reasonably short. Never produce sexual or adult content, and do not recommend " +

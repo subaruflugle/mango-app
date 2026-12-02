@@ -86,7 +86,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		}
 
 		"mango_share" -> {
-			val text = getString(R.string.mango_share_text, "https://manga-mango.pages.dev/")
+			val text = getString(R.string.mango_share_text, "https://manga-koma.pages.dev/")
 			val send = android.content.Intent(android.content.Intent.ACTION_SEND)
 				.setType("text/plain")
 				.putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.mango_share_subject))
