@@ -133,6 +133,8 @@ class CaptchaAutoResolveCoordinator @Inject constructor(
 
 	/** Resolves [exception] only when automatic solving is enabled for its source. */
 	suspend fun resolveIfEnabled(exception: CloudFlareProtectedException): Boolean {
+		// Mango: no automatic solving; the person solves the page and presses Done
+		if (MANGO_MANUAL_ONLY) return false
 		if (SourceSettings(context, exception.source).isCaptchaAutoResolveDisabled) return false
 		val now = System.currentTimeMillis()
 		val lastSuccess = recentSuccessAt[exception.source]
@@ -152,6 +154,7 @@ class CaptchaAutoResolveCoordinator @Inject constructor(
 
 	/** Joins the current global session or atomically creates the only allowed solver session. */
 	suspend fun resolve(source: MangaSource, exception: CloudFlareProtectedException): Boolean {
+		if (MANGO_MANUAL_ONLY) return false
 		if (source == UnknownMangaSource) return false
 		val claim = stateMutex.withLock {
 			activeSession?.let { return@withLock SessionClaim(it, isOwner = false) }
@@ -269,6 +272,7 @@ class CaptchaAutoResolveCoordinator @Inject constructor(
 	)
 
 	private companion object {
+		const val MANGO_MANUAL_ONLY = true
 		const val TAG = "CaptchaCoordinator"
 		const val RECENT_SUCCESS_COOLDOWN_MS = 30_000L
 		const val RECENT_FAILURE_COOLDOWN_MS = 3 * 60_000L

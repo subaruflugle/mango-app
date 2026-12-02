@@ -299,7 +299,8 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 			// a page that never showed one is left open for the person to finish and tap "Done".
 			val clearanceNow = intent.dataString?.let { CloudFlareHelper.getClearanceCookie(cookieJar, it) }
 			val solvedSomething = sawChallenge || (clearanceNow != null && clearanceNow != clearanceAtLaunch)
-			if (!isAutoResolve && challengeState == CF_STATE_OK && !solvedSomething) {
+			if (!isHiddenPresentation) {
+				// Mango: the page stays open until the person presses Done
 				if (!doneHintShown && System.currentTimeMillis() - startedAt > DONE_HINT_DELAY_MS) {
 					doneHintShown = true
 					Snackbar.make(viewBinding.webView, R.string.mango_captcha_done_hint, Snackbar.LENGTH_INDEFINITE)
@@ -389,6 +390,14 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 			// Persist the final cookie state before the Activity destroys the WebView and before the
 			// parser retries its OkHttp request.
 			CookieManager.getInstance().flush()
+			if (!isHiddenPresentation) {
+				android.widget.Toast.makeText(
+					this@CloudFlareActivity,
+					R.string.mango_captcha_verified,
+					android.widget.Toast.LENGTH_SHORT,
+				).show()
+				delay(800)
+			}
 			val source = intent?.getStringExtra(AppRouter.KEY_SOURCE)
 			if (source != null) {
 				runCatchingCancellable {
