@@ -78,6 +78,8 @@ h2 { font-size: clamp(26px, 5vw, 36px); text-align: center; margin: 0 0 8px; tex
 .feat p { margin: 0; color: var(--dim); font-size: 15px; }
 .about { max-width: 62ch; margin: 0 auto; text-align: center; color: #d6d6d6; font-size: 17px; text-wrap: pretty; }
 .cta { text-align: center; display: grid; justify-items: center; gap: 14px; }
+.ad { display: flex; justify-content: center; align-items: center; margin: 28px auto; min-height: 50px; max-width: 100%; overflow: hidden; direction: ltr; }
+.ad small { display: block; text-align: center; color: var(--dim); font-size: 11px; }
 footer { text-align: center; color: var(--dim); font-size: 14px; padding-block: 36px 48px; border-top: 1px solid var(--line); }
 footer a { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .logo { animation: none; } .slide { transition: none; } html { scroll-behavior: auto; } }
@@ -106,11 +108,15 @@ footer a { color: var(--fg); }
     <div class="ctrl"><button id="prev" aria-label="السابق">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="التالي">›</button></div>
   </section>
 
+  <div class="ad" data-ad="banner"></div>
+
   <section>
     <h2>عن Mango</h2>
     <p class="about">Mango تطبيق لقراءة المانجا والمانهوا على أندرويد. بتدور وتقرا من مئات المصادر في مكان واحد، وتضيف مصادر خارجية بنفسك، وتحمّل الفصول وتقراها من غير نت. وفيه مجتمع جواه تتناقش وتقيّم وتتابع قرّاء تانيين، ومساعد ذكي يرشّحلك أعمال ويجاوب على أسئلتك.</p>
     <div class="grid" id="features"></div>
   </section>
+
+  <div class="ad" data-ad="banner"></div>
 
   <section class="cta">
     <h2>جاهز تبدأ القراءة؟</h2>
@@ -121,7 +127,9 @@ footer a { color: var(--fg); }
     <p class="note">لو أندرويد سأل عن مصدر غير معروف، اسمح بالتثبيت من المتصفح.</p>
   </section>
 
-  <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام</footer>
+  <div class="ad" id="nativeAd"></div>
+
+  <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/888ada8c417ed0a35af26d429aafca34" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
 </main>
 
 <script>
@@ -210,6 +218,35 @@ footer a { color: var(--fg); }
     if (!still) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* Ads: each banner lives in its own iframe so the ad scripts cannot clash; the size follows the screen. */
+(function () {
+  var units = {
+    "320x50": ["25d03cc793a90620da8418afed52ce8f", 320, 50],
+    "300x250": ["db1a72bfb30395ec99ebf89817daf05f", 300, 250],
+    "728x90": ["406c7a5b0a1f970dc0f93fcb0c9e945c", 728, 90]
+  };
+  function banner(el, u) {
+    var f = document.createElement("iframe");
+    f.width = u[1]; f.height = u[2]; f.scrolling = "no"; f.frameBorder = "0";
+    f.style.border = "0"; f.style.maxWidth = "100%"; f.loading = "lazy";
+    f.srcdoc = '<body style="margin:0"><script>atOptions={key:"' + u[0] + '",format:"iframe",height:' + u[2] + ',width:' + u[1] + ',params:{}};<\/script>' +
+      '<script src="https://bauval.org/22/' + u[0] + '"><\/script></body>';
+    el.appendChild(f);
+  }
+  var wide = window.innerWidth >= 768;
+  var slots = document.querySelectorAll('[data-ad="banner"]');
+  slots.forEach(function (el, i) {
+    banner(el, i === 0 ? (wide ? units["728x90"] : units["300x250"]) : (wide ? units["728x90"] : units["320x50"]));
+  });
+  var n = document.getElementById("nativeAd");
+  if (n) {
+    var c = document.createElement("div"); c.id = "container-56b474008cdfc37607325f47d798671e"; n.appendChild(c);
+    var sc = document.createElement("script"); sc.async = true; sc.setAttribute("data-cfasync", "false");
+    sc.src = "https://bauval.org/21/56b474008cdfc37607325f47d798671e"; n.appendChild(sc);
+  }
 })();
 </script>
 </body>
