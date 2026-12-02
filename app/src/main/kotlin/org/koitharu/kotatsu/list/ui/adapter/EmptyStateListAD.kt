@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.list.ui.adapter
 
 import androidx.core.view.isVisible
 import com.hannesdorfmann.adapterdelegates4.dsl.adapterDelegateViewBinding
+import org.koitharu.kotatsu.core.ui.space.SpaceDrawable
 import org.koitharu.kotatsu.core.util.ext.setTextAndVisible
 import org.koitharu.kotatsu.databinding.ItemEmptyStateBinding
 import org.koitharu.kotatsu.list.ui.model.EmptyState
@@ -23,7 +24,14 @@ fun emptyStateListAD(
 			binding.icon.disposeImage()
 		} else {
 			binding.icon.isVisible = true
-			binding.icon.setImageAsync(item.icon)
+			val space = SpaceDrawable.forIcon(item.icon)
+			if (space != null) {
+				binding.icon.disposeImage()
+				binding.icon.setImageDrawable(space)
+				space.start()
+			} else {
+				binding.icon.setImageAsync(item.icon)
+			}
 		}
 		binding.textPrimary.setText(item.textPrimary)
 		binding.textSecondary.setTextAndVisible(item.textSecondary)
