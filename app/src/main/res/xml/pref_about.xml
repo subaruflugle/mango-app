@@ -5,6 +5,13 @@
 	android:title="@string/about">
 
 	<Preference
+		android:key="mango_website"
+		android:icon="@drawable/ic_web"
+		android:persistent="false"
+		android:summary="@string/mango_website_summary"
+		android:title="@string/mango_website" />
+
+	<Preference
 		android:icon="@drawable/ic_info_outline"
 		android:key="app_version"
 		android:persistent="false"

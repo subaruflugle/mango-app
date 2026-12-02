@@ -21,6 +21,8 @@ class NetworkHelper(
 
 	val cookieJar = AndroidCookieJar()
 
+	private val solvedAgents = context.getSharedPreferences("mango_cf_agents", Context.MODE_PRIVATE)
+
 	/**
 	 * Laid out like Mihon's: the uncaught-exception and user-agent interceptors first, Cloudflare last, since
 	 * newer extensions check for them by name before they make any request.
@@ -36,7 +38,7 @@ class NetworkHelper(
 		val mango = interceptors().toList()
 		interceptors().clear()
 		addInterceptor(UncaughtExceptionInterceptor())
-		addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+		addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider) { host -> solvedAgents.getString(host, null) })
 		mango.filterNot { it.javaClass.simpleName in REPLACED }.forEach(::addInterceptor)
 		addInterceptor(CloudflareInterceptor())
 		networkInterceptors().removeAll { it.javaClass.simpleName in NOT_ALLOWED }

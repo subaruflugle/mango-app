@@ -464,7 +464,10 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 	 * engine is left exactly as it is.
 	 */
 	private fun alignUserAgentWithEngine(repository: ParserMangaRepository?) {
-		if (repository == null) return
+		if (repository == null) {
+			alignExtensionUserAgent()
+			return
+		}
 		val engineUserAgent = runCatching { WebSettings.getDefaultUserAgent(this) }.getOrNull()
 		if (engineUserAgent.isNullOrEmpty() || ANDROID_UA_TOKEN !in engineUserAgent) return
 		val currentUserAgent = viewBinding.webView.settings.userAgentString
@@ -480,6 +483,19 @@ open class CloudFlareActivity : BaseBrowserActivity(), CloudFlareCallback {
 		}.onFailure {
 			it.printStackTraceDebug()
 		}
+	}
+
+	/** Mihon / Tachiyomi sources: same fix, remembered per host for the extension's own HTTP client. */
+	private fun alignExtensionUserAgent() {
+		val host = intent?.dataString?.toHttpUrlOrNull()?.host ?: return
+		val engineUserAgent = runCatching { WebSettings.getDefaultUserAgent(this) }.getOrNull()
+		if (engineUserAgent.isNullOrEmpty() || ANDROID_UA_TOKEN !in engineUserAgent) return
+		val prefs = getSharedPreferences("mango_cf_agents", MODE_PRIVATE)
+		val current = viewBinding.webView.settings.userAgentString
+		if (current.isNullOrEmpty() || ANDROID_UA_TOKEN !in current || current != engineUserAgent) {
+			viewBinding.webView.settings.userAgentString = engineUserAgent
+		}
+		prefs.edit().putString(host, engineUserAgent).apply()
 	}
 
 	private fun shouldUseInterception(source: MangaSource, repository: ParserMangaRepository?): Boolean {

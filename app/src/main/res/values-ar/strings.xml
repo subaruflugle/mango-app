@@ -1401,4 +1401,6 @@
 	<string name="mango_top_rated_sort">ترتيب حسب عدد الأصوات / حسب التقييم</string>
 	<string name="mango_top_rated_empty">لا توجد تقييمات بعد. قيّم أي مانجا من صفحتها.</string>
 	<string name="mango_top_rated_votes">%d صوت</string>
+	<string name="mango_website">موقعنا</string>
+	<string name="mango_website_summary">الموقع الرسمي لتطبيق مانجو: حمّل أحدث نسخة من التطبيق وشوف المميزات والصور. manga-mango.pages.dev</string>
 </resources>
