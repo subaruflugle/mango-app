@@ -86,9 +86,20 @@ h2 { font-size: clamp(26px, 5vw, 36px); text-align: center; margin: 0 0 8px; tex
 #wait p { margin: 0; color: var(--dim); font-size: 14px; }
 #wait button { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 999px; padding: 8px 22px; font: inherit; cursor: pointer; }
 .solar { position: relative; width: min(300px, 80vw); aspect-ratio: 1; direction: ltr; }
-.solar .sun { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle, #fff, #ddd 60%, #888); box-shadow: 0 0 30px 8px #fff8; }
-.solar .orbit { position: absolute; left: 50%; top: 50%; border: 1px solid #ffffff22; border-radius: 50%; animation: spin linear infinite; }
-.solar .orbit i { position: absolute; top: -4px; left: 50%; border-radius: 50%; background: #fff; transform: translateX(-50%); }
+.solar .sun { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff6c0 0%, #ffd23c 35%, #ff9d0a 70%, #e8590c 100%); box-shadow: 0 0 22px 6px #ffb02ecc, 0 0 60px 18px #ff7a0055, 0 0 110px 36px #ff5a0022; animation: sunpulse 3s ease-in-out infinite; }
+@keyframes sunpulse { 50% { box-shadow: 0 0 28px 9px #ffb02ee6, 0 0 74px 24px #ff7a0066, 0 0 130px 44px #ff5a0030; } }
+.solar .orbit { position: absolute; left: 50%; top: 50%; border: 1px solid #ffffff1c; border-radius: 50%; animation: spin linear infinite; }
+.solar .orbit i { position: absolute; top: 0; left: 50%; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: inset -2px -2px 3px #0009, 0 0 4px #fff2; }
+.solar .orbit i.merc { background: radial-gradient(circle at 35% 30%, #d6d1cb, #8c8782 60%, #55514d); }
+.solar .orbit i.venus { background: radial-gradient(circle at 35% 30%, #fbe3b0, #d9a860 60%, #8f6a2e); }
+.solar .orbit i.earth { background: radial-gradient(circle at 35% 30%, #9be0ff, #2b7bd6 45%, #1d8a4a 62%, #0d3d6e); }
+.solar .orbit i.mars { background: radial-gradient(circle at 35% 30%, #ffb08a, #d4552b 60%, #7a2410); }
+.solar .orbit i.jup { background: repeating-linear-gradient(8deg, #e8c9a0 0 2px, #b9764a 2px 4px, #f0dcc0 4px 6px, #a35d38 6px 8px); }
+.solar .orbit i.sat { background: radial-gradient(circle at 35% 30%, #f6e4b3, #d1b06a 60%, #8a6f35); overflow: visible; }
+.solar .orbit i.sat::after { content: ""; position: absolute; left: 50%; top: 50%; width: 230%; height: 70%; border: 2px solid #e6cf9aaa; border-radius: 50%; transform: translate(-50%, -50%) rotate(-18deg); box-shadow: 0 0 3px #0008; }
+.solar .orbit i.ura { background: radial-gradient(circle at 35% 30%, #d9fbff, #6fd3df 60%, #2f8a96); }
+.solar .orbit i.nep { background: radial-gradient(circle at 35% 30%, #9db8ff, #3558d6 60%, #17267a); }
+.solar .orbit i.earth::after { content: ""; position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #ddd; left: 50%; top: 50%; margin: -1.5px; transform: translate(9px, -4px); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .bar { width: min(300px, 80vw); height: 4px; background: #222; border-radius: 4px; overflow: hidden; }
 .bar b { display: block; height: 100%; width: 0; background: #fff; }
@@ -277,12 +288,12 @@ footer a { color: var(--fg); }
   var AD = "https://araplhn.org/4/888ada8c417ed0a35af26d429aafca34";
   var wait = document.getElementById("wait"), secs = document.getElementById("secs"),
       bar = document.getElementById("bar"), solar = document.getElementById("solar");
-  var sizes = [60, 92, 124, 156, 188, 220, 252, 284], dots = [5, 6, 8, 7, 14, 12, 10, 9], speeds = [4, 7, 11, 16, 26, 34, 46, 58];
+  var sizes = [60, 92, 124, 156, 188, 220, 252, 284], dots = [5, 8, 9, 7, 17, 15, 11, 11], kinds = ["merc", "venus", "earth", "mars", "jup", "sat", "ura", "nep"], speeds = [4, 7, 11, 16, 26, 34, 46, 58];
   sizes.forEach(function (d, i) {
     var o = document.createElement("div"); o.className = "orbit";
     var pct = d / 300 * 100;
     o.style.cssText = "width:" + pct + "%;height:" + pct + "%;margin:-" + pct / 2 + "% 0 0 -" + pct / 2 + "%;animation-duration:" + speeds[i] + "s";
-    var p = document.createElement("i"); p.style.width = p.style.height = dots[i] + "px"; o.appendChild(p); solar.appendChild(o);
+    var p = document.createElement("i"); p.className = kinds[i]; p.style.width = p.style.height = dots[i] + "px"; o.appendChild(p); solar.appendChild(o);
   });
   var timer = null, adLoaded = false;
   function stop() { clearInterval(timer); timer = null; wait.classList.remove("on"); }
