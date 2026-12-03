@@ -1,0 +1,22 @@
+name: Check sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Kotatsu-Redo/kotatsu-parsers-redo
+          ref: master
+          path: parsers
+      - run: pip install requests
+      - run: python3 tools/check_sources.py parsers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sources-report
+          path: out/report.json
