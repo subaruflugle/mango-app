@@ -168,6 +168,8 @@ footer a { color: var(--fg); }
     <button id="cancel" type="button">إلغاء</button>
   </div>
 
+  <div class="ad" id="tallAd"></div>
+
   <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/65d2cb377a9362a673d973b11c5e0635" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
 </main>
 
@@ -275,6 +277,14 @@ footer a { color: var(--fg); }
       '<script src="https://bauval.org/22/' + u[0] + '"><\/script></body>';
     el.appendChild(f);
   });
+  var tall = document.getElementById("tallAd");
+  if (tall) {
+    var t = document.createElement("iframe");
+    t.width = 160; t.height = 600; t.scrolling = "no"; t.frameBorder = "0"; t.style.border = "0"; t.loading = "lazy";
+    t.srcdoc = '<body style="margin:0"><script>atOptions={key:"0e6f6911c6098dc419c8c1f11d2077db",format:"iframe",height:600,width:160,params:{}};<\/script>' +
+      '<script src="https://bauval.org/22/0e6f6911c6098dc419c8c1f11d2077db"><\/script></body>';
+    tall.appendChild(t);
+  }
 })();
 </script>
 <script>
