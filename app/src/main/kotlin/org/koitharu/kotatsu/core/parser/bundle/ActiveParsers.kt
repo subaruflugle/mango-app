@@ -140,7 +140,7 @@ object ActiveParsers {
 				val version = hiddenSourcesVersion
 				workingCache?.let { (v, set) -> if (v == version) return set }
 				val set = Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) {
-					it.isBroken || it.name in SourcesIndexSync.brokenNames || it.name in SourcesHealthCheck.deadNames
+					it.isBroken || it.name in SourcesIndexSync.brokenNames || it.name in SourcesHealthCheck.deadNames || it.name in RemovedSources.names
 				})
 				workingCache = version to set
 				return set
