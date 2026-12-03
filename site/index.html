@@ -63,9 +63,9 @@ h1 { font-family: var(--font-latin); font-size: clamp(44px, 9vw, 76px); letter-s
 /* gallery */
 h2 { font-size: clamp(26px, 5vw, 36px); text-align: center; margin: 0 0 8px; text-wrap: balance; }
 .sub { text-align: center; color: var(--dim); margin: 0 0 28px; }
-.stage { position: relative; overflow: hidden; width: 100%; height: min(640px, 150vw); perspective: 1400px; direction: ltr; touch-action: pan-y; user-select: none; }
+.stage { position: relative; overflow: hidden; width: 100%; height: min(690px, 160vw); perspective: 1400px; direction: ltr; touch-action: pan-y; user-select: none; }
 .slide {
-  position: absolute; top: 0; left: 50%; width: min(300px, 62vw); aspect-ratio: 480 / 993; margin-left: calc(min(300px, 62vw) / -2);
+  position: absolute; top: 0; left: 50%; width: min(300px, 62vw); aspect-ratio: 480 / 1040; margin-left: calc(min(300px, 62vw) / -2);
   border-radius: 28px; border: 6px solid #1c1c1c; background: #000; overflow: hidden; cursor: pointer;
   transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .8s, filter .8s; will-change: transform;
   box-shadow: 0 20px 60px #000, 0 0 0 1px #ffffff26;
@@ -174,17 +174,19 @@ footer a { color: var(--fg); }
     ["favourites", "المفضلة في مكان واحد"],
     ["explore", "استكشف ترشيحات على ذوقك"],
     ["sources", "مئات المصادر وتضيف الخارجية"],
+    ["external", "إضافات مصادر خارجية بضغطة"],
     ["community", "المجتمع والرسائل والأكثر تقييمًا"],
     ["reader", "قراءة ويبتون بتمرير سلس"],
     ["menu", "أوضاع قراءة وتحكم كامل"],
-    ["save", "حمّل فصول واقراها بدون نت"],
-    ["appearance", "ألوان وتأثيرات متحركة على مزاجك"]
+    ["appearance", "ألوان وتأثيرات متحركة على مزاجك"],
+    ["account", "حسابك وتقدمك محفوظين"],
+    ["about", "Koma بالعربي بالكامل"]
   ];
   var stage = document.getElementById("stage"), cap = document.getElementById("cap"), dots = document.getElementById("dots");
   var slides = [], cur = 0, timer = null;
   shots.forEach(function (s, i) {
     var d = document.createElement("div"); d.className = "slide";
-    var im = new Image(); im.src = "img/" + s[0] + ".jpg"; im.alt = s[1]; im.width = 480; im.height = 993; im.draggable = false;
+    var im = new Image(); im.src = "img/" + s[0] + ".jpg"; im.alt = s[1]; im.width = 480; im.height = 1040; im.draggable = false;
     d.appendChild(im); d.addEventListener("click", function () { go(i, true); }); stage.appendChild(d); slides.push(d);
     var dot = document.createElement("i"); dot.addEventListener("click", function () { go(i, true); }); dots.appendChild(dot);
   });
