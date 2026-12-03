@@ -10,53 +10,14 @@ const CHUNK = 100 * 1024;
 const MAX_PROGRESS = 8 * 1024 * 1024;
 const ADMIN = "admin";
 
-const CORS = {
-	"Access-Control-Allow-Origin": "*",
-	"Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-	"Access-Control-Allow-Headers": "Authorization, Content-Type, X-Koma",
-	"Access-Control-Max-Age": "86400",
-};
-const MDX_UA = "Koma/1.0 (+https://manga-koma.pages.dev)";
-const IMG_HOSTS = /^(uploads\.mangadex\.org|[a-z0-9.-]+\.mangadex\.network|[a-z0-9-]+\.mangadex\.network)$/;
-
-function withCors(res) {
-	const h = new Headers(res.headers);
-	for (const k in CORS) h.set(k, CORS[k]);
-	return new Response(res.body, { status: res.status, headers: h });
-}
-
-async function proxyMdx(url) {
-	const path = url.pathname.slice("/mdx".length) || "/";
-	const res = await fetch("https://api.mangadex.org" + path + url.search, { headers: { "User-Agent": MDX_UA, Accept: "application/json" } });
-	return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
-}
-
-async function proxyImg(url) {
-	let target;
-	try { target = new URL(url.searchParams.get("u") || ""); } catch (e) { return new Response("bad url", { status: 400 }); }
-	if (target.protocol !== "https:" || !IMG_HOSTS.test(target.hostname)) return new Response("forbidden", { status: 403 });
-	const res = await fetch(target.toString(), { headers: { "User-Agent": MDX_UA }, cf: { cacheTtl: 86400, cacheEverything: true } });
-	const h = new Headers();
-	h.set("Content-Type", res.headers.get("Content-Type") || "image/jpeg");
-	h.set("Cache-Control", "public, max-age=86400");
-	return new Response(res.body, { status: res.status, headers: h });
-}
-
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
-		if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-		try {
-			if (request.method === "GET" && url.pathname.startsWith("/mdx/")) return withCors(await proxyMdx(url));
-			if (request.method === "GET" && url.pathname === "/img") return withCors(await proxyImg(url));
-		} catch (e) {
-			return withCors(new Response("upstream error", { status: 502 }));
-		}
 		if (!url.pathname.startsWith("/api/")) {
-			return withCors(new Response("Koma", { status: 200 }));
+			return new Response("Koma", { status: 200 });
 		}
 		const stub = env.STORE.get(env.STORE.idFromName("main"));
-		return withCors(await stub.fetch(request));
+		return stub.fetch(request);
 	},
 };
 
