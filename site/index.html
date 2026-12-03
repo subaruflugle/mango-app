@@ -142,15 +142,11 @@ footer a { color: var(--fg); }
     <div class="ctrl"><button id="prev" aria-label="السابق">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="التالي">›</button></div>
   </section>
 
-  <div class="ad" data-ad="banner"></div>
-
   <section>
     <h2>عن Koma</h2>
     <p class="about">Koma تطبيق لقراءة المانجا والمانهوا على أندرويد. بتدور وتقرا من مئات المصادر في مكان واحد، وتضيف مصادر خارجية بنفسك، وتحمّل الفصول وتقراها من غير نت. وفيه مجتمع جواه تتناقش وتقيّم وتتابع قرّاء تانيين، ومساعد ذكي يرشّحلك أعمال ويجاوب على أسئلتك.</p>
     <div class="grid" id="features"></div>
   </section>
-
-  <div class="ad" data-ad="banner"></div>
 
   <section class="cta">
     <h2>جاهز تبدأ القراءة؟</h2>
@@ -161,18 +157,14 @@ footer a { color: var(--fg); }
     <p class="note">لو أندرويد سأل عن مصدر غير معروف، اسمح بالتثبيت من المتصفح.</p>
   </section>
 
-  <div class="ad" id="nativeAd"></div>
-
   <div id="wait" role="dialog" aria-live="polite" aria-label="التحميل هيبدأ بعد شوية">
     <h2>التحميل هيبدأ بعد <span id="secs">30</span> ثانية</h2>
     <div class="solar" id="solar"><div class="sun"></div></div>
     <div class="bar"><b id="bar"></b></div>
-    <div class="ad" id="waitAd"></div>
-    <p>دعمك بالإعلانات هو اللي بيخلّي التطبيق مجاني ❤</p>
     <button id="cancel" type="button">إلغاء</button>
   </div>
 
-  <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/888ada8c417ed0a35af26d429aafca34" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
+  <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام</footer>
 </main>
 
 <script>
@@ -264,39 +256,9 @@ footer a { color: var(--fg); }
 })();
 </script>
 <script>
-/* Ads: each banner lives in its own iframe so the ad scripts cannot clash; the size follows the screen. */
-(function () {
-  var units = {
-    "320x50": ["25d03cc793a90620da8418afed52ce8f", 320, 50],
-    "300x250": ["db1a72bfb30395ec99ebf89817daf05f", 300, 250],
-    "728x90": ["406c7a5b0a1f970dc0f93fcb0c9e945c", 728, 90]
-  };
-  function banner(el, u) {
-    var f = document.createElement("iframe");
-    f.width = u[1]; f.height = u[2]; f.scrolling = "no"; f.frameBorder = "0";
-    f.style.border = "0"; f.style.maxWidth = "100%"; f.loading = "lazy";
-    f.srcdoc = '<body style="margin:0"><script>atOptions={key:"' + u[0] + '",format:"iframe",height:' + u[2] + ',width:' + u[1] + ',params:{}};<\/script>' +
-      '<script src="https://bauval.org/22/' + u[0] + '"><\/script></body>';
-    el.appendChild(f);
-  }
-  var wide = window.innerWidth >= 768;
-  var slots = document.querySelectorAll('[data-ad="banner"]');
-  slots.forEach(function (el, i) {
-    banner(el, i === 0 ? (wide ? units["728x90"] : units["300x250"]) : (wide ? units["728x90"] : units["320x50"]));
-  });
-  var n = document.getElementById("nativeAd");
-  if (n) {
-    var c = document.createElement("div"); c.id = "container-56b474008cdfc37607325f47d798671e"; n.appendChild(c);
-    var sc = document.createElement("script"); sc.async = true; sc.setAttribute("data-cfasync", "false");
-    sc.src = "https://bauval.org/21/56b474008cdfc37607325f47d798671e"; n.appendChild(sc);
-  }
-})();
-</script>
-<script>
-/* Download: an ad opens, then a 30 second solar-system countdown, then the file starts. */
+/* Download: a 30 second solar-system countdown, then the file starts. */
 (function () {
   var APK = "https://github.com/subaruflugle/mango-app/releases/latest/download/Koma.apk";
-  var AD = "https://araplhn.org/4/888ada8c417ed0a35af26d429aafca34";
   var wait = document.getElementById("wait"), secs = document.getElementById("secs"),
       bar = document.getElementById("bar"), solar = document.getElementById("solar");
   var sizes = [60, 92, 124, 156, 188, 220, 252, 284], dots = [5, 8, 9, 7, 17, 15, 11, 11], kinds = ["merc", "venus", "earth", "mars", "jup", "sat", "ura", "nep"], speeds = [4, 7, 11, 16, 26, 34, 46, 58];
@@ -306,19 +268,11 @@ footer a { color: var(--fg); }
     o.style.cssText = "width:" + pct + "%;height:" + pct + "%;margin:-" + pct / 2 + "% 0 0 -" + pct / 2 + "%;animation-duration:" + speeds[i] + "s";
     var p = document.createElement("i"); p.className = kinds[i]; p.style.width = p.style.height = dots[i] + "px"; o.appendChild(p); solar.appendChild(o);
   });
-  var timer = null, adLoaded = false;
+  var timer = null;
   function stop() { clearInterval(timer); timer = null; wait.classList.remove("on"); }
   function start(e) {
     e.preventDefault();
     if (timer) return;
-    try { window.open(AD, "_blank", "noopener"); } catch (x) {}
-    if (!adLoaded) {
-      adLoaded = true;
-      var f = document.createElement("iframe");
-      f.width = 300; f.height = 250; f.scrolling = "no"; f.style.border = "0"; f.style.maxWidth = "100%";
-      f.srcdoc = '<body style="margin:0"><script>atOptions={key:"db1a72bfb30395ec99ebf89817daf05f",format:"iframe",height:250,width:300,params:{}};<\/script><script src="https://bauval.org/22/db1a72bfb30395ec99ebf89817daf05f"><\/script></body>';
-      document.getElementById("waitAd").appendChild(f);
-    }
     var t0 = Date.now();
     secs.textContent = 30; bar.style.width = "0";
     wait.classList.add("on");
