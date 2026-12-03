@@ -51,7 +51,7 @@ android {
     }
 
     defaultConfig {
-		applicationId 'com.mangoo'
+		applicationId 'koma.dev'
 		minSdk = 24
 		targetSdk = 37
 		versionCode = (System.getenv('MANGO_VERSION_CODE') ?: '1').toInteger()
@@ -131,7 +131,7 @@ android {
 	}
 	buildTypes {
 		debug {
-			// suffix removed: package stays com.mangoo
+			// suffix removed: package stays koma.dev
 		}
 		release {
 			if (System.getenv('MANGO_KEYSTORE')) { signingConfig signingConfigs.mango }
