@@ -1,0 +1,12 @@
+name: Peek
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python3 tools/peek.py yonabar.xyz mangaempress.com manhwasco.net bentoscan.com www.frmanga.com mangakita.id makimaaaaa.com anisamanga.com garciamanga.com tempestfansub.net
