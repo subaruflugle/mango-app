@@ -36,7 +36,10 @@ for dp, _, fs in os.walk(os.path.join(ROOT, "src")):
             end = ms[i + 1].start() if i + 1 < len(ms) else len(t)
             ds = domains_in(t[m.end():end]) or fallback
             adult = "HENTAI" in m.group(4)
-            sources.append({"name": m.group(1), "title": m.group(2), "lang": m.group(3) or "", "adult": adult, "domain": ds[0] if ds else None, "file": os.path.relpath(os.path.join(dp, f), ROOT)})
+            seg = t[m.end():end]
+            lu = re.search(r'override val listUrl\s*=\s*"([^"]*)"', seg) or (re.search(r'override val listUrl\s*=\s*"([^"]*)"', t) if len(ms) == 1 else None)
+            fam = re.search(r'/site/([^/]+)/', "/" + os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/").split("kotlin/org/koitharu/kotatsu/parsers/", 1)[-1])
+            sources.append({"listUrl": lu.group(1) if lu else None, "family": fam.group(1) if fam else None, "name": m.group(1), "title": m.group(2), "lang": m.group(3) or "", "adult": adult, "domain": ds[0] if ds else None, "file": os.path.relpath(os.path.join(dp, f), ROOT)})
 
 normal = [s for s in sources if not s["adult"]]
 print(f"sources: {len(sources)}, adult skipped: {len(sources)-len(normal)}, normal: {len(normal)}, without domain: {sum(1 for s in normal if not s['domain'])}")
@@ -87,6 +90,34 @@ print(f"first pass: {len(doms)} domains, {len(bad)} suspicious; waiting then re-
 time.sleep(120)
 run(bad)
 
+FAMS = ("mangareader", "keyoapp", "zmanga", "madtheme", "foolslide", "fmreader", "animebootstrap", "scan", "mangabox", "wpcomics")
+fam_default = {}
+for fam in FAMS:
+    for dp, _, fs in os.walk(os.path.join(ROOT, "src")):
+        if dp.endswith("/site/" + fam):
+            for f in fs:
+                mm = re.search(r'open val listUrl\s*=\s*"([^"]*)"', open(os.path.join(dp, f), encoding="utf-8", errors="ignore").read())
+                if mm:
+                    fam_default[fam] = mm.group(1)
+print("family defaults:", fam_default)
+from urllib.parse import urljoin
+def probe_list(s):
+    d = res.get(s["domain"])
+    if not d or "error" in d or d["status"] != 200 or d["parked"] or d["challenge"]:
+        return None
+    lu = s["listUrl"] if s["listUrl"] is not None else fam_default.get(s["family"])
+    if not lu:
+        return None
+    try:
+        r = requests.get(urljoin(d["final"], lu), headers={"User-Agent": UA}, timeout=25, allow_redirects=True, verify=False)
+        return {"status": r.status_code, "url": r.url}
+    except requests.exceptions.RequestException:
+        return None
+cand = [s for s in normal if s["domain"] and s["family"] in FAMS and classify(res[s["domain"]]) == "alive"]
+with cf.ThreadPoolExecutor(40) as ex:
+    for s, r in zip(cand, ex.map(probe_list, cand)):
+        s["list_probe"] = r
+
 def reg(h):
     h = re.sub(r"^www\.", "", h.lower())
     p = h.split(".")
@@ -101,14 +132,16 @@ for s in normal:
         if reg(fh) != reg(d):
             k = "alive_moved"
             s["moved_to"] = fh
+    if k == "alive" and s.get("list_probe") and s["list_probe"]["status"] in (404, 410):
+        k = "listing_gone"
     s["verdict"] = k
     s["detail"] = res.get(d)
     report.setdefault(k, []).append(s)
 
-for k in ("dead_dns", "unreachable", "gone_http", "parked", "error5xx", "alive_moved", "no_domain"):
+for k in ("listing_gone", "dead_dns", "unreachable", "gone_http", "parked", "error5xx", "alive_moved", "no_domain"):
     print(f"\n=== {k}: {len(report.get(k, []))} ===")
     for s in sorted(report.get(k, []), key=lambda x: (x["lang"], x["name"])):
-        extra = s.get("moved_to") or (s["detail"] or {}).get("error") or (s["detail"] or {}).get("status", "")
+        extra = (s.get("list_probe") or {}).get("url") if k == "listing_gone" else s.get("moved_to") or (s["detail"] or {}).get("error") or (s["detail"] or {}).get("status", "")
         print(f"{s['name']}\t{s['lang']}\t{s['domain']}\t{extra}")
 print("\nTOTALS:", {k: len(v) for k, v in report.items()})
 os.makedirs("out", exist_ok=True)
