@@ -40,7 +40,7 @@ class NetworkHelper(
 		addInterceptor(UncaughtExceptionInterceptor())
 		addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider) { host -> solvedAgents.getString(host, null) })
 		mango.filterNot { it.javaClass.simpleName in REPLACED }.forEach(::addInterceptor)
-		addInterceptor(CloudflareInterceptor())
+		addInterceptor(CloudflareInterceptor(context, cookieJar, ::defaultUserAgentProvider))
 		networkInterceptors().removeAll { it.javaClass.simpleName in NOT_ALLOWED }
 	}.build()
 
