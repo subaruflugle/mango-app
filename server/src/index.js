@@ -10,9 +10,72 @@ const CHUNK = 100 * 1024;
 const MAX_PROGRESS = 8 * 1024 * 1024;
 const ADMIN = "admin";
 
+const DISCORD_PUBLIC_KEY = "d78815985f214a6a8499ee808984fadfe0255b68f2043b1dc4595315bbc7d3b1";
+const DISCORD_APP_ID = "1578270837604098129";
+
+function hexBytes(h) {
+	const out = new Uint8Array(h.length / 2);
+	for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+	return out;
+}
+
+async function discordVerified(request, raw) {
+	const sig = request.headers.get("X-Signature-Ed25519");
+	const ts = request.headers.get("X-Signature-Timestamp");
+	if (!sig || !ts) return false;
+	const data = new TextEncoder().encode(ts + raw);
+	for (const alg of [{ name: "Ed25519" }, { name: "NODE-ED25519", namedCurve: "NODE-ED25519" }]) {
+		try {
+			const key = await crypto.subtle.importKey("raw", hexBytes(DISCORD_PUBLIC_KEY), alg, false, ["verify"]);
+			return await crypto.subtle.verify(alg.name, key, hexBytes(sig), data);
+		} catch (e) {
+			// try the next name of the algorithm
+		}
+	}
+	return false;
+}
+
+async function discordAnswer(env, interaction, question) {
+	const uid = interaction.member?.user?.id || interaction.user?.id || "x";
+	let text;
+	try {
+		const stub = env.STORE.get(env.STORE.idFromName("main"));
+		const r = await stub.fetch("https://do.internal/__discord_ai", { method: "POST", body: JSON.stringify({ uid, question }) });
+		const j = await r.json().catch(() => ({}));
+		text = j.text || j.error || "حصل خطأ، جرّب تاني.";
+	} catch (e) {
+		text = "حصل خطأ، جرّب تاني بعد شوية.";
+	}
+	const head = `**السؤال:** ${question.slice(0, 200)}\n\n`;
+	const full = head + text;
+	const parts = [];
+	for (let i = 0; i < full.length && parts.length < 4; i += 1900) parts.push(full.slice(i, i + 1900));
+	const base = `https://discord.com/api/v10/webhooks/${DISCORD_APP_ID}/${interaction.token}`;
+	const send = (url, method, content) =>
+		fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+	await send(base + "/messages/@original", "PATCH", parts[0]);
+	for (const part of parts.slice(1)) await send(base, "POST", part);
+}
+
+async function discordInteraction(request, env, ctx) {
+	const raw = await request.text();
+	if (!(await discordVerified(request, raw))) return new Response("bad request signature", { status: 401 });
+	const it = JSON.parse(raw);
+	if (it.type === 1) return Response.json({ type: 1 });
+	if (it.type === 2) {
+		const question = String(it.data?.options?.find((o) => o.name === "question")?.value || "").trim();
+		ctx.waitUntil(discordAnswer(env, it, question));
+		return Response.json({ type: 5 });
+	}
+	return Response.json({ type: 4, data: { content: "؟" } });
+}
+
 export default {
-	async fetch(request, env) {
+	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
+		if (url.pathname === "/discord/interactions" && request.method === "POST") {
+			return discordInteraction(request, env, ctx);
+		}
 		if (!url.pathname.startsWith("/api/")) {
 			return new Response("Koma", { status: 200 });
 		}
@@ -53,6 +116,8 @@ export class Store extends DurableObject {
 			}
 			return json((await this.s.get("maintenance")) || { maintenance: false });
 		}
+		// only the Worker itself can reach this one: the outer fetch below never forwards a path that is not /api/
+		if (pathname === "/__discord_ai" && m === "POST") return this.discordAsk(await body(request));
 		const session = await this.session(request);
 		if (pathname === "/api/me" && m === "GET") return json({ user: await this.view(session.u) });
 		if (pathname === "/api/logout" && m === "POST") {
@@ -790,6 +855,45 @@ export class Store extends DurableObject {
 			await new Promise((res) => setTimeout(res, 1500));
 		}
 		throw new HttpError(502, "Assistant error: " + lastError.slice(0, 600));
+	}
+
+	// --- the assistant on the Discord server: one question at a time, 20 a day for each Discord user ---
+
+	async discordAsk({ uid, question }) {
+		const apiKey = this.env.AI_KEY || "";
+		if (!apiKey) throw new HttpError(503, "المساعد غير متاح حالياً");
+		const text = String(question || "").trim().slice(0, 1500);
+		if (!text) throw new HttpError(400, "اكتب سؤالك");
+		const day = new Date().toISOString().slice(0, 10);
+		const qKey = `dq:${String(uid).slice(0, 30)}:${day}`;
+		const used = (await this.s.get(qKey)) || 0;
+		if (used >= 20) throw new HttpError(429, "وصلت للحد اليومي (20 سؤال). جرّب بكرة.");
+		const payload = {
+			systemInstruction: { parts: [{ text: AI_PROMPT + " You are answering inside the Koma Discord server: keep the answer under 1500 characters and do not use tables." }] },
+			contents: [{ role: "user", parts: [{ text }] }],
+			generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+		};
+		const models = [AI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+		const started = Date.now();
+		for (const model of models) {
+			if (Date.now() - started > 50000) break;
+			const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+			let r;
+			try {
+				r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(20000) });
+			} catch (e) {
+				continue;
+			}
+			const data = await r.json().catch(() => null);
+			if (r.ok && data) {
+				const out = (data.candidates?.[0]?.content?.parts || []).filter((x) => !x.thought).map((x) => x.text || "").join("").trim();
+				if (out) {
+					await this.s.put(qKey, used + 1);
+					return json({ text: out, left: 20 - used - 1 });
+				}
+			}
+		}
+		throw new HttpError(502, "المساعد مشغول حالياً، جرّب بعد شوية.");
 	}
 
 	// --- admin ---
