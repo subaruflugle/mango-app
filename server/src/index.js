@@ -40,7 +40,7 @@ async function discordAnswer(env, interaction, question) {
 	let text;
 	try {
 		const stub = env.STORE.get(env.STORE.idFromName("main"));
-		const r = await stub.fetch("https://do.internal/__discord_ai", { method: "POST", body: JSON.stringify({ uid, question }) });
+		const r = await Promise.race([stub.fetch("https://do.internal/__discord_ai", { method: "POST", body: JSON.stringify({ uid, question }) }), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 26000))]);
 		const j = await r.json().catch(() => ({}));
 		text = j.text || j.error || "حصل خطأ، جرّب تاني.";
 	} catch (e) {
@@ -70,9 +70,38 @@ async function discordInteraction(request, env, ctx) {
 	return Response.json({ type: 4, data: { content: "؟" } });
 }
 
+const GUARD_PROMPT = "You are the moderator of \"Koma\", an Arabic manga/manhwa community on Discord. Members write Egyptian, Gulf, Levantine and standard Arabic, English and Franco-Arabic.\nClassify ONE message. Reply with JSON only: {\"v\":\"ok|insult|hate|sexual|spam|scam\",\"s\":0-3}.\n- ok: normal chat, friendly banter, manga talk, mild slang, discussing a character who swears, quoting a title.\n- insult: swearing or insulting a person (including disguised spellings, dots, spaces, Franco-Arabic, mothers/religion insults).\n- hate: racism, sectarian hate, threats, harassment.\n- sexual: explicit sexual content or requests, links to porn.\n- spam: repeated flooding, mass pings, begging for follow/join, unrelated advertising.\n- scam: phishing, fake giveaways, malicious or token-stealing links, selling accounts.\ns: 1 mild, 2 clear, 3 severe. When unsure answer ok. Never punish a message just because it contains a manga title or a quoted line.";
+
+async function discordGuard(request, env) {
+	if (!env.GUARD_KEY || request.headers.get("X-Guard") !== env.GUARD_KEY) return new Response("no", { status: 403 });
+	const { text } = await request.json().catch(() => ({}));
+	const msg = String(text || "").slice(0, 600);
+	if (!msg.trim() || !env.AI_KEY) return Response.json({ v: "ok", s: 0 });
+	const payload = {
+		systemInstruction: { parts: [{ text: GUARD_PROMPT }] },
+		contents: [{ role: "user", parts: [{ text: msg }] }],
+		generationConfig: { temperature: 0, maxOutputTokens: 60, responseMimeType: "application/json" },
+	};
+	for (const model of ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"]) {
+		try {
+			const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(env.AI_KEY), {
+				method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(12000),
+			});
+			if (!r.ok) continue;
+			const data = await r.json();
+			const out = (data.candidates?.[0]?.content?.parts || []).filter((x) => !x.thought).map((x) => x.text || "").join("");
+			const j = JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1));
+			const v = ["ok", "insult", "hate", "sexual", "spam", "scam"].includes(j.v) ? j.v : "ok";
+			return Response.json({ v, s: Math.max(0, Math.min(3, Number(j.s) || 0)) });
+		} catch (e) {}
+	}
+	return Response.json({ v: "ok", s: 0, err: true });
+}
+
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url);
+		if (url.pathname === "/discord/guard" && request.method === "POST") return discordGuard(request, env);
 		if (url.pathname === "/discord/interactions" && request.method === "POST") {
 			return discordInteraction(request, env, ctx);
 		}
@@ -873,14 +902,14 @@ export class Store extends DurableObject {
 			contents: [{ role: "user", parts: [{ text }] }],
 			generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
 		};
-		const models = [AI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+		const models = ["gemini-flash-lite-latest", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 		const started = Date.now();
 		for (const model of models) {
-			if (Date.now() - started > 50000) break;
+			if (Date.now() - started > 22000) break;
 			const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 			let r;
 			try {
-				r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(20000) });
+				r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(9000) });
 			} catch (e) {
 				continue;
 			}
