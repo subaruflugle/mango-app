@@ -31,6 +31,8 @@ import org.koitharu.kotatsu.core.util.ext.isWebViewUnavailable
 import org.koitharu.kotatsu.main.ui.protect.ScreenshotPolicyHelper
 import androidx.appcompat.R as appcompatR
 
+private var spaceLaunched = false
+
 abstract class BaseActivity<B : ViewBinding> :
 	AppCompatActivity(),
 	OnApplyWindowInsetsListener,
@@ -100,6 +102,37 @@ abstract class BaseActivity<B : ViewBinding> :
 		}
 	}
 
+	/** Koma: stars and planets that fly out of taps and rush by on page changes. */
+	private var spaceFx: org.koitharu.kotatsu.core.ui.space.SpaceFxView? = null
+	private var spaceTapSpy: org.koitharu.kotatsu.core.ui.space.SpaceFxView.TapSpy? = null
+	private var spaceCalmUntil = 0L
+
+	private fun addSpaceFx() {
+		if (this is BaseFullscreenActivity<*>) return
+		val name = javaClass.simpleName
+		if (name == "ReaderActivity" || name == "ImageActivity" || name == "ColorFilterConfigActivity") return
+		val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+		val fx = org.koitharu.kotatsu.core.ui.space.SpaceFxView(this)
+		content.addView(
+			fx,
+			android.view.ViewGroup.LayoutParams(
+				android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+				android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+			),
+		)
+		spaceFx = fx
+		spaceTapSpy = org.koitharu.kotatsu.core.ui.space.SpaceFxView.TapSpy(this)
+		supportFragmentManager.registerFragmentLifecycleCallbacks(
+			org.koitharu.kotatsu.core.ui.space.SpaceFx.fragmentCallbacks({ spaceFx }, { spaceCalmUntil }),
+			true,
+		)
+	}
+
+	override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+		spaceTapSpy?.feed(ev, spaceFx)
+		return super.dispatchTouchEvent(ev)
+	}
+
 	/** Mango: twinkling stars over every screen except the reader and image viewers. */
 	private fun addMangoStars() {
 		if (this is BaseFullscreenActivity<*>) return
@@ -126,6 +159,11 @@ abstract class BaseActivity<B : ViewBinding> :
 
 	override fun onResume() {
 		super.onResume()
+		spaceCalmUntil = android.os.SystemClock.uptimeMillis() + 900
+		if (spaceLaunched) {
+			spaceFx?.let { fx -> fx.post { org.koitharu.kotatsu.core.ui.space.SpaceFx.warpOnce(fx) } }
+		}
+		spaceLaunched = true
 		mangoBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, it) }
 		mangoTopBanner?.let { org.koitharu.kotatsu.core.ads.MangoAds.showTopBanner(this, it) }
 	}
@@ -139,6 +177,7 @@ abstract class BaseActivity<B : ViewBinding> :
 	override fun onPostCreate(savedInstanceState: Bundle?) {
 		super.onPostCreate(savedInstanceState)
 		addMangoStars()
+		addSpaceFx()
 		onBackPressedDispatcher.addCallback(actionModeDelegate)
 	}
 

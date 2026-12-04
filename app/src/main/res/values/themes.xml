@@ -3,6 +3,7 @@
 
 	<!-- Base application theme. -->
 	<style name="Base.Theme.Kotatsu" parent="Theme.Material3.DayNight.NoActionBar">
+		<item name="android:windowAnimationStyle">@style/Animation.Koma.Activity</item>
 
 		<!-- Theme Colors -->
 		<item name="colorPrimary">@color/kotatsu_primary</item>

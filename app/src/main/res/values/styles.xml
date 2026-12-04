@@ -861,4 +861,12 @@
 		<item name="drawableSize">@dimen/m3_chip_icon_size</item>
 	</style>
 
+
+	<!-- Koma: screens come in from deep space and fly back out -->
+	<style name="Animation.Koma.Activity" parent="@android:style/Animation.Activity">
+		<item name="android:activityOpenEnterAnimation">@anim/koma_open_enter</item>
+		<item name="android:activityOpenExitAnimation">@anim/koma_open_exit</item>
+		<item name="android:activityCloseEnterAnimation">@anim/koma_close_enter</item>
+		<item name="android:activityCloseExitAnimation">@anim/koma_close_exit</item>
+	</style>
 </resources>
