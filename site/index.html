@@ -58,6 +58,8 @@ h1 { font-family: var(--font-latin); font-size: clamp(44px, 9vw, 76px); letter-s
 }
 .btn:hover, .btn:focus-visible { transform: translateY(-2px); box-shadow: 0 0 40px 4px #fff4; outline: none; }
 .btn svg { width: 24px; height: 24px; }
+.btn.ghost { background: transparent; color: var(--fg); border: 2px solid #fff6; box-shadow: none; font-size: 17px; padding: 11px 26px; }
+.btn.ghost:hover, .btn.ghost:focus-visible { border-color: var(--fg); box-shadow: 0 0 30px 2px #fff3; }
 .note { color: var(--dim); font-size: 14px; margin: 0; }
 
 /* gallery */
@@ -159,6 +161,10 @@ footer a { color: var(--fg); }
       تحميل Koma
     </a>
     <p class="note">لو أندرويد سأل عن مصدر غير معروف، اسمح بالتثبيت من المتصفح.</p>
+    <a class="btn ghost" href="https://discord.gg/FkYe4JKhdK" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM8 11a1.3 1.3 0 1 1 0-2.6A1.3 1.3 0 0 1 8 11zm4 0a1.3 1.3 0 1 1 0-2.6A1.3 1.3 0 0 1 12 11zm4 0a1.3 1.3 0 1 1 0-2.6A1.3 1.3 0 0 1 16 11z"/></svg>
+      انضم لسيرفر ديسكورد
+    </a>
   </section>
 
   <div id="wait" role="dialog" aria-live="polite" aria-label="التحميل هيبدأ بعد شوية">
@@ -170,7 +176,7 @@ footer a { color: var(--fg); }
 
   <div class="ad" id="tallAd"></div>
 
-  <footer>للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/65d2cb377a9362a673d973b11c5e0635" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
+  <footer><a href="https://discord.gg/FkYe4JKhdK" target="_blank" rel="noopener">ديسكورد</a> · للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/65d2cb377a9362a673d973b11c5e0635" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
 </main>
 
 <script>
