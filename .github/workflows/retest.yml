@@ -1,0 +1,37 @@
+name: Retest listed sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Kotatsu-Redo/kotatsu-parsers-redo
+          ref: master
+          path: parsers
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - working-directory: parsers
+        run: |
+          S=$(python3 - <<'PY'
+          n = open("../tools/retest.txt").read().strip().split(",")
+          print(",".join(n[${{ matrix.shard }}::4]))
+          PY
+          )
+          ./gradlew test --tests 'org.koitharu.kotatsu.parsers.MangaParserTest.list' "-PtestSources=$S" || true
+          mkdir -p ../r1 && cp build/test-results/test/*.xml ../r1/ || true
+      - run: python3 tools/summarize_tests.py r1
