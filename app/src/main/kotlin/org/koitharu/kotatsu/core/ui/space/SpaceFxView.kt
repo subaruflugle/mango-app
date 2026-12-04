@@ -98,7 +98,7 @@ class SpaceFxView(context: Context) : View(context) {
 
 	/** A tap: sparkles and dots in every direction, with two tiny planets drifting out. */
 	fun burst(x: Float, y: Float) {
-		if (!animationsOn) return
+		if (!animationsOn || !SpaceFx.enabled(context, SpaceFx.KEY_TAP)) return
 		repeat(11) {
 			val a = rnd.nextFloat() * 2f * PI.toFloat()
 			val s = dp(80f + rnd.nextFloat() * 190f)
@@ -119,7 +119,7 @@ class SpaceFxView(context: Context) : View(context) {
 
 	/** A page change: a rush of star streaks out of the middle and two planets sweeping past. */
 	fun warp() {
-		if (!animationsOn || width == 0 || height == 0) return
+		if (!animationsOn || !SpaceFx.enabled(context, SpaceFx.KEY_TRANSITION) || width == 0 || height == 0) return
 		val cx = width / 2f
 		val cy = height / 2f
 		val reach = max(width, height) * 0.75f
@@ -260,6 +260,13 @@ object SpaceFx {
 
 	private var lastWarp = 0L
 
+	const val KEY_TAP = "koma_tap_fx"
+	const val KEY_TRANSITION = "koma_transition_fx"
+
+	/** The two switches in Settings, Appearance. Both are on until the reader turns them off. */
+	fun enabled(context: Context, key: String): Boolean =
+		androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getBoolean(key, true)
+
 	/** Called by the screen when it is shown again or opened; ignores the very first start of the app. */
 	fun warpOnce(fx: SpaceFxView?) {
 		val now = SystemClock.uptimeMillis()
@@ -273,6 +280,7 @@ object SpaceFx {
 			override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: android.os.Bundle?) {
 				if (f is DialogFragment || f.parentFragment != null) return
 				if (SystemClock.uptimeMillis() < calmUntil()) return
+				if (!enabled(v.context, KEY_TRANSITION)) return
 				v.alpha = 0f
 				v.scaleX = 0.95f
 				v.scaleY = 0.95f

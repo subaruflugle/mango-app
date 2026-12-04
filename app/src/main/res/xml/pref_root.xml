@@ -29,6 +29,13 @@
 			android:summary="@string/mango_share_summary"
 			android:title="@string/mango_share" />
 
+		<Preference
+			android:icon="@drawable/ic_discord"
+			android:key="mango_discord"
+			android:persistent="false"
+			android:summary="@string/mango_discord_summary"
+			android:title="@string/mango_discord" />
+
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/settings_group_reading">

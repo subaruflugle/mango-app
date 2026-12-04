@@ -93,6 +93,7 @@ abstract class BaseActivity<B : ViewBinding> :
 			enableEdgeToEdge()
 		}
 		super.onCreate(savedInstanceState)
+		noScreenTransitions()
 		// Mango: the label from the manifest is resolved in the system language, so it can stay English when
 		// the app itself is set to Arabic; read it again in the app's language.
 		runCatching {
@@ -106,6 +107,28 @@ abstract class BaseActivity<B : ViewBinding> :
 	private var spaceFx: org.koitharu.kotatsu.core.ui.space.SpaceFxView? = null
 	private var spaceTapSpy: org.koitharu.kotatsu.core.ui.space.SpaceFxView.TapSpy? = null
 	private var spaceCalmUntil = 0L
+
+	/** The screen-to-screen animation is part of the theme, so when the reader turned it off we cancel it here. */
+	private fun noScreenTransitions() {
+		if (org.koitharu.kotatsu.core.ui.space.SpaceFx.enabled(this, org.koitharu.kotatsu.core.ui.space.SpaceFx.KEY_TRANSITION)) return
+		if (android.os.Build.VERSION.SDK_INT >= 34) {
+			overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+			overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+		} else {
+			@Suppress("DEPRECATION")
+			overridePendingTransition(0, 0)
+		}
+	}
+
+	override fun finish() {
+		super.finish()
+		if (android.os.Build.VERSION.SDK_INT < 34 &&
+			!org.koitharu.kotatsu.core.ui.space.SpaceFx.enabled(this, org.koitharu.kotatsu.core.ui.space.SpaceFx.KEY_TRANSITION)
+		) {
+			@Suppress("DEPRECATION")
+			overridePendingTransition(0, 0)
+		}
+	}
 
 	private fun addSpaceFx() {
 		if (this is BaseFullscreenActivity<*>) return

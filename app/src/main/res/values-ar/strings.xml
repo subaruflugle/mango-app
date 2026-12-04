@@ -1403,4 +1403,10 @@
 	<string name="mango_top_rated_votes">%d صوت</string>
 	<string name="mango_website">موقعنا</string>
 	<string name="mango_website_summary">الموقع الرسمي لتطبيق Koma: حمّل أحدث نسخة من التطبيق وشوف المميزات والصور. manga-koma.pages.dev</string>
+	<string name="mango_discord">انضم لسيرفر ديسكورد</string>
+	<string name="mango_discord_summary">اتكلم مع القرّاء، بلّغ عن المصادر المعطلة، واقترح أفكارك</string>
+	<string name="koma_tap_fx">تأثيرات النقر</string>
+	<string name="koma_tap_fx_summary">نجوم وكواكب تتطاير عند كل نقرة</string>
+	<string name="koma_transition_fx">تأثيرات الانتقال</string>
+	<string name="koma_transition_fx_summary">نجوم وكواكب تعبر الشاشة عند التنقل بين الصفحات</string>
 </resources>

@@ -1421,4 +1421,10 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_top_rated_votes">%d votes</string>
 	<string name="mango_website">Our website</string>
 	<string name="mango_website_summary">The official Koma website: download the latest version, see the features and screenshots. manga-koma.pages.dev</string>
+	<string name="mango_discord">Join our Discord</string>
+	<string name="mango_discord_summary">Chat with other readers, report broken sources and suggest ideas</string>
+	<string name="koma_tap_fx">Tap effects</string>
+	<string name="koma_tap_fx_summary">Stars and planets fly out of every tap</string>
+	<string name="koma_transition_fx">Transition effects</string>
+	<string name="koma_transition_fx_summary">Stars and planets sweep across when you move between pages</string>
 </resources>

@@ -92,6 +92,11 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
 				true
 			}
 
+			"mango_discord" -> {
+				openUri("https://discord.gg/FkYe4JKhdK")
+				true
+			}
+
 			"mango_support" -> {
 				openUri("https://t.me/MotgerNot")
 				true

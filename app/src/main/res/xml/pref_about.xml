@@ -12,6 +12,13 @@
 		android:title="@string/mango_website" />
 
 	<Preference
+		android:key="mango_discord"
+		android:icon="@drawable/ic_discord"
+		android:persistent="false"
+		android:summary="@string/mango_discord_summary"
+		android:title="@string/mango_discord" />
+
+	<Preference
 		android:icon="@drawable/ic_info_outline"
 		android:key="app_version"
 		android:persistent="false"

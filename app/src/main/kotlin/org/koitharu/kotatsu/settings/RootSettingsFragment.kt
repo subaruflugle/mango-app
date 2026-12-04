@@ -95,6 +95,14 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 			true
 		}
 
+		"mango_discord" -> {
+			try {
+				startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://discord.gg/FkYe4JKhdK")))
+			} catch (_: Exception) {
+			}
+			true
+		}
+
 		"mango_admin" -> {
 			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.account.ui.MangoAdminActivity::class.java))
 			true
