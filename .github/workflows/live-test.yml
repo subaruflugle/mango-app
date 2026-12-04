@@ -1,0 +1,56 @@
+name: Live test of sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Kotatsu-Redo/kotatsu-parsers-redo
+          ref: master
+          path: parsers
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Stage 1, the list of every source
+        working-directory: parsers
+        run: |
+          S=$(python3 ../tools/shard_sources.py . ${{ matrix.shard }} 20)
+          echo "$S" > ../shard.txt
+          echo "sources in shard: $(echo $S | tr ',' '\n' | wc -l)"
+          ./gradlew test --tests 'org.koitharu.kotatsu.parsers.MangaParserTest.list' "-PtestSources=$S" || true
+          mkdir -p ../r1 && cp build/test-results/test/*.xml ../r1/ || true
+      - name: Stage 2, the rest for the ones whose list opened
+        working-directory: parsers
+        run: |
+          OK=$(python3 ../tools/summarize_tests.py ../r1 | awk -F'\t' '$3=="list=ok"{print $2}' | paste -sd, -)
+          echo "list ok: $(echo $OK | tr ',' '\n' | grep -c .)"
+          mkdir -p ../r2
+          if [ -n "$OK" ]; then
+            ./gradlew test --tests 'org.koitharu.kotatsu.parsers.MangaParserTest.pagination' --tests 'org.koitharu.kotatsu.parsers.MangaParserTest.details' --tests 'org.koitharu.kotatsu.parsers.MangaParserTest.pages' "-PtestSources=$OK" || true
+            cp build/test-results/test/*.xml ../r2/ || true
+          fi
+      - name: Results
+        run: |
+          python3 tools/summarize_tests.py r1 > s1.txt
+          python3 tools/summarize_tests.py r2 > s2.txt || true
+          python3 - <<'PY'
+          import re
+          a = {l.split("\t")[1]: l.rstrip("\n").split("\t")[2:] for l in open("s1.txt")}
+          b = {l.split("\t")[1]: l.rstrip("\n").split("\t")[2:] for l in open("s2.txt")}
+          for s in sorted(a):
+              print("RESULT\t" + s + "\t" + "\t".join(a[s] + b.get(s, [])))
+          PY
