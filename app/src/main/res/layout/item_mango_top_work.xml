@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	style="?materialCardViewFilledStyle"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginVertical="6dp"
+	app:cardCornerRadius="20dp">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:padding="12dp">
+
+		<ImageView
+			android:id="@+id/imageViewCover"
+			android:layout_width="64dp"
+			android:layout_height="92dp"
+			android:background="@drawable/bg_mango_circle"
+			android:importantForAccessibility="no"
+			android:scaleType="centerCrop"
+			android:src="@drawable/ic_star_rate" />
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="14dp"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/textViewTitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:maxLines="2"
+				android:textAppearance="?textAppearanceTitleMedium" />
+
+			<TextView
+				android:id="@+id/textViewSubtitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:textAppearance="?textAppearanceBodyMedium"
+				android:textColor="?android:textColorSecondary" />
+
+			<TextView
+				android:id="@+id/textViewMeta"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="?textAppearanceLabelSmall"
+				android:textColor="?attr/colorPrimary" />
+
+		</LinearLayout>
+
+	</LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

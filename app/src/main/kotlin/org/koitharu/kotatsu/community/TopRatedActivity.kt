@@ -13,6 +13,9 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
+import coil3.ImageLoader
+import coil3.request.ImageRequest
+import coil3.request.target
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -20,7 +23,7 @@ import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.databinding.ActivityMangoListBinding
-import org.koitharu.kotatsu.databinding.ItemMangoGroupBinding
+import org.koitharu.kotatsu.databinding.ItemMangoTopWorkBinding
 import org.koitharu.kotatsu.sourcescore.data.MangoCommunityBackend
 import java.util.Locale
 import javax.inject.Inject
@@ -31,6 +34,9 @@ class TopRatedActivity : BaseActivity<ActivityMangoListBinding>() {
 
 	@Inject
 	lateinit var backend: MangoCommunityBackend
+
+	@Inject
+	lateinit var coil: ImageLoader
 
 	private val adapter = Adapter()
 	private var sort = "score"
@@ -96,19 +102,22 @@ class TopRatedActivity : BaseActivity<ActivityMangoListBinding>() {
 		override fun getItemCount() = items.size
 
 		override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-			Holder(ItemMangoGroupBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+			Holder(ItemMangoTopWorkBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
 		override fun onBindViewHolder(holder: Holder, position: Int) {
 			val w = items[position]
 			val b = holder.binding
-			b.imageViewIcon.setImageResource(R.drawable.ic_star_rate)
+			b.imageViewCover.setImageResource(R.drawable.ic_star_rate)
+			w.cover?.let { url ->
+				coil.enqueue(ImageRequest.Builder(b.root.context).data(url).target(b.imageViewCover).build())
+			}
 			b.textViewTitle.text = "${position + 1}. ${w.title}"
 			b.textViewSubtitle.text = String.format(Locale.getDefault(), "★ %.1f", w.average)
 			b.textViewMeta.text = getString(R.string.mango_top_rated_votes, w.count)
 			b.root.setOnClickListener { router.openSearch(w.title) }
 		}
 
-		inner class Holder(val binding: ItemMangoGroupBinding) : RecyclerView.ViewHolder(binding.root)
+		inner class Holder(val binding: ItemMangoTopWorkBinding) : RecyclerView.ViewHolder(binding.root)
 	}
 
 	private companion object {
