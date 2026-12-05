@@ -36,13 +36,6 @@
 			android:summary="@string/mango_discord_summary"
 			android:title="@string/mango_discord" />
 
-		<Preference
-			android:icon="@drawable/ic_koma_note"
-			android:key="koma_music"
-			android:persistent="false"
-			android:summary="@string/koma_music_summary"
-			android:title="@string/koma_music" />
-
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/settings_group_reading">

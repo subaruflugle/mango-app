@@ -1323,8 +1323,6 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_group_description">Description (optional)</string>
 	<string name="mango_group_limit_title">Group limit reached</string>
 	<string name="mango_group_limit_text">Your account can create %1$d group(s). Pro monthly allows 2 groups and Pro yearly allows 3.</string>
-	<string name="koma_music">Music player</string>
-	<string name="koma_music_summary">Songs on your phone, favourites, playlists and a stars-and-planets visualizer</string>
 	<string name="mango_pro">Pro</string>
 	<string name="mango_group_by">by %1$s</string>
 	<string name="mango_group_messages">%1$d messages</string>

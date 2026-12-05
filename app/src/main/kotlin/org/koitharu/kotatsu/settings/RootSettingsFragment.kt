@@ -103,11 +103,6 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 			true
 		}
 
-		"koma_music" -> {
-			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.music.MusicActivity::class.java))
-			true
-		}
-
 		"mango_admin" -> {
 			startActivity(android.content.Intent(requireContext(), org.koitharu.kotatsu.account.ui.MangoAdminActivity::class.java))
 			true
