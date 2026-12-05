@@ -105,7 +105,7 @@ export default {
 		if (url.pathname === "/discord/interactions" && request.method === "POST") {
 			return discordInteraction(request, env, ctx);
 		}
-		if (!url.pathname.startsWith("/api/")) {
+		if (!url.pathname.startsWith("/api/") && !url.pathname.startsWith("/auth/")) {
 			return new Response("Koma", { status: 200 });
 		}
 		const stub = env.STORE.get(env.STORE.idFromName("main"));
@@ -134,6 +134,8 @@ export class Store extends DurableObject {
 		const m = request.method;
 		if (pathname === "/api/register" && m === "POST") return this.register(await body(request));
 		if (pathname === "/api/login" && m === "POST") return this.login(await body(request));
+		if (pathname.startsWith("/auth/") && m === "GET") return this.oauth(request);
+		if (pathname === "/api/oauth/exchange" && m === "POST") return this.oauthExchange(await body(request));
 		if (pathname === "/api/badges" && m === "POST") return this.badges(await body(request));
 		if (pathname === "/api/status" && m === "GET") {
 			// copies from before the rename do not send this header: they stop and are pointed to the new app
@@ -266,6 +268,126 @@ export class Store extends DurableObject {
 		}
 		await this.s.delete(lockKey);
 		return this.issue(key);
+	}
+
+	// --- sign in with Discord or Google: the browser comes back here, the app trades a one-time code for a token ---
+
+	oauthPage(target, message) {
+		const safe = String(target).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+		const html = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+			"<title>Koma</title><body style=\"font-family:sans-serif;text-align:center;padding:48px 16px\">" +
+			"<p>" + message + "</p><p><a href=\"" + safe + "\" style=\"font-size:20px\">فتح Koma</a></p>" +
+			"<script>location.href=" + JSON.stringify(target) + "</script></body>";
+		return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+	}
+
+	oauthConfig(p) {
+		const base = "https://mango-accounts.adhm60160.workers.dev/auth/" + p + "/callback";
+		if (p === "discord") {
+			if (!this.env.DISCORD_CLIENT_SECRET) return null;
+			return {
+				id: "1578270837604098129",
+				secret: this.env.DISCORD_CLIENT_SECRET,
+				redirect: base,
+				authorize: "https://discord.com/oauth2/authorize",
+				scope: "identify",
+				token: "https://discord.com/api/oauth2/token",
+				info: "https://discord.com/api/users/@me",
+				prefix: "dc:",
+			};
+		}
+		if (p === "google") {
+			if (!this.env.GOOGLE_CLIENT_ID || !this.env.GOOGLE_CLIENT_SECRET) return null;
+			return {
+				id: this.env.GOOGLE_CLIENT_ID,
+				secret: this.env.GOOGLE_CLIENT_SECRET,
+				redirect: base,
+				authorize: "https://accounts.google.com/o/oauth2/v2/auth",
+				scope: "openid profile",
+				token: "https://oauth2.googleapis.com/token",
+				info: "https://openidconnect.googleapis.com/v1/userinfo",
+				prefix: "gg:",
+			};
+		}
+		return null;
+	}
+
+	async oauth(request) {
+		const url = new URL(request.url);
+		const parts = url.pathname.split("/").filter(Boolean);
+		const p = parts[1];
+		const step = parts[2];
+		const cfg = this.oauthConfig(p);
+		if (!cfg) return this.oauthPage("koma://oauth?error=not_configured", "هذه الطريقة غير مفعّلة بعد");
+		if (step === "start") {
+			const challenge = url.searchParams.get("challenge") || "";
+			if (!/^[0-9a-f]{64}$/.test(challenge)) throw new HttpError(400, "Bad request");
+			const state = randomHex(16);
+			await this.s.put("os:" + state, { p, ch: challenge, exp: Date.now() + 10 * 60 * 1000 });
+			const q = new URLSearchParams({
+				client_id: cfg.id,
+				redirect_uri: cfg.redirect,
+				response_type: "code",
+				scope: cfg.scope,
+				state,
+			});
+			if (p === "google") q.set("prompt", "select_account");
+			return new Response(null, { status: 302, headers: { Location: cfg.authorize + "?" + q.toString(), "Cache-Control": "no-store" } });
+		}
+		if (step !== "callback") throw new HttpError(404, "Not found");
+		const state = url.searchParams.get("state") || "";
+		const st = await this.s.get("os:" + state);
+		if (st) await this.s.delete("os:" + state);
+		if (!st || st.exp < Date.now() || st.p !== p) return this.oauthPage("koma://oauth?error=expired", "انتهت المحاولة، ارجع للتطبيق وجرّب تاني");
+		const code = url.searchParams.get("code");
+		if (!code) return this.oauthPage("koma://oauth?error=denied", "تم إلغاء تسجيل الدخول");
+		let profile;
+		try {
+			const tr = await fetch(cfg.token, {
+				method: "POST",
+				headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Koma (https://mango-accounts.adhm60160.workers.dev, 1.0)" },
+				body: new URLSearchParams({
+					client_id: cfg.id,
+					client_secret: cfg.secret,
+					grant_type: "authorization_code",
+					code,
+					redirect_uri: cfg.redirect,
+				}).toString(),
+			});
+			const tj = await tr.json();
+			if (!tr.ok || !tj.access_token) throw new Error("token");
+			const ir = await fetch(cfg.info, {
+				headers: { Authorization: "Bearer " + tj.access_token, "User-Agent": "Koma (https://mango-accounts.adhm60160.workers.dev, 1.0)" },
+			});
+			const ij = await ir.json();
+			const pid = String(p === "google" ? ij.sub || "" : ij.id || "");
+			if (!ir.ok || !/^[0-9A-Za-z_-]{3,64}$/.test(pid)) throw new Error("info");
+			const shown = String((p === "google" ? ij.name : ij.global_name || ij.username) || "").trim().slice(0, 32);
+			profile = { pid, shown };
+		} catch (e) {
+			return this.oauthPage("koma://oauth?error=failed", "تعذّر تسجيل الدخول، ارجع للتطبيق وجرّب تاني");
+		}
+		const key = cfg.prefix + profile.pid;
+		if (!(await this.s.get("u:" + key))) {
+			const nm = profile.shown || (p === "google" ? "Google" : "Discord");
+			// the hash can never match a password hash, so these accounts only sign in through the provider
+			await this.s.put("u:" + key, { name: nm, salt: "", hash: "!", pro: null, display: nm, created: Date.now(), oauth: p });
+		}
+		const one = randomHex(24);
+		await this.s.put("oc:" + one, { u: key, ch: st.ch, exp: Date.now() + 2 * 60 * 1000 });
+		return this.oauthPage("koma://oauth?code=" + one, "تم تسجيل الدخول، رجّعك لـ Koma...");
+	}
+
+	async oauthExchange({ code, verifier }) {
+		const c = String(code || "");
+		if (!/^[0-9a-f]{48}$/.test(c)) throw new HttpError(400, "Bad request");
+		const rec = await this.s.get("oc:" + c);
+		if (rec) await this.s.delete("oc:" + c);
+		if (!rec || rec.exp < Date.now()) throw new HttpError(401, "Sign in again");
+		const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(verifier || "")));
+		const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+		if (!safeEqual(hex, rec.ch)) throw new HttpError(401, "Sign in again");
+		return this.issue(rec.u);
 	}
 
 	async issue(key) {
