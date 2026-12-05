@@ -60,12 +60,11 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 		search(delayMs = 0)
 	}
 
-	/** Sections at the top of the panel: users, maintenance, ads. */
+	/** Sections at the top of the panel: users and maintenance. */
 	private fun setupSections() {
 		val tabs = viewBinding.tabs
 		tabs.addTab(tabs.newTab().setText(R.string.mango_admin_tab_users))
 		tabs.addTab(tabs.newTab().setText(R.string.mango_admin_maintenance))
-		tabs.addTab(tabs.newTab().setText(R.string.mango_admin_tab_ads))
 		tabs.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
 			override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab) = showSection(tab.position)
 			override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) = Unit
@@ -75,34 +74,14 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 			setMaintenance(true, viewBinding.editMaintenance.text?.toString().orEmpty().trim())
 		}
 		viewBinding.buttonMaintenanceOff.setOnClickListener { setMaintenance(false, "") }
-		val ads = org.koitharu.kotatsu.core.ads.MangoAds
-		viewBinding.switchTestAds.isChecked = ads.adminTest
-		viewBinding.switchTestAds.setOnCheckedChangeListener { _, on ->
-			ads.adminTest = on
-			getSharedPreferences("mango_account", MODE_PRIVATE).edit().putBoolean("admin_test_ads", on).apply()
-			showAdsStatus()
-		}
-		viewBinding.buttonAdsRefresh.setOnClickListener { showAdsStatus() }
 	}
 
 	private fun showSection(position: Int) {
 		viewBinding.panelUsers.isVisible = position == 0
 		viewBinding.panelMaintenance.isVisible = position == 1
-		viewBinding.panelAds.isVisible = position == 2
 		when (position) {
 			1 -> loadMaintenance()
-			2 -> showAdsStatus()
 		}
-	}
-
-	private fun showAdsStatus() {
-		val ads = org.koitharu.kotatsu.core.ads.MangoAds
-		viewBinding.textAdsStatus.text = getString(
-			R.string.mango_admin_ads_report,
-			ads.admobStatus,
-			ads.startioStatus,
-			getString(if (ads.showsAds) R.string.mango_yes else R.string.mango_no),
-		)
 	}
 
 	private fun loadMaintenance() {

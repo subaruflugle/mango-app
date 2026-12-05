@@ -428,7 +428,8 @@ export class Store extends DurableObject {
 		const user = await this.s.get("u:" + key);
 		const until = user?.pro?.until || 0;
 		return {
-			username: user?.name || key,
+			// accounts made through Google or Discord show the name they chose
+			username: (user?.oauth && user?.display) || user?.name || key,
 			isAdmin: key === ADMIN,
 			pro: key === ADMIN || until > Date.now(),
 			display: user?.display || null,
