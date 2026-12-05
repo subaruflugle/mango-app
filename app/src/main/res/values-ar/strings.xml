@@ -1265,6 +1265,10 @@
 		<item quantity="other">%d إضافة</item>
 	</plurals>
 	<string name="mango_sign_in">تسجيل الدخول</string>
+	<string name="mango_or">أو</string>
+	<string name="mango_sign_in_google">الدخول بحساب جوجل</string>
+	<string name="mango_sign_in_discord">الدخول بحساب ديسكورد</string>
+	<string name="mango_sign_in_cancelled">اتلغى تسجيل الدخول أو فشل. جرّب تاني.</string>
 	<string name="mango_create_account">إنشاء حساب</string>
 	<string name="mango_sign_in_summary">السجل والمفضلة والإشارات المرجعية بتتحفظ في حسابك</string>
 	<string name="mango_username">اسم المستخدم</string>

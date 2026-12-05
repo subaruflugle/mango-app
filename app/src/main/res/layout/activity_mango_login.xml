@@ -113,6 +113,31 @@
 			android:layout_height="wrap_content"
 			android:text="@string/mango_no_account" />
 
+		<TextView
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:gravity="center_horizontal"
+			android:text="@string/mango_or"
+			android:textAppearance="?textAppearanceBodySmall"
+			android:textColor="?android:textColorSecondary" />
+
+		<Button
+			android:id="@+id/button_google"
+			style="?materialButtonOutlinedStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:text="@string/mango_sign_in_google" />
+
+		<Button
+			android:id="@+id/button_discord"
+			style="?materialButtonOutlinedStyle"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:text="@string/mango_sign_in_discord" />
+
 	</LinearLayout>
 
 </ScrollView>

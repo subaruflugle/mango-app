@@ -1272,6 +1272,10 @@ Optional — skip it and you appear as anon.</string>
 		<item quantity="other">%d extensions</item>
 	</plurals>
 	<string name="mango_sign_in">Sign in</string>
+	<string name="mango_or">or</string>
+	<string name="mango_sign_in_google">Continue with Google</string>
+	<string name="mango_sign_in_discord">Continue with Discord</string>
+	<string name="mango_sign_in_cancelled">Sign-in was cancelled or failed. Try again.</string>
 	<string name="mango_create_account">Create account</string>
 	<string name="mango_sign_in_summary">Your history, favourites and bookmarks are saved with your account</string>
 	<string name="mango_username">Username</string>

@@ -72,9 +72,16 @@ class MangoAccount @Inject constructor(
 
 	suspend fun register(username: String, password: String) = authenticate("register", username, password)
 
+	/** Finishes a sign-in made in the browser (Google or Discord): trades the one-time code for a session. */
+	suspend fun signInWithCode(code: String, verifier: String) =
+		finishSignIn(call("POST", "/api/oauth/exchange", JSONObject().put("code", code).put("verifier", verifier), auth = false))
+
 	private suspend fun authenticate(path: String, username: String, password: String) {
 		val body = JSONObject().put("username", username.trim()).put("password", password)
-		val json = call("POST", "/api/$path", body, auth = false)
+		finishSignIn(call("POST", "/api/$path", body, auth = false))
+	}
+
+	private fun finishSignIn(json: JSONObject) {
 		prefs.edit { putString(KEY_TOKEN, json.getString("token")) }
 		saveUser(json.getJSONObject("user"))
 		prefs.edit { putLong(KEY_LAST_UPLOAD, 0L) }

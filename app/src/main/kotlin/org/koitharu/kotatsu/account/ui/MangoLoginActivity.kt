@@ -1,6 +1,7 @@
 package org.koitharu.kotatsu.account.ui
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -18,6 +19,8 @@ import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.databinding.ActivityMangoLoginBinding
 import org.koitharu.kotatsu.main.ui.MainActivity
 import java.io.IOException
+import java.security.MessageDigest
+import java.security.SecureRandom
 import javax.inject.Inject
 
 /** Mango: sign in or create an account; the saved progress comes back right after. */
@@ -45,7 +48,47 @@ class MangoLoginActivity : BaseActivity<ActivityMangoLoginBinding>() {
 				false
 			}
 		}
+		viewBinding.buttonGoogle.setOnClickListener { startBrowserSignIn("google") }
+		viewBinding.buttonDiscord.setOnClickListener { startBrowserSignIn("discord") }
 		updateMode()
+		handleReturn(intent)
+	}
+
+	override fun onNewIntent(intent: Intent) {
+		super.onNewIntent(intent)
+		setIntent(intent)
+		handleReturn(intent)
+	}
+
+	/** Opens the provider's page in the browser; the server sends the person back with a one-time code. */
+	private fun startBrowserSignIn(provider: String) {
+		val bytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+		val verifier = bytes.joinToString("") { "%02x".format(it) }
+		getSharedPreferences(OAUTH_PREFS, MODE_PRIVATE).edit().putString(KEY_VERIFIER, verifier).apply()
+		val challenge = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())
+			.joinToString("") { "%02x".format(it) }
+		val uri = Uri.parse("https://mango-accounts.adhm60160.workers.dev/auth/$provider/start").buildUpon()
+			.appendQueryParameter("challenge", challenge).build()
+		try {
+			startActivity(Intent(Intent.ACTION_VIEW, uri))
+		} catch (e: Exception) {
+			showError(getString(R.string.error_occurred))
+		}
+	}
+
+	private fun handleReturn(intent: Intent?) {
+		val data = intent?.data ?: return
+		if (data.scheme != "koma" || data.host != "oauth") return
+		intent.data = null
+		val prefs = getSharedPreferences(OAUTH_PREFS, MODE_PRIVATE)
+		val verifier = prefs.getString(KEY_VERIFIER, null)
+		prefs.edit().remove(KEY_VERIFIER).apply()
+		val code = data.getQueryParameter("code")
+		if (code.isNullOrEmpty() || verifier.isNullOrEmpty()) {
+			showError(getString(R.string.mango_sign_in_cancelled))
+			return
+		}
+		complete { account.signInWithCode(code, verifier) }
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
@@ -70,10 +113,14 @@ class MangoLoginActivity : BaseActivity<ActivityMangoLoginBinding>() {
 		viewBinding.layoutUsername.error = if (username.length < 3) getString(R.string.mango_username_invalid) else null
 		viewBinding.layoutPassword.error = if (password.length < 6) getString(R.string.mango_password_invalid) else null
 		if (username.length < 3 || password.length < 6) return
+		complete { if (isRegister) account.register(username, password) else account.signIn(username, password) }
+	}
+
+	private fun complete(auth: suspend () -> Unit) {
 		setBusy(true)
 		lifecycleScope.launch {
 			try {
-				if (isRegister) account.register(username, password) else account.signIn(username, password)
+				auth()
 				// the progress saved with this account comes back to this phone
 				runCatching { account.restoreProgress() }.onFailure { if (it is CancellationException) throw it }
 				startActivity(Intent(this@MangoLoginActivity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -97,9 +144,16 @@ class MangoLoginActivity : BaseActivity<ActivityMangoLoginBinding>() {
 		viewBinding.textViewError.isVisible = true
 	}
 
+	private companion object {
+		const val OAUTH_PREFS = "koma_oauth"
+		const val KEY_VERIFIER = "verifier"
+	}
+
 	private fun setBusy(busy: Boolean) {
 		viewBinding.progressBar.visibility = if (busy) View.VISIBLE else View.INVISIBLE
 		viewBinding.buttonSignIn.isEnabled = !busy
 		viewBinding.buttonSwitch.isEnabled = !busy
+		viewBinding.buttonGoogle.isEnabled = !busy
+		viewBinding.buttonDiscord.isEnabled = !busy
 	}
 }
