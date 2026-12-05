@@ -1316,6 +1316,8 @@
 	<string name="mango_group_description">الوصف (اختياري)</string>
 	<string name="mango_group_limit_title">وصلت للحد الأقصى من المجموعات</string>
 	<string name="mango_group_limit_text">حسابك يقدر يعمل %1$d مجموعة. اشتراك Pro الشهري يسمح بمجموعتين، والسنوي بـ 3 مجموعات.</string>
+	<string name="koma_music">المشغل الموسيقي</string>
+	<string name="koma_music_summary">أغاني الموبايل والمفضلة والقوائم وعرض الترددات بنجوم وكواكب</string>
 	<string name="mango_pro">Pro</string>
 	<string name="mango_group_by">بواسطة %1$s</string>
 	<string name="mango_group_messages">%1$d رسالة</string>

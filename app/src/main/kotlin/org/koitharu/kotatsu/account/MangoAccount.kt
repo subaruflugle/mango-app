@@ -420,6 +420,18 @@ class MangoAccount @Inject constructor(
 		return List(arr.length()) { parseUser(arr.getJSONObject(it)) }
 	}
 
+	class Quota(val limit: Int?, val used: Int, val granted: Int)
+
+	/** The day's download count kept on the server; [use] chapters are taken from it (the answer says how many fit). */
+	suspend fun downloadQuota(use: Int = 0): Quota {
+		val json = if (use > 0) call("POST", "/api/quota", JSONObject().put("use", use)) else call("GET", "/api/quota")
+		return Quota(
+			limit = json.optInt("limit").takeIf { !json.isNull("limit") && it > 0 },
+			used = json.optInt("used"),
+			granted = json.optInt("granted"),
+		)
+	}
+
 	/** [plan]: monthly, yearly or none. */
 	suspend fun grantPro(username: String, plan: String): User =
 		parseUser(call("POST", "/api/admin/pro", JSONObject().put("username", username).put("plan", plan)).getJSONObject("user"))

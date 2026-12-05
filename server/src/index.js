@@ -149,6 +149,8 @@ export class Store extends DurableObject {
 		if (pathname === "/__discord_ai" && m === "POST") return this.discordAsk(await body(request));
 		const session = await this.session(request);
 		if (pathname === "/api/me" && m === "GET") return json({ user: await this.view(session.u) });
+		if (pathname === "/api/quota" && m === "GET") return this.quota(session.u, {});
+		if (pathname === "/api/quota" && m === "POST") return this.quota(session.u, await body(request));
 		if (pathname === "/api/logout" && m === "POST") {
 			await this.s.delete("t:" + session.token);
 			return json({ ok: true });
@@ -280,6 +282,24 @@ export class Store extends DurableObject {
 		if (!t || t.exp < Date.now()) throw new HttpError(401, "Sign in again");
 		if (!(await this.s.get("u:" + t.u))) throw new HttpError(401, "Sign in again");
 		return { u: t.u, token };
+	}
+
+	// Chapters a person may download per day: 70, twice that on a monthly plan, ten times on a yearly one.
+	async quota(key, { use }) {
+		const v = await this.view(key);
+		const limit = v.isAdmin ? 0 : v.pro ? (v.proPlan === "yearly" ? 700 : v.proPlan === "monthly" ? 140 : 70) : 70;
+		const day = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
+		const k = "dl:" + key + ":" + day;
+		let used = (await this.s.get(k)) || 0;
+		const want = Math.max(0, Math.min(5000, Math.floor(Number(use) || 0)));
+		let granted = 0;
+		if (want) {
+			granted = limit ? Math.max(0, Math.min(want, limit - used)) : want;
+			used += granted;
+			await this.s.put(k, used);
+			await this.s.delete("dl:" + key + ":" + new Date(Date.now() + 2 * 3600e3 - 86400e3).toISOString().slice(0, 10));
+		}
+		return json({ limit: limit || null, used, remaining: limit ? Math.max(0, limit - used) : null, granted });
 	}
 
 	async view(key) {

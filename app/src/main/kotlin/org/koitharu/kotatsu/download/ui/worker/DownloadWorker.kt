@@ -488,6 +488,7 @@ class DownloadWorker @AssistedInject constructor(
 		@ApplicationContext private val context: Context,
 		private val mangaDataRepository: MangaDataRepository,
 		private val workManager: WorkManager,
+		private val mangoAccount: dagger.Lazy<org.koitharu.kotatsu.account.MangoAccount>,
 	) {
 
 		fun observeWorks(): Flow<List<WorkInfo>> = workManager
@@ -563,9 +564,11 @@ class DownloadWorker @AssistedInject constructor(
 		}
 
 		/** Mango: keeps the day's chapter limit; what does not fit is left out and the person is told. */
-		private fun applyQuota(tasks: Collection<Pair<Manga, DownloadTask>>): List<Pair<Manga, DownloadTask>> {
-			val limit = org.koitharu.kotatsu.download.domain.DownloadQuota.limit(context)
+		private suspend fun applyQuota(tasks: Collection<Pair<Manga, DownloadTask>>): List<Pair<Manga, DownloadTask>> {
+			var limit = org.koitharu.kotatsu.download.domain.DownloadQuota.limit(context)
 			var left = org.koitharu.kotatsu.download.domain.DownloadQuota.remaining(context)
+			val account = mangoAccount.get()
+			val online = account.isSignedIn
 			val result = ArrayList<Pair<Manga, DownloadTask>>(tasks.size)
 			var cut = false
 			for ((manga, task) in tasks) {
@@ -574,11 +577,24 @@ class DownloadWorker @AssistedInject constructor(
 					result += manga to task
 					continue
 				}
-				val take = ids.take(left)
+				// signed in: the server counts (it cannot be reset on the phone); otherwise, or if it cannot be
+				// reached, the count kept on the device
+				var granted = -1
+				if (online) {
+					try {
+						val q = account.downloadQuota(ids.size)
+						granted = q.granted
+						q.limit?.let { limit = it }
+					} catch (_: java.io.IOException) {
+					}
+				}
+				val take = if (granted >= 0) ids.take(granted) else ids.take(left)
 				if (take.size < ids.size) cut = true
 				if (take.isEmpty()) continue
-				left -= take.size
-				org.koitharu.kotatsu.download.domain.DownloadQuota.add(context, take.size)
+				if (granted < 0) {
+					left -= take.size
+					org.koitharu.kotatsu.download.domain.DownloadQuota.add(context, take.size)
+				}
 				result += if (take.size == ids.size) {
 					manga to task
 				} else {
