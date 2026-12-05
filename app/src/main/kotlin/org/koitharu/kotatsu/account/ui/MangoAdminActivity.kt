@@ -125,7 +125,6 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 		viewBinding.appbar.updatePadding(left = bars.left, right = bars.right)
 		viewBinding.recyclerView.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
 		viewBinding.panelMaintenance.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
-		viewBinding.panelAds.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
 		return WindowInsetsCompat.Builder(insets)
 			.setInsets(WindowInsetsCompat.Type.systemBars(), Insets.NONE)
 			.build()
