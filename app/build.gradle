@@ -87,13 +87,7 @@ android {
 		// verify them. Must match the deployed worker's hostname in web/wrangler.toml exactly, or the
 		// links stop opening the app directly. Used by the manifest and by Manga.appUrl.
 		def appLinkHost = 'kotatsuredo.app'
-		// AdMob. Google's test ids until the real ones are set with `admob_app_id` / `admob_banner_id` in
-		// local.properties or ADMOB_APP_ID / ADMOB_BANNER_ID in the environment.
-		def admobAppId = readSecret('admob_app_id', 'ADMOB_APP_ID') ?: 'ca-app-pub-9724163131581466~8064239456'
-		def admobBannerId = readSecret('admob_banner_id', 'ADMOB_BANNER_ID') ?: 'ca-app-pub-9724163131581466/5177834623'
-		buildConfigField 'String', 'ADMOB_BANNER_ID', "\"${admobBannerId}\""
-		buildConfigField 'String', 'STARTIO_APP_ID', "\"${readSecret('startio_app_id', 'STARTIO_APP_ID') ?: '210577009'}\""
-		manifestPlaceholders = [appLinkHost: appLinkHost, admobAppId: admobAppId]
+		manifestPlaceholders = [appLinkHost: appLinkHost]
 
 		// Mango accounts server (server/ in this repo), the repository releases are checked against for updates,
 		// and the SHA-256 of the release signing certificate: a release signed with anything else does not start.
@@ -312,8 +306,6 @@ dependencies {
 	// Mango: runtime for Mihon / Tachiyomi extensions (external sources)
 	implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json-okio:1.9.0'
 	implementation 'io.reactivex:rxjava:1.3.8'
-	implementation 'com.google.android.gms:play-services-ads:24.4.0'
-	implementation 'com.startapp:inapp-sdk:5.+'
 	implementation 'org.jetbrains.kotlinx:kotlinx-serialization-protobuf:1.9.0'
 	implementation 'com.squareup.okhttp3:okhttp-brotli:5.4.0'
 	implementation 'com.squareup.okhttp3:okhttp-zstd:5.4.0'

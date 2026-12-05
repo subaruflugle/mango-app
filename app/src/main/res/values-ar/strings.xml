@@ -1274,7 +1274,7 @@
 	<string name="mango_password_invalid">6 حروف على الأقل</string>
 	<string name="mango_network_error">مش قادر يوصل للسيرفر. اتأكد من الإنترنت</string>
 	<string name="mango_account_pro">الحساب والاشتراك</string>
-	<string name="mango_account_pro_summary">حسابك، واشتراك Pro بدون إعلانات</string>
+	<string name="mango_account_pro_summary">حسابك، واشتراك Pro بحد تحميل أكبر</string>
 	<string name="mango_admin">أدمن</string>
 	<string name="mango_admin_panel">لوحة التحكم</string>
 	<string name="mango_admin_panel_summary">تفعيل أو إلغاء Pro للمستخدمين</string>
@@ -1282,12 +1282,12 @@
 	<string name="mango_admin_empty">مفيش مستخدمين</string>
 	<string name="mango_admin_done">تم الحفظ</string>
 	<string name="mango_pro_title">Koma Pro</string>
-	<string name="mango_pro_summary">بدون أي إعلانات في التطبيق. للاشتراك ابعت اسم المستخدم بتاعك للأدمن على تلجرام، والأدمن هيفعّل Pro على حسابك.</string>
+	<string name="mango_pro_summary">حد التحميل اليومي للمانجا والمانهوا:\n• مجاني: 70 فصل في اليوم\n• شهري: 140 فصل في اليوم (×2)\n• سنوي: 700 فصل في اليوم (×10)\n\nللاشتراك ابعت اسم المستخدم بتاعك للأدمن على تلجرام، والأدمن هيفعّل Pro على حسابك.</string>
 	<string name="mango_pro_monthly">شهري</string>
 	<string name="mango_pro_yearly">سنوي</string>
 	<string name="mango_pro_remove">إلغاء Pro</string>
 	<string name="mango_pro_contact">راسل @MotgerNot على تلجرام</string>
-	<string name="mango_pro_free">مجاني (بإعلانات)</string>
+	<string name="mango_pro_free">مجاني (70 فصل يوميًا)</string>
 	<string name="mango_pro_active_until">Pro لحد %s</string>
 	<string name="mango_sign_out">تسجيل الخروج</string>
 	<string name="mango_sign_out_confirm">التقدّم بتاعك هيتحفظ في حسابك الأول.</string>

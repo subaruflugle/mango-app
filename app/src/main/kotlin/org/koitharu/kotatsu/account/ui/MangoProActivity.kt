@@ -64,6 +64,11 @@ class MangoProActivity : BaseActivity<ActivityMangoProBinding>() {
 
 			else -> getString(R.string.mango_pro_free)
 		}
+		val limit = org.koitharu.kotatsu.download.domain.DownloadQuota.limit(this)
+		if (user != null && limit != Int.MAX_VALUE) {
+			val used = org.koitharu.kotatsu.download.domain.DownloadQuota.used(this).coerceAtMost(limit)
+			viewBinding.textViewStatus.append("\nالتحميل النهاردة: $used من $limit فصل")
+		}
 	}
 
 	private fun contactAdmin() {

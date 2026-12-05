@@ -347,7 +347,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	private fun adjustAdBanner(fragment: Fragment) {
 		val banner = adBanner ?: return
 		// every tab has the banner now, unless Pro
-		val show = org.koitharu.kotatsu.core.ads.MangoAds.showsAds
+		val show = false // banners were removed
 		val wasShown = banner.isVisible
 		if (show) {
 			org.koitharu.kotatsu.core.ads.MangoAds.showBanner(this, banner)

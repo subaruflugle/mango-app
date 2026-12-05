@@ -562,7 +562,55 @@ class DownloadWorker @AssistedInject constructor(
 			}
 		}
 
-		suspend fun schedule(tasks: Collection<Pair<Manga, DownloadTask>>) {
+		/** Mango: keeps the day's chapter limit; what does not fit is left out and the person is told. */
+		private fun applyQuota(tasks: Collection<Pair<Manga, DownloadTask>>): List<Pair<Manga, DownloadTask>> {
+			val limit = org.koitharu.kotatsu.download.domain.DownloadQuota.limit(context)
+			var left = org.koitharu.kotatsu.download.domain.DownloadQuota.remaining(context)
+			val result = ArrayList<Pair<Manga, DownloadTask>>(tasks.size)
+			var cut = false
+			for ((manga, task) in tasks) {
+				val ids = task.chaptersIds?.toList() ?: manga.chapters.orEmpty().map { it.id }
+				if (task.isSilent || ids.isEmpty() || left == Int.MAX_VALUE) {
+					result += manga to task
+					continue
+				}
+				val take = ids.take(left)
+				if (take.size < ids.size) cut = true
+				if (take.isEmpty()) continue
+				left -= take.size
+				org.koitharu.kotatsu.download.domain.DownloadQuota.add(context, take.size)
+				result += if (take.size == ids.size) {
+					manga to task
+				} else {
+					manga to DownloadTask(
+						mangaId = task.mangaId,
+						isPaused = task.isPaused,
+						isSilent = task.isSilent,
+						chaptersIds = take.toLongArray(),
+						destination = task.destination,
+						format = task.format,
+						allowMeteredNetwork = task.allowMeteredNetwork,
+					)
+				}
+			}
+			if (cut) {
+				val text = if (result.isEmpty()) {
+					"وصلت للحد اليومي للتحميل ($limit فصل). كمّل بكرة أو اشترك عشان الحد يزيد."
+				} else {
+					"اتحمّلت الفصول اللي ضمن الحد اليومي ($limit فصل) والباقي كمّله بكرة."
+				}
+				android.os.Handler(android.os.Looper.getMainLooper()).post {
+					android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+				}
+			}
+			return result
+		}
+
+		suspend fun schedule(allTasks: Collection<Pair<Manga, DownloadTask>>) {
+			if (allTasks.isEmpty()) {
+				return
+			}
+			val tasks = applyQuota(allTasks)
 			if (tasks.isEmpty()) {
 				return
 			}

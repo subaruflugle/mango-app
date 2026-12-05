@@ -1281,7 +1281,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_password_invalid">At least 6 characters</string>
 	<string name="mango_network_error">Cannot reach the server. Check your internet connection</string>
 	<string name="mango_account_pro">Account and Pro</string>
-	<string name="mango_account_pro_summary">Your account, Pro without ads</string>
+	<string name="mango_account_pro_summary">Your account, Pro with a bigger download limit</string>
 	<string name="mango_admin">Admin</string>
 	<string name="mango_admin_panel">Control panel</string>
 	<string name="mango_admin_panel_summary">Give or remove Pro for users</string>
@@ -1289,12 +1289,12 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_admin_empty">No users found</string>
 	<string name="mango_admin_done">Saved</string>
 	<string name="mango_pro_title">Koma Pro</string>
-	<string name="mango_pro_summary">No ads anywhere in the app. To subscribe, message the admin on Telegram with your username; the admin turns Pro on for your account.</string>
+	<string name="mango_pro_summary">Daily chapter download limit:\n• Free: 70 chapters a day\n• Monthly: 140 chapters a day (×2)\n• Yearly: 700 chapters a day (×10)\n\nTo subscribe, message the admin on Telegram with your username; the admin turns Pro on for your account.</string>
 	<string name="mango_pro_monthly">Monthly</string>
 	<string name="mango_pro_yearly">Yearly</string>
 	<string name="mango_pro_remove">Remove Pro</string>
 	<string name="mango_pro_contact">Message @MotgerNot on Telegram</string>
-	<string name="mango_pro_free">Free (with ads)</string>
+	<string name="mango_pro_free">Free (70 chapters a day)</string>
 	<string name="mango_pro_active_until">Pro until %s</string>
 	<string name="mango_sign_out">Sign out</string>
 	<string name="mango_sign_out_confirm">Your progress is saved to your account first.</string>
