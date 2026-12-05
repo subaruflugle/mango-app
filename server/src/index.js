@@ -228,7 +228,7 @@ export class Store extends DurableObject {
 		const name = checkName(username);
 		checkPassword(password);
 		const key = name.toLowerCase();
-		if (key === ADMIN) throw new HttpError(409, "This username is taken");
+		if (key === ADMIN || /^(dc|gg)\./.test(key)) throw new HttpError(409, "This username is taken");
 		if (await this.s.get("u:" + key)) throw new HttpError(409, "This username is taken");
 		const salt = randomHex(16);
 		await this.s.put("u:" + key, {
@@ -293,7 +293,7 @@ export class Store extends DurableObject {
 				scope: "identify",
 				token: "https://discord.com/api/oauth2/token",
 				info: "https://discord.com/api/users/@me",
-				prefix: "dc:",
+				prefix: "dc.",
 			};
 		}
 		if (p === "google") {
@@ -306,7 +306,7 @@ export class Store extends DurableObject {
 				scope: "openid profile",
 				token: "https://oauth2.googleapis.com/token",
 				info: "https://openidconnect.googleapis.com/v1/userinfo",
-				prefix: "gg:",
+				prefix: "gg.",
 			};
 		}
 		return null;
@@ -361,7 +361,7 @@ export class Store extends DurableObject {
 			});
 			const ij = await ir.json();
 			const pid = String(p === "google" ? ij.sub || "" : ij.id || "");
-			if (!ir.ok || !/^[0-9A-Za-z_-]{3,64}$/.test(pid)) throw new Error("info");
+			if (!ir.ok || !/^[0-9A-Za-z_-]{3,24}$/.test(pid)) throw new Error("info");
 			const shown = String((p === "google" ? ij.name : ij.global_name || ij.username) || "").trim().slice(0, 32);
 			profile = { pid, shown };
 		} catch (e) {
@@ -371,7 +371,7 @@ export class Store extends DurableObject {
 		if (!(await this.s.get("u:" + key))) {
 			const nm = profile.shown || (p === "google" ? "Google" : "Discord");
 			// the hash can never match a password hash, so these accounts only sign in through the provider
-			await this.s.put("u:" + key, { name: nm, salt: "", hash: "!", pro: null, display: nm, created: Date.now(), oauth: p });
+			await this.s.put("u:" + key, { name: key, salt: "", hash: "!", pro: null, display: nm, created: Date.now(), oauth: p });
 		}
 		const one = randomHex(24);
 		await this.s.put("oc:" + one, { u: key, ch: st.ch, exp: Date.now() + 2 * 60 * 1000 });
@@ -428,8 +428,7 @@ export class Store extends DurableObject {
 		const user = await this.s.get("u:" + key);
 		const until = user?.pro?.until || 0;
 		return {
-			// accounts made through Google or Discord show the name they chose
-			username: (user?.oauth && user?.display) || user?.name || key,
+			username: user?.name || key,
 			isAdmin: key === ADMIN,
 			pro: key === ADMIN || until > Date.now(),
 			display: user?.display || null,
