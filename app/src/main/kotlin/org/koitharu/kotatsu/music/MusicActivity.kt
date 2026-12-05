@@ -210,7 +210,7 @@ class MusicActivity : BaseActivity<ActivityMangoListBinding>() {
 		override fun onBindViewHolder(holder: Holder, position: Int) {
 			val item = items[position]
 			val onSurface = MaterialColors.getColor(holder.row, com.google.android.material.R.attr.colorOnSurface)
-			val primary = MaterialColors.getColor(holder.row, com.google.android.material.R.attr.colorPrimary)
+			val primary = MaterialColors.getColor(holder.row, androidx.appcompat.R.attr.colorPrimary)
 			if (item is PlaylistRow) {
 				holder.title.text = item.name
 				holder.sub.text = "${item.count} أغنية"

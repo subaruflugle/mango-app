@@ -290,7 +290,7 @@ class MusicPlayerActivity : BaseActivity<ActivityKomaPlayerBinding>() {
 		)
 		val fav = song != null && song.id in MusicStore.favorites(this)
 		favButton.setImageResource(if (fav) R.drawable.ic_koma_heart else R.drawable.ic_koma_heart_outline)
-		tint(favButton, if (fav) com.google.android.material.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurface)
+		tint(favButton, if (fav) androidx.appcompat.R.attr.colorPrimary else com.google.android.material.R.attr.colorOnSurface)
 		durationView.text = MusicDialogs.time((song?.duration ?: 0L))
 		seek.max = (MusicPlayer.duration.takeIf { it > 0 } ?: song?.duration?.toInt() ?: 0)
 		progress()
