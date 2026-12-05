@@ -1427,6 +1427,12 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_website_summary">The official Koma website: download the latest version, see the features and screenshots. manga-koma.pages.dev</string>
 	<string name="mango_discord">Join our Discord</string>
 	<string name="mango_discord_summary">Chat with other readers, report broken sources and suggest ideas</string>
+	<string name="koma_layout_toggle">Grid or list</string>
+	<string name="koma_hidden_mode">Hidden mode</string>
+	<string name="koma_hidden_on">Turn on hidden mode</string>
+	<string name="koma_hidden_off">Turn off hidden mode</string>
+	<string name="koma_hidden_enabled">Hidden mode is on for this source: nothing you read is saved to history</string>
+	<string name="koma_hidden_disabled">Hidden mode is off for this source</string>
 	<string name="koma_tap_fx">Tap effects</string>
 	<string name="koma_tap_fx_summary">Stars and planets fly out of every tap</string>
 	<string name="koma_transition_fx">Transition effects</string>

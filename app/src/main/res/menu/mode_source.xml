@@ -29,6 +29,18 @@
 		app:showAsAction="ifRoom|withText" />
 
 	<item
+		android:id="@+id/action_hide_on"
+		android:icon="@drawable/ic_incognito"
+		android:title="@string/koma_hidden_on"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_hide_off"
+		android:icon="@drawable/ic_incognito"
+		android:title="@string/koma_hidden_off"
+		app:showAsAction="never" />
+
+	<item
 		android:id="@+id/action_shortcut"
 		android:icon="@drawable/ic_shortcut"
 		android:title="@string/create_shortcut"

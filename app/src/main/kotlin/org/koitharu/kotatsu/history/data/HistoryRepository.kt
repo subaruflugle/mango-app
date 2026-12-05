@@ -239,10 +239,11 @@ class HistoryRepository @Inject constructor(
 		return db.getHistoryDao().findPopularSources(limit).toMangaSources()
 	}
 
-	fun shouldSkip(manga: Manga): Boolean = settings.isIncognitoModeEnabled(manga.isNsfw())
+	fun shouldSkip(manga: Manga): Boolean =
+		settings.isIncognitoModeEnabled(manga.isNsfw()) || settings.isSourceHidden(manga.source.name)
 
 	fun observeShouldSkip(manga: Manga): Flow<Boolean> {
-		return settings.observe(AppSettings.KEY_INCOGNITO_MODE, AppSettings.KEY_INCOGNITO_NSFW)
+		return settings.observe(AppSettings.KEY_INCOGNITO_MODE, AppSettings.KEY_INCOGNITO_NSFW, AppSettings.KEY_HIDDEN_SOURCES)
 			.map { shouldSkip(manga) }
 			.distinctUntilChanged()
 	}

@@ -72,6 +72,10 @@ class SourcesManageViewModel @Inject constructor(
 		}
 	}
 
+	fun isHidden(source: MangaSource) = settings.isSourceHidden(source.name)
+
+	fun setHidden(sources: Collection<MangaSource>, hidden: Boolean) = settings.setSourcesHidden(sources.map { it.name }, hidden)
+
 	fun setPinned(source: MangaSource, isPinned: Boolean) {
 		launchJob(Dispatchers.Default) {
 			val rollback = repository.setIsPinned(setOf(source), isPinned)

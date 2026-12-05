@@ -43,6 +43,12 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 	override fun onViewBindingCreated(binding: FragmentMangoCommunityBinding, savedInstanceState: Bundle?) {
 		super.onViewBindingCreated(binding, savedInstanceState)
 		binding.recyclerView.adapter = adapter
+		applyLayout(LayoutChoice.isGrid(requireContext(), "community"))
+		binding.fabLayout.setOnClickListener {
+			val grid = !LayoutChoice.isGrid(requireContext(), "community")
+			LayoutChoice.set(requireContext(), "community", grid)
+			applyLayout(grid)
+		}
 		binding.swipeRefresh.setOnRefreshListener { load() }
 		binding.fabCreate.setOnClickListener { onCreateClick() }
 		binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -67,11 +73,25 @@ class CommunityFragment : BaseFragment<FragmentMangoCommunityBinding>() {
 			top = bars.top + base,
 			bottom = bars.bottom + base * 10,
 		)
+		binding.fabLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+			bottomMargin = bars.bottom + base * 2
+			marginStart = bars.left + base * 2
+		}
 		binding.fabCreate.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 			bottomMargin = bars.bottom + base * 2
 			marginEnd = bars.right + base * 2
 		}
 		return WindowInsetsCompat.CONSUMED
+	}
+
+	private fun applyLayout(grid: Boolean) {
+		val binding = viewBinding ?: return
+		binding.recyclerView.layoutManager = if (grid) {
+			androidx.recyclerview.widget.GridLayoutManager(requireContext(), 2)
+		} else {
+			androidx.recyclerview.widget.LinearLayoutManager(requireContext())
+		}
+		binding.fabLayout.setImageResource(if (grid) R.drawable.ic_list else R.drawable.ic_grid)
 	}
 
 	private fun load() {

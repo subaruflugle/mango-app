@@ -12,6 +12,11 @@
 		android:title="@string/pin" />
 
 	<item
+		android:id="@+id/action_hidden"
+		android:checkable="true"
+		android:title="@string/koma_hidden_mode" />
+
+	<item
 		android:id="@+id/action_shortcut"
 		android:title="@string/create_shortcut" />
 

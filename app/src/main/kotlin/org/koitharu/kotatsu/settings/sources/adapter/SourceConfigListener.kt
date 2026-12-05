@@ -13,5 +13,9 @@ interface SourceConfigListener : OnTipCloseListener<SourceConfigItem.Tip> {
 
 	fun onItemPinClick(item: SourceConfigItem.SourceItem)
 
+	fun isItemHidden(item: SourceConfigItem.SourceItem): Boolean
+
+	fun onItemHiddenClick(item: SourceConfigItem.SourceItem)
+
 	fun onItemEnabledChanged(item: SourceConfigItem.SourceItem, isEnabled: Boolean)
 }

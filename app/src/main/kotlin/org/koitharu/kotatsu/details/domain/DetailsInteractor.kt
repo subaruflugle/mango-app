@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.isNsfw
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -59,10 +60,10 @@ class DetailsInteractor @Inject constructor(
 	fun observeIncognitoMode(mangaFlow: Flow<Manga?>): Flow<TriStateOption> {
 		return mangaFlow
 			.filterNotNull()
-			.distinctUntilChangedBy { it.isNsfw() }
+			.distinctUntilChangedBy { it.isNsfw() to it.source.name }
 			.combine(observeIncognitoMode()) { manga, globalIncognito ->
 				when {
-					globalIncognito -> TriStateOption.ENABLED
+					globalIncognito || settings.isSourceHidden(manga.source.name) -> TriStateOption.ENABLED
 					manga.isNsfw() -> settings.incognitoModeForNsfw
 					else -> TriStateOption.DISABLED
 				}
@@ -92,7 +93,6 @@ class DetailsInteractor @Inject constructor(
 
 	suspend fun findRemote(seed: Manga) = localMangaRepository.getRemoteManga(seed)
 
-	private fun observeIncognitoMode() = settings.observeAsFlow(AppSettings.KEY_INCOGNITO_MODE) {
-		isIncognitoModeEnabled
-	}
+	private fun observeIncognitoMode() = settings.observe(AppSettings.KEY_INCOGNITO_MODE, AppSettings.KEY_HIDDEN_SOURCES)
+		.map { settings.isIncognitoModeEnabled }
 }

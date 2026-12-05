@@ -1,6 +1,7 @@
 package org.koitharu.kotatsu.settings.sources.manage
 
 import android.os.Bundle
+import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -127,6 +128,17 @@ class SourcesManageFragment :
 		viewLifecycleScope.launch {
 			shortcutManager.requestPinShortcut(item.source)
 		}
+	}
+
+	override fun isItemHidden(item: SourceConfigItem.SourceItem) = viewModel.isHidden(item.source)
+
+	override fun onItemHiddenClick(item: SourceConfigItem.SourceItem) {
+		viewModel.setHidden(listOf(item.source), !viewModel.isHidden(item.source))
+		Toast.makeText(
+			requireContext(),
+			if (viewModel.isHidden(item.source)) R.string.koma_hidden_enabled else R.string.koma_hidden_disabled,
+			Toast.LENGTH_SHORT,
+		).show()
 	}
 
 	override fun onItemPinClick(item: SourceConfigItem.SourceItem) {

@@ -1409,6 +1409,12 @@
 	<string name="mango_website_summary">الموقع الرسمي لتطبيق Koma: حمّل أحدث نسخة من التطبيق وشوف المميزات والصور. manga-koma.pages.dev</string>
 	<string name="mango_discord">انضم لسيرفر ديسكورد</string>
 	<string name="mango_discord_summary">اتكلم مع القرّاء، بلّغ عن المصادر المعطلة، واقترح أفكارك</string>
+	<string name="koma_layout_toggle">عرض شبكي أو قائمة</string>
+	<string name="koma_hidden_mode">وضع الإخفاء</string>
+	<string name="koma_hidden_on">تفعيل وضع الإخفاء</string>
+	<string name="koma_hidden_off">إلغاء وضع الإخفاء</string>
+	<string name="koma_hidden_enabled">وضع الإخفاء شغال للمصدر ده: مفيش حاجة بتقراها بتتسجل في السجل</string>
+	<string name="koma_hidden_disabled">وضع الإخفاء اتلغى للمصدر ده</string>
 	<string name="koma_tap_fx">تأثيرات النقر</string>
 	<string name="koma_tap_fx_summary">نجوم وكواكب تتطاير عند كل نقرة</string>
 	<string name="koma_transition_fx">تأثيرات الانتقال</string>

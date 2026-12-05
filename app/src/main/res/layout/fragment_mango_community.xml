@@ -19,6 +19,16 @@
 
 	</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+	<com.google.android.material.floatingactionbutton.FloatingActionButton
+		android:id="@+id/fabLayout"
+		style="?attr/floatingActionButtonSmallStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|start"
+		android:layout_margin="16dp"
+		android:contentDescription="@string/koma_layout_toggle"
+		app:srcCompat="@drawable/ic_grid" />
+
 	<com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 		android:id="@+id/fabCreate"
 		android:layout_width="wrap_content"

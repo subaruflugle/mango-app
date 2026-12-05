@@ -331,7 +331,7 @@ class MangaSourcesRepository @Inject constructor(
 	}
 
 	suspend fun trackUsage(source: MangaSource) {
-		if (!settings.isIncognitoModeEnabled(source.isNsfw())) {
+		if (!settings.isIncognitoModeEnabled(source.isNsfw()) && !settings.isSourceHidden(source.name)) {
 			dao.setLastUsed(source.name, System.currentTimeMillis())
 		}
 	}

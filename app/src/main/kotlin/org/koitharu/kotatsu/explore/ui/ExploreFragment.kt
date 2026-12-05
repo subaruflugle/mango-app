@@ -205,6 +205,8 @@ class ExploreFragment :
 		menu.findItem(R.id.action_shortcut).isVisible = isSingleSelection
 		menu.findItem(R.id.action_pin).isVisible = selectedSources.all { !it.isPinned }
 		menu.findItem(R.id.action_unpin).isVisible = selectedSources.all { it.isPinned }
+		menu.findItem(R.id.action_hide_on)?.isVisible = selectedSources.any { !viewModel.isHidden(it.mangaSource) }
+		menu.findItem(R.id.action_hide_off)?.isVisible = selectedSources.all { viewModel.isHidden(it.mangaSource) }
 		menu.findItem(R.id.action_disable)?.isVisible = !viewModel.isAllSourcesEnabled.value &&
 			selectedSources.all { it.mangaSource is ParserMangaSource }
 		menu.findItem(R.id.action_delete)?.isVisible = selectedSources.all { it.mangaSource is ExternalMangaSource }
@@ -243,6 +245,18 @@ class ExploreFragment :
 
 			R.id.action_pin -> {
 				viewModel.setSourcesPinned(selectedSources, isPinned = true)
+				mode?.finish()
+			}
+
+			R.id.action_hide_on -> {
+				viewModel.setSourcesHidden(selectedSources.map { it.mangaSource }, true)
+				android.widget.Toast.makeText(requireContext(), R.string.koma_hidden_enabled, android.widget.Toast.LENGTH_SHORT).show()
+				mode?.finish()
+			}
+
+			R.id.action_hide_off -> {
+				viewModel.setSourcesHidden(selectedSources.map { it.mangaSource }, false)
+				android.widget.Toast.makeText(requireContext(), R.string.koma_hidden_disabled, android.widget.Toast.LENGTH_SHORT).show()
 				mode?.finish()
 			}
 

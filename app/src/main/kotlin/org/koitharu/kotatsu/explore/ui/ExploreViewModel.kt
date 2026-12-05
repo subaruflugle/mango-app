@@ -151,6 +151,11 @@ class ExploreViewModel @Inject constructor(
 		}
 	}
 
+	fun isHidden(source: MangaSource) = settings.isSourceHidden(source.name)
+
+	fun setSourcesHidden(sources: Collection<MangaSource>, hidden: Boolean) =
+		settings.setSourcesHidden(sources.map { it.name }, hidden)
+
 	fun setSourcesPinned(sources: Collection<MangaSource>, isPinned: Boolean) {
 		launchJob(Dispatchers.Default) {
 			sourcesRepository.setIsPinned(sources, isPinned)
