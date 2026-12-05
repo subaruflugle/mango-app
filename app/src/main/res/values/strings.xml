@@ -1428,6 +1428,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_discord">Join our Discord</string>
 	<string name="mango_discord_summary">Chat with other readers, report broken sources and suggest ideas</string>
 	<string name="koma_layout_toggle">Grid or list</string>
+	<string name="koma_source_options">Source options</string>
 	<string name="koma_hidden_mode">Hidden mode</string>
 	<string name="koma_hidden_on">Turn on hidden mode</string>
 	<string name="koma_hidden_off">Turn off hidden mode</string>

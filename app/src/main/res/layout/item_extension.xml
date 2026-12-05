@@ -51,6 +51,15 @@
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content" />
 
+		<ImageButton
+			android:id="@+id/button_more"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:background="?attr/selectableItemBackgroundBorderless"
+			android:contentDescription="@string/koma_source_options"
+			android:src="@drawable/ic_koma_more_vert"
+			android:visibility="gone" />
+
 		<com.google.android.material.progressindicator.CircularProgressIndicator
 			android:id="@+id/progressBar"
 			android:layout_width="wrap_content"

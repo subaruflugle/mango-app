@@ -32,6 +32,9 @@ class SourceSettingsFragment : BasePreferenceFragment(0), Preference.OnPreferenc
 
 	private val viewModel: SourceSettingsViewModel by viewModels()
 
+	@javax.inject.Inject
+	lateinit var runtime: org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime
+
 	override fun onResume() {
 		super.onResume()
 		context?.let { ctx ->
@@ -41,9 +44,10 @@ class SourceSettingsFragment : BasePreferenceFragment(0), Preference.OnPreferenc
 	}
 
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-		preferenceManager.sharedPreferencesName = viewModel.source.name.replace(File.separatorChar, '$')
+		preferenceManager.sharedPreferencesName = SourceSettings.prefsName(viewModel.source)
 		addPreferencesFromResource(R.xml.pref_source)
 		addPreferencesFromRepository(viewModel.repository)
+		addExtensionPreferences()
 		val isValidSource = viewModel.repository !is EmptyMangaRepository
 
 		findPreference<SwitchPreferenceCompat>(KEY_ENABLE)?.run {
@@ -55,6 +59,15 @@ class SourceSettingsFragment : BasePreferenceFragment(0), Preference.OnPreferenc
 			isVisible = authProvider != null
 		}
 		findPreference<Preference>(SourceSettings.KEY_SLOWDOWN)?.isVisible = isValidSource
+	}
+
+	/** Koma: like Mihon, an installed extension puts its own settings (language, quality, mirrors...) on this screen. */
+	private fun addExtensionPreferences() {
+		val source = viewModel.source as? org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource ?: return
+		runCatching {
+			val configurable = runtime.findSource(source.sourceId) as? eu.kanade.tachiyomi.source.ConfigurableSource
+			configurable?.setupPreferenceScreen(preferenceScreen)
+		}
 	}
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

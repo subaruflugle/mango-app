@@ -45,6 +45,9 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 	lateinit var runtime: ExtensionsRuntime
 
 	@Inject
+	lateinit var settings: org.koitharu.kotatsu.core.prefs.AppSettings
+
+	@Inject
 	lateinit var health: org.koitharu.kotatsu.extensions.runtime.ExtensionsHealth
 
 	private var isChecking = false
@@ -206,6 +209,36 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 		menu.show()
 	}
 
+	/** Koma: the menu of one installed source: hidden mode and its settings. */
+	private fun showSourceMenu(anchor: View, item: Item) {
+		if (item.isBroken) return
+		val source = TachiyomiMangaSource(item.id)
+		val menu = PopupMenu(this, anchor)
+		menu.menu.add(Menu.NONE, 1, 0, R.string.koma_hidden_mode).apply {
+			isCheckable = true
+			isChecked = settings.isSourceHidden(source.name)
+		}
+		menu.menu.add(Menu.NONE, 2, 1, R.string.settings)
+		menu.setOnMenuItemClickListener {
+			when (it.itemId) {
+				1 -> {
+					val on = !settings.isSourceHidden(source.name)
+					settings.setSourcesHidden(listOf(source.name), on)
+					android.widget.Toast.makeText(
+						this,
+						if (on) R.string.koma_hidden_enabled else R.string.koma_hidden_disabled,
+						android.widget.Toast.LENGTH_SHORT,
+					).show()
+					adapter.notifyDataSetChanged()
+				}
+
+				2 -> router.openSourceSettings(source)
+			}
+			true
+		}
+		menu.show()
+	}
+
 	private data class Item(
 		val id: Long,
 		val title: String,
@@ -246,6 +279,18 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 					getResourceId(0, 0).also { recycle() }
 				},
 			)
+			val hidden = !item.isBroken && settings.isSourceHidden(TachiyomiMangaSource(item.id).name)
+			binding.textViewSummary.text = if (hidden) {
+				item.summary + " · " + getString(R.string.koma_hidden_mode)
+			} else {
+				item.summary
+			}
+			binding.buttonMore.isVisible = !item.isBroken
+			binding.buttonMore.setOnClickListener { showSourceMenu(it, item) }
+			binding.root.setOnLongClickListener {
+				showSourceMenu(binding.buttonMore, item)
+				true
+			}
 			binding.root.setOnClickListener {
 				if (!item.isBroken) router.openList(TachiyomiMangaSource(item.id), null, null)
 			}

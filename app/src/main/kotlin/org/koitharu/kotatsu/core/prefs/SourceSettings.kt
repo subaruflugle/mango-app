@@ -18,10 +18,7 @@ import java.net.IDN
 
 class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig {
 
-    private val prefs = context.getSharedPreferences(
-        source.name.replace(File.separatorChar, '$'),
-        Context.MODE_PRIVATE,
-    )
+    private val prefs = context.getSharedPreferences(prefsName(source), Context.MODE_PRIVATE)
 
 	var defaultSortOrder: SortOrder?
 		get() = prefs.getEnumValue(KEY_SORT_ORDER, SortOrder::class.java)
@@ -97,6 +94,15 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
 	}
 
 	companion object {
+
+		/**
+		 * Koma: the file the source's settings live in. An installed extension keeps its own preferences there too
+		 * ("source_<id>", like Mihon), so what the extension saves and what the source settings screen shows agree.
+		 */
+		fun prefsName(source: MangaSource): String = when (source) {
+			is org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource -> "source_" + source.sourceId
+			else -> source.name.replace(File.separatorChar, '$')
+		}
 
 		const val KEY_DOMAIN = "domain"
 		const val KEY_NO_CAPTCHA = "no_captcha"
