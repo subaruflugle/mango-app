@@ -40,14 +40,41 @@
 			android:padding="24dp"
 			android:visibility="invisible">
 
-			<TextView
-				android:id="@+id/textViewAvatar"
+			<com.google.android.material.imageview.ShapeableImageView
+				android:id="@+id/imageViewCover"
+				android:layout_width="match_parent"
+				android:layout_height="150dp"
+				android:layout_marginBottom="-48dp"
+				android:importantForAccessibility="no"
+				android:scaleType="centerCrop"
+				android:visibility="gone"
+				app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Large" />
+
+			<FrameLayout
 				android:layout_width="96dp"
-				android:layout_height="96dp"
-				android:background="@drawable/bg_mango_circle"
-				android:gravity="center"
-				android:textAppearance="?textAppearanceDisplaySmall"
-				android:textColor="?attr/colorOnPrimaryContainer" />
+				android:layout_height="96dp">
+
+				<TextView
+					android:id="@+id/textViewAvatar"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:background="@drawable/bg_mango_circle"
+					android:gravity="center"
+					android:textAppearance="?textAppearanceDisplaySmall"
+					android:textColor="?attr/colorOnPrimaryContainer" />
+
+				<com.google.android.material.imageview.ShapeableImageView
+					android:id="@+id/imageViewAvatar"
+					android:layout_width="match_parent"
+					android:layout_height="match_parent"
+					android:importantForAccessibility="no"
+					android:scaleType="centerCrop"
+					android:visibility="gone"
+					app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
+					app:strokeColor="?android:colorBackground"
+					app:strokeWidth="3dp" />
+
+			</FrameLayout>
 
 			<TextView
 				android:id="@+id/textViewName"

@@ -233,7 +233,15 @@ class MangoAccount @Inject constructor(
 		val isMe: Boolean,
 		val stats: Stats?,
 		val created: Long,
+		val avatarV: Long = 0,
+		val coverV: Long = 0,
 	) {
+		val avatarUrl: String? get() = imageUrl("avatar", avatarV)
+		val coverUrl: String? get() = imageUrl("cover", coverV)
+
+		private fun imageUrl(kind: String, version: Long): String? =
+			if (version <= 0) null else "${BuildConfig.MANGO_SERVER_URL.trimEnd('/')}/api/img/$kind/$username?v=$version"
+
 		val shownName: String get() = display?.takeIf { it.isNotBlank() } ?: username
 	}
 
@@ -275,8 +283,28 @@ class MangoAccount @Inject constructor(
 				)
 			},
 			created = o.optLong("created"),
+			avatarV = o.optLong("avatarV"),
+			coverV = o.optLong("coverV"),
 		)
 	}
+
+	/** Sets the profile picture or the cover ([kind] is "avatar" or "cover"). [jpeg] is a small JPEG. */
+	suspend fun uploadImage(kind: String, jpeg: ByteArray): Profile = parseProfile(
+		withContext(Dispatchers.IO) {
+			val base = BuildConfig.MANGO_SERVER_URL.trimEnd('/')
+			val request = Request.Builder().url("$base/api/profile/image/$kind").header("X-Koma", "1")
+				.header("Authorization", "Bearer " + prefs.getString(KEY_TOKEN, "").orEmpty())
+				.put(jpeg.toRequestBody("image/jpeg".toMediaType())).build()
+			client.newCall(request).execute().use { response ->
+				val json = runCatching { JSONObject(response.body.string()) }.getOrNull() ?: JSONObject()
+				if (!response.isSuccessful) throw ServerException(json.optString("error").ifEmpty { "HTTP ${response.code}" })
+				json
+			}
+		}.getJSONObject("profile"),
+	)
+
+	suspend fun deleteImage(kind: String): Profile =
+		parseProfile(call("DELETE", "/api/profile/image/$kind").getJSONObject("profile"))
 
 	private fun enc(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
 

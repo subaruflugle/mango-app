@@ -2,7 +2,20 @@ package org.koitharu.kotatsu.community
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import coil3.ImageLoader
+import coil3.request.ImageRequest
+import coil3.request.target
+import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import android.text.InputType
 import android.view.View
 import android.widget.LinearLayout
@@ -33,6 +46,16 @@ class ProfileActivity : BaseActivity<ActivityMangoProfileBinding>() {
 
 	@Inject
 	lateinit var account: MangoAccount
+
+	@Inject
+	lateinit var coil: ImageLoader
+
+	/** Which picture the gallery is picking: "avatar" or "cover". */
+	private var pendingKind = "avatar"
+
+	private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+		if (uri != null) uploadPicked(pendingKind, uri)
+	}
 
 	private var username: String? = null
 	private var profile: MangoAccount.Profile? = null
@@ -107,6 +130,16 @@ class ProfileActivity : BaseActivity<ActivityMangoProfileBinding>() {
 		val b = viewBinding
 		b.content.visibility = View.VISIBLE
 		b.textViewAvatar.text = p.shownName.trim().take(1).uppercase()
+		val avatarUrl = p.avatarUrl
+		b.imageViewAvatar.isVisible = avatarUrl != null
+		if (avatarUrl != null) {
+			coil.enqueue(ImageRequest.Builder(this).data(avatarUrl).target(b.imageViewAvatar).build())
+		}
+		val coverUrl = p.coverUrl
+		b.imageViewCover.isVisible = coverUrl != null
+		if (coverUrl != null) {
+			coil.enqueue(ImageRequest.Builder(this).data(coverUrl).target(b.imageViewCover).build())
+		}
 		MangoBadgeColors.of(p.badge)?.let { b.textViewAvatar.setTextColor(it) }
 		b.textViewName.text = p.shownName
 		MangoBadgeColors.setVerified(b.textViewName, p.badge)
@@ -150,6 +183,80 @@ class ProfileActivity : BaseActivity<ActivityMangoProfileBinding>() {
 		}.trim()
 	}
 
+	private fun removePicture(kind: String) {
+		lifecycleScope.launch {
+			try {
+				show(account.deleteImage(kind))
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Exception) {
+				toast(e.message)
+			}
+		}
+	}
+
+	private fun uploadPicked(kind: String, uri: Uri) {
+		viewBinding.progressBar.isVisible = true
+		lifecycleScope.launch {
+			try {
+				val bytes = withContext(Dispatchers.Default) { encode(uri, kind) }
+				if (bytes == null) {
+					toast(getString(R.string.koma_photo_failed))
+				} else {
+					show(account.uploadImage(kind, bytes))
+				}
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Exception) {
+				toast(e.message)
+			} finally {
+				viewBinding.progressBar.isVisible = false
+			}
+		}
+	}
+
+	/** Crops the picture to a square (profile picture) or a wide strip (cover) and squeezes it under the server's limit. */
+	private fun encode(uri: Uri, kind: String): ByteArray? {
+		val wantedWidth = if (kind == "avatar") 384 else 960
+		val wantedHeight = if (kind == "avatar") 384 else 480
+		val source = decode(uri, wantedWidth * 2) ?: return null
+		val ratio = wantedWidth.toFloat() / wantedHeight
+		var w = source.width
+		var h = (w / ratio).toInt()
+		if (h > source.height) {
+			h = source.height
+			w = (h * ratio).toInt()
+		}
+		val cropped = Bitmap.createBitmap(source, (source.width - w) / 2, (source.height - h) / 2, w, h)
+		val scaled = Bitmap.createScaledBitmap(cropped, wantedWidth, wantedHeight, true)
+		var quality = 88
+		while (quality >= 40) {
+			val out = ByteArrayOutputStream()
+			scaled.compress(Bitmap.CompressFormat.JPEG, quality, out)
+			if (out.size() <= 110_000) return out.toByteArray()
+			quality -= 8
+		}
+		return null
+	}
+
+	private fun decode(uri: Uri, maxSide: Int): Bitmap? = runCatching {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+			ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { decoder, info, _ ->
+				decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+				val big = maxOf(info.size.width, info.size.height)
+				if (big > maxSide) decoder.setTargetSampleSize(big / maxSide)
+			}
+		} else {
+			val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+			contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+			var sample = 1
+			while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+			contentResolver.openInputStream(uri)?.use {
+				BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+			}
+		}
+	}.getOrNull()
+
 	private fun onPrimaryClick() {
 		val p = profile ?: return
 		if (p.isMe) {
@@ -186,11 +293,21 @@ class ProfileActivity : BaseActivity<ActivityMangoProfileBinding>() {
 			setText(p.bio.orEmpty())
 		}
 		bioLayout.addView(bioEdit)
+		fun action(textRes: Int, onClick: () -> Unit) = MaterialButton(this, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+			setText(textRes)
+			isAllCaps = false
+			gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+			setOnClickListener { onClick() }
+		}
 		val box = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
 			setPadding(pad, pad / 2, pad, 0)
 			addView(nameLayout)
 			addView(bioLayout)
+			addView(action(R.string.koma_photo_change) { pendingKind = "avatar"; pickImage.launch("image/*") })
+			if (p.avatarV > 0) addView(action(R.string.koma_photo_remove) { removePicture("avatar") })
+			addView(action(R.string.koma_cover_change) { pendingKind = "cover"; pickImage.launch("image/*") })
+			if (p.coverV > 0) addView(action(R.string.koma_cover_remove) { removePicture("cover") })
 		}
 		MaterialAlertDialogBuilder(this)
 			.setTitle(R.string.mango_profile_edit)

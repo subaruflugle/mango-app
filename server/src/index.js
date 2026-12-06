@@ -149,6 +149,8 @@ export class Store extends DurableObject {
 		}
 		// only the Worker itself can reach this one: the outer fetch below never forwards a path that is not /api/
 		if (pathname === "/__discord_ai" && m === "POST") return this.discordAsk(await body(request));
+		const imgm = pathname.match(/^\/api\/img\/(avatar|cover)\/([A-Za-z0-9_.-]{1,32})$/);
+		if (imgm && m === "GET") return this.imageGet(imgm[1], imgm[2].toLowerCase());
 		const session = await this.session(request);
 		if (pathname === "/api/me" && m === "GET") return json({ user: await this.view(session.u) });
 		if (pathname === "/api/quota" && m === "GET") return this.quota(session.u, {});
@@ -161,6 +163,9 @@ export class Store extends DurableObject {
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
 		if (pathname === "/api/profile" && m === "POST") return this.editProfile(session.u, await body(request));
+		const imm = pathname.match(/^\/api\/profile\/image\/(avatar|cover)$/);
+		if (imm && m === "PUT") return this.imagePut(session.u, imm[1], request);
+		if (imm && m === "DELETE") return this.imageDelete(session.u, imm[1]);
 		if (pathname === "/api/stats" && m === "PUT") return this.putStats(session.u, await body(request));
 		if (pathname === "/api/whois" && m === "GET") return this.whois(searchParams.get("display") || "");
 		if (pathname === "/api/dm" && m === "GET") return this.conversations(session.u);
@@ -746,6 +751,36 @@ export class Store extends DurableObject {
 		return json({ username: null });
 	}
 
+	// profile picture and cover: small JPEGs kept as they are, one per user and kind
+	async imageGet(kind, key) {
+		const buf = await this.s.get("im:" + kind + ":" + key);
+		if (!buf) throw new HttpError(404, "No image");
+		return new Response(buf, {
+			headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
+		});
+	}
+
+	async imagePut(key, kind, request) {
+		const buf = await request.arrayBuffer();
+		if (buf.byteLength < 200 || buf.byteLength > 120000) throw new HttpError(413, "Image too large");
+		const b = new Uint8Array(buf);
+		if (!(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new HttpError(415, "JPEG only");
+		const user = await this.s.get("u:" + key);
+		if (!user) throw new HttpError(404, "No such user");
+		user[kind === "avatar" ? "avV" : "cvV"] = Date.now();
+		await this.s.put({ ["im:" + kind + ":" + key]: buf, ["u:" + key]: user });
+		return this.profile(key, key);
+	}
+
+	async imageDelete(key, kind) {
+		const user = await this.s.get("u:" + key);
+		if (!user) throw new HttpError(404, "No such user");
+		user[kind === "avatar" ? "avV" : "cvV"] = 0;
+		await this.s.delete("im:" + kind + ":" + key);
+		await this.s.put("u:" + key, user);
+		return this.profile(key, key);
+	}
+
 	async profile(me, key) {
 		const user = await this.s.get("u:" + key);
 		if (!user) throw new HttpError(404, "No such user");
@@ -754,6 +789,8 @@ export class Store extends DurableObject {
 				username: user.name || key,
 				display: user.display || null,
 				bio: user.bio || null,
+				avatarV: user.avV || 0,
+				coverV: user.cvV || 0,
 				badge: this.badgeOf(key, user),
 				followers: user.followers || 0,
 				following: user.following || 0,

@@ -1414,6 +1414,11 @@
 	<string name="koma_wallpapers">خلفيات</string>
 	<string name="koma_wallpaper_none">لا خلفيات</string>
 	<string name="koma_wallpaper_n">الخلفية %d</string>
+	<string name="koma_photo_change">تغيير الصورة الشخصية</string>
+	<string name="koma_photo_remove">حذف الصورة الشخصية</string>
+	<string name="koma_cover_change">تغيير الخلفية</string>
+	<string name="koma_cover_remove">حذف الخلفية</string>
+	<string name="koma_photo_failed">مقدرتش أستخدم الصورة دي</string>
 	<string name="koma_hidden_mode">وضع الإخفاء</string>
 	<string name="koma_hidden_on">تفعيل وضع الإخفاء</string>
 	<string name="koma_hidden_off">إلغاء وضع الإخفاء</string>

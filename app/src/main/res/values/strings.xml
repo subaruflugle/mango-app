@@ -1432,6 +1432,11 @@ Optional — skip it and you appear as anon.</string>
 	<string name="koma_wallpapers">Wallpapers</string>
 	<string name="koma_wallpaper_none">No wallpaper</string>
 	<string name="koma_wallpaper_n">Wallpaper %d</string>
+	<string name="koma_photo_change">Change profile picture</string>
+	<string name="koma_photo_remove">Remove profile picture</string>
+	<string name="koma_cover_change">Change cover</string>
+	<string name="koma_cover_remove">Remove cover</string>
+	<string name="koma_photo_failed">Could not use this image</string>
 	<string name="koma_hidden_mode">Hidden mode</string>
 	<string name="koma_hidden_on">Turn on hidden mode</string>
 	<string name="koma_hidden_off">Turn off hidden mode</string>
