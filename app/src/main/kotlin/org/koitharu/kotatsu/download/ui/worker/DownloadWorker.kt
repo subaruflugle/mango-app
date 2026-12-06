@@ -635,7 +635,7 @@ class DownloadWorker @AssistedInject constructor(
 				OneTimeWorkRequestBuilder<DownloadWorker>()
 					.setConstraints(createConstraints(task.allowMeteredNetwork))
 					.addTag(TAG)
-					.addTag(OWNER_TAG + org.koitharu.kotatsu.account.MangoAccount.ownerNow)
+					.addTag(org.koitharu.kotatsu.local.data.LocalOwners.OWNER_TAG + org.koitharu.kotatsu.account.MangoAccount.ownerNow)
 					.keepResultsForAtLeast(30, TimeUnit.DAYS)
 					.setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.SECONDS)
 					.setInputData(task.toData())
@@ -670,9 +670,6 @@ class DownloadWorker @AssistedInject constructor(
 		const val DOWNLOAD_ERROR_DELAY = 2_000L
 		const val MAX_RETRY_DELAY = 7_200_000L // 2 hours
 		const val TAG = "download"
-
-		/** Mango: marks which account started a download; the downloads list shows each account its own. */
-		const val OWNER_TAG = "owner:"
 		const val DOWNLOAD_AD_URL = "https://uplcm.com/4/12383286"
 	}
 }

@@ -16,6 +16,12 @@ class LocalOwners(context: Context) {
 	/** A download in the downloads list, told apart by its work id. */
 	fun allowsWork(id: String, tagOwner: String?): Boolean = check("w:$id", tagOwner)
 
+	companion object {
+
+		/** Marks which account started a download; the downloads list shows each account its own. */
+		const val OWNER_TAG = "owner:"
+	}
+
 	private fun check(name: String, known: String? = null): Boolean {
 		val me = MangoAccount.ownerNow
 		val owner = known ?: prefs.getString(name, null)

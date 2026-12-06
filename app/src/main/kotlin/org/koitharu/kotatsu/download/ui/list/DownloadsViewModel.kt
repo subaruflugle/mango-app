@@ -208,8 +208,8 @@ class DownloadsViewModel @Inject constructor(
 			return emptyList()
 		}
 		val mine = filter { work ->
-			val tag = work.tags.firstOrNull { it.startsWith(DownloadWorker.OWNER_TAG) }
-				?.removePrefix(DownloadWorker.OWNER_TAG)
+			val tag = work.tags.firstOrNull { it.startsWith(org.koitharu.kotatsu.local.data.LocalOwners.OWNER_TAG) }
+				?.removePrefix(org.koitharu.kotatsu.local.data.LocalOwners.OWNER_TAG)
 			owners.allowsWork(work.id.toString(), tag)
 		}
 		val list = mine.mapNotNullTo(ArrayList(size)) { it.toUiModel(it.id in exp) }
