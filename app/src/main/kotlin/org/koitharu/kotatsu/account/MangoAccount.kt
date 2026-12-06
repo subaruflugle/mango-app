@@ -51,6 +51,7 @@ class MangoAccount @Inject constructor(
 	)
 
 	init {
+		isAdminNow = user?.isAdmin == true
 		isProNow = user?.isPro == true && (user?.isAdmin == true || (user?.proUntil ?: 0L) > System.currentTimeMillis())
 	}
 
@@ -533,6 +534,7 @@ class MangoAccount @Inject constructor(
 			putString(KEY_DISPLAY, json.optString("display").takeIf { !json.isNull("display") && it.isNotEmpty() })
 		}
 		isProNow = u.isPro
+		isAdminNow = u.isAdmin
 	}
 
 	private fun parseUser(json: JSONObject) = User(
@@ -547,6 +549,7 @@ class MangoAccount @Inject constructor(
 	private fun clear() {
 		prefs.edit { clear() }
 		isProNow = false
+		isAdminNow = false
 	}
 
 	class ServerException(message: String) : IOException(message)
@@ -566,6 +569,11 @@ class MangoAccount @Inject constructor(
 		/** The account's username without needing an instance; the community name follows it. */
 		fun username(context: Context): String? =
 			context.getSharedPreferences("mango_account", Context.MODE_PRIVATE).getString(KEY_USERNAME, null)
+
+		/** The admin is signed in: adult sources are theirs to switch on, nobody else's. */
+		@Volatile
+		var isAdminNow: Boolean = false
+			private set
 
 		/** Pro right now: no ads anywhere. */
 		@Volatile

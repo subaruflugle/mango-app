@@ -135,9 +135,12 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE_FAVORITES, value) }
 
 
+	/** Adult content is hidden for everybody; only the admin can switch it on, and it stays off until they do. */
 	var isNsfwContentDisabled: Boolean
-		get() = true // Mango never shows adult (hentai) content
-		set(@Suppress("UNUSED_PARAMETER") value) = Unit
+		get() = !org.koitharu.kotatsu.account.MangoAccount.isAdminNow || prefs.getBoolean(KEY_DISABLE_NSFW, true)
+		set(value) {
+			if (org.koitharu.kotatsu.account.MangoAccount.isAdminNow) prefs.edit { putBoolean(KEY_DISABLE_NSFW, value) }
+		}
 
 	var appLocales: LocaleListCompat
 		get() {
