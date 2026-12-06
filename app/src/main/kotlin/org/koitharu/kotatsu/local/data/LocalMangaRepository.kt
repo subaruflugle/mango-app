@@ -48,12 +48,15 @@ private const val FILENAME_SKIP = ".notamanga"
 
 @Singleton
 class LocalMangaRepository @Inject constructor(
+	@dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
 	private val storageManager: LocalStorageManager,
 	private val localMangaIndex: LocalMangaIndex,
 	@LocalStorageChanges private val localStorageChanges: MutableSharedFlow<LocalManga?>,
 	private val settings: AppSettings,
 	private val lock: MangaLock,
 ) : MangaRepository {
+
+	private val owners = LocalOwners(context)
 
 	override val source = LocalMangaSource
 
@@ -245,7 +248,7 @@ class LocalMangaRepository @Inject constructor(
 				}.onFailure { e ->
 					e.printStackTraceDebug()
 				}.onSuccess { m ->
-					if (m != null) send(m)
+					if (m != null && owners.allows(m.file.name)) send(m)
 				}
 			}
 		}

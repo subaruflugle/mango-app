@@ -162,6 +162,7 @@ export class Store extends DurableObject {
 		if (pathname === "/api/badge" && m === "POST") return this.claimBadge(session.u, await body(request));
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
+		if (pathname === "/api/progress" && m === "DELETE") return this.deleteProgress(session.u);
 		if (pathname === "/api/profile" && m === "POST") return this.editProfile(session.u, await body(request));
 		if (pathname === "/api/account/rename" && m === "POST") return this.renameAccount(session.u, await body(request));
 		if (pathname === "/api/account/delete" && m === "POST") return this.deleteAccount(session.u, await body(request));
@@ -656,6 +657,12 @@ export class Store extends DurableObject {
 		const parts = await this.s.get(keys);
 		const data = keys.map((k) => parts.get(k) || "").join("");
 		return json({ data, updated: meta.updated });
+	}
+
+	async deleteProgress(key) {
+		const meta = await this.s.get("p:" + key);
+		if (meta) await this.s.delete(["p:" + key, ...Array.from({ length: meta.n }, (_, i) => `p:${key}:${i}`)]);
+		return json({ ok: true });
 	}
 
 	async putProgress(key, { data }) {

@@ -126,6 +126,14 @@
 				android:text="@string/mango_sign_out" />
 
 			<Button
+				android:id="@+id/button_reset"
+				style="?materialButtonOutlinedStyle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/koma_reset_data" />
+
+			<Button
 				android:id="@+id/button_rename"
 				style="?materialButtonOutlinedStyle"
 				android:layout_width="match_parent"

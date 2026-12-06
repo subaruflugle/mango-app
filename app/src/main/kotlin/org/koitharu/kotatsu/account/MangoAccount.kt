@@ -59,6 +59,7 @@ class MangoAccount @Inject constructor(
 			prefs.getString(KEY_USERNAME, null)?.let { ownerPrefs.edit { putString(KEY_OWNER, it.lowercase()) } }
 		}
 		isAdminNow = user?.isAdmin == true
+		ownerNow = user?.username?.lowercase().orEmpty()
 		isProNow = user?.isPro == true && (user?.isAdmin == true || (user?.proUntil ?: 0L) > System.currentTimeMillis())
 	}
 
@@ -126,6 +127,12 @@ class MangoAccount @Inject constructor(
 	/** Admin only: removes somebody else's account. */
 	suspend fun adminDeleteUser(username: String) {
 		call("POST", "/api/admin/delete", JSONObject().put("username", username))
+	}
+
+	/** Throws away what this account saved on the server and on the phone, so it starts again from nothing. */
+	suspend fun resetSavedData() {
+		call("DELETE", "/api/progress")
+		wipeLocalData()
 	}
 
 	suspend fun signOut() {
@@ -580,6 +587,7 @@ class MangoAccount @Inject constructor(
 		}
 		isProNow = u.isPro
 		isAdminNow = u.isAdmin
+		ownerNow = u.username.lowercase()
 	}
 
 	private fun parseUser(json: JSONObject) = User(
@@ -595,6 +603,7 @@ class MangoAccount @Inject constructor(
 		prefs.edit { clear() }
 		isProNow = false
 		isAdminNow = false
+		ownerNow = ""
 	}
 
 	class ServerException(message: String) : IOException(message)
@@ -614,6 +623,11 @@ class MangoAccount @Inject constructor(
 		/** The account's username without needing an instance; the community name follows it. */
 		fun username(context: Context): String? =
 			context.getSharedPreferences("mango_account", Context.MODE_PRIVATE).getString(KEY_USERNAME, null)
+
+		/** Who is signed in, lowercased; empty when nobody is. Downloads are shown only to the account that made them. */
+		@Volatile
+		var ownerNow: String = ""
+			private set
 
 		/** The admin is signed in: adult sources are theirs to switch on, nobody else's. */
 		@Volatile

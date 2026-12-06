@@ -43,6 +43,7 @@ class MangoProActivity : BaseActivity<ActivityMangoProBinding>() {
 		viewBinding.cardYearly.setOnClickListener { contactAdmin() }
 		viewBinding.buttonSignOut.setOnClickListener { confirmSignOut() }
 		viewBinding.buttonRename.setOnClickListener { renameDialog() }
+		viewBinding.buttonReset.setOnClickListener { resetDialog() }
 		viewBinding.buttonDelete.setOnClickListener { deleteDialog() }
 		bind()
 		lifecycleScope.launch {
@@ -87,6 +88,26 @@ class MangoProActivity : BaseActivity<ActivityMangoProBinding>() {
 				viewBinding.textViewStatus.append("\nالتحميل النهاردة: ${quota.used.coerceAtMost(limit)} من $limit فصل")
 			}
 		}
+	}
+
+	private fun resetDialog() {
+		MaterialAlertDialogBuilder(this)
+			.setTitle(R.string.koma_reset_data)
+			.setMessage(R.string.koma_reset_message)
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(R.string.koma_delete_confirm) { _, _ ->
+				lifecycleScope.launch {
+					try {
+						account.resetSavedData()
+						Toast.makeText(this@MangoProActivity, R.string.koma_reset_done, Toast.LENGTH_SHORT).show()
+					} catch (e: CancellationException) {
+						throw e
+					} catch (e: Exception) {
+						Toast.makeText(this@MangoProActivity, e.message ?: getString(R.string.error_occurred), Toast.LENGTH_LONG).show()
+					}
+				}
+			}
+			.show()
 	}
 
 	private fun renameDialog() {

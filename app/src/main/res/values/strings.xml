@@ -1461,4 +1461,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="koma_pro_only_avatar">الصورة الشخصية متاحة لمشتركي Pro الشهري والسنوي.</string>
 	<string name="koma_pro_only_cover">الغلاف متاح لمشتركي Pro السنوي بس.</string>
 	<string name="koma_pro_see_plans">شوف الاشتراكات</string>
+	<string name="koma_reset_data">مسح بياناتي المحفوظة</string>
+	<string name="koma_reset_message">هيتمسح السجل والمفضلة والمصادر المحفوظة لحسابك، من الموبايل ومن السيرفر. التحميلات مش هتتأثر. مفيش رجوع.</string>
+	<string name="koma_reset_done">اتمسحت البيانات المحفوظة</string>
 </resources>
