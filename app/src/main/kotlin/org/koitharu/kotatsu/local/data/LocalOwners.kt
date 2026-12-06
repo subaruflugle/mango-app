@@ -9,11 +9,16 @@ import org.koitharu.kotatsu.account.MangoAccount
  */
 class LocalOwners(context: Context) {
 
-	private val prefs = context.getSharedPreferences("koma_local_owners", Context.MODE_PRIVATE)
+	private val prefs = context.getSharedPreferences("koma_local_owners2", Context.MODE_PRIVATE)
 
-	fun allows(name: String): Boolean {
+	fun allows(name: String): Boolean = check(name)
+
+	/** A download in the downloads list, told apart by its work id. */
+	fun allowsWork(id: String, tagOwner: String?): Boolean = check("w:$id", tagOwner)
+
+	private fun check(name: String, known: String? = null): Boolean {
 		val me = MangoAccount.ownerNow
-		val owner = prefs.getString(name, null)
+		val owner = known ?: prefs.getString(name, null)
 		if (owner == null) {
 			prefs.edit().putString(name, me).apply()
 			return true

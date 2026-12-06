@@ -55,7 +55,10 @@ class DownloadsViewModel @Inject constructor(
 	private val mangaRepositoryFactory: MangaRepository.Factory,
 	@LocalStorageChanges private val localStorageChanges: MutableSharedFlow<LocalManga?>,
 	private val localMangaRepository: LocalMangaRepository,
+	@dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
 ) : BaseViewModel() {
+
+	private val owners = org.koitharu.kotatsu.local.data.LocalOwners(context)
 
 	private val mangaCache = LongSparseArray<Manga>()
 	private val cacheMutex = Mutex()
@@ -204,7 +207,12 @@ class DownloadsViewModel @Inject constructor(
 		if (isEmpty()) {
 			return emptyList()
 		}
-		val list = mapNotNullTo(ArrayList(size)) { it.toUiModel(it.id in exp) }
+		val mine = filter { work ->
+			val tag = work.tags.firstOrNull { it.startsWith(DownloadWorker.OWNER_TAG) }
+				?.removePrefix(DownloadWorker.OWNER_TAG)
+			owners.allowsWork(work.id.toString(), tag)
+		}
+		val list = mine.mapNotNullTo(ArrayList(size)) { it.toUiModel(it.id in exp) }
 		list.sortByDescending { it.timestamp }
 		return list
 	}
