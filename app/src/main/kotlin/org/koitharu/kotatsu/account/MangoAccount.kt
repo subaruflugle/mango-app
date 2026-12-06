@@ -54,6 +54,10 @@ class MangoAccount @Inject constructor(
 	)
 
 	init {
+		// data already on the phone belongs to whoever is signed in now
+		if (ownerPrefs.getString(KEY_OWNER, null) == null) {
+			prefs.getString(KEY_USERNAME, null)?.let { ownerPrefs.edit { putString(KEY_OWNER, it.lowercase()) } }
+		}
 		isAdminNow = user?.isAdmin == true
 		isProNow = user?.isPro == true && (user?.isAdmin == true || (user?.proUntil ?: 0L) > System.currentTimeMillis())
 	}
@@ -125,8 +129,13 @@ class MangoAccount @Inject constructor(
 	}
 
 	suspend fun signOut() {
-		runCatching { uploadProgress(force = true) }
+		// once everything is safely on the server, nothing of this account stays on the phone for the next one
+		val saved = runCatching { uploadProgress(force = true) }.isSuccess
 		runCatching { call("POST", "/api/logout", JSONObject()) }
+		if (saved) {
+			runCatching { wipeLocalData() }
+			ownerPrefs.edit { remove(KEY_OWNER) }
+		}
 		clear()
 	}
 
@@ -154,21 +163,25 @@ class MangoAccount @Inject constructor(
 		val me = prefs.getString(KEY_USERNAME, null)?.lowercase() ?: return
 		val owner = ownerPrefs.getString(KEY_OWNER, null)
 		if (owner != null && owner != me) {
-			withContext(Dispatchers.IO) {
-				val db = mangaDatabase.openHelper.writableDatabase
-				db.beginTransaction()
-				try {
-					for (table in arrayOf("history", "favourites", "favourite_categories", "bookmarks")) {
-						db.execSQL("DELETE FROM $table")
-					}
-					db.setTransactionSuccessful()
-				} finally {
-					db.endTransaction()
-				}
-				mangaDatabase.invalidationTracker.refreshVersionsAsync()
-			}
+			wipeLocalData()
 		}
 		ownerPrefs.edit { putString(KEY_OWNER, me) }
+	}
+
+	/** Empties what belongs to an account on this phone: history, library, bookmarks and the chosen sources. */
+	private suspend fun wipeLocalData() = withContext(Dispatchers.IO) {
+		val db = mangaDatabase.openHelper.writableDatabase
+		db.beginTransaction()
+		try {
+			for (table in arrayOf("history", "favourites", "favourite_categories", "bookmarks")) {
+				db.execSQL("DELETE FROM $table")
+			}
+			db.execSQL("UPDATE sources SET enabled = 0, pinned = 0, used_at = 0")
+			db.setTransactionSuccessful()
+		} finally {
+			db.endTransaction()
+		}
+		mangaDatabase.invalidationTracker.refreshVersionsAsync()
 	}
 
 	/** Saves the progress to the server, at most every few minutes unless [force]. */
@@ -617,6 +630,7 @@ class MangoAccount @Inject constructor(
 			BackupSection.CATEGORIES,
 			BackupSection.FAVOURITES,
 			BackupSection.BOOKMARKS,
+			BackupSection.SOURCES,
 		)
 		private const val UPLOAD_INTERVAL = 10 * 60 * 1000L
 		private const val KEY_TOKEN = "token"
