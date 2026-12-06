@@ -44,6 +44,12 @@
 			android:title="@string/theme"
 			app:useSimpleSummaryProvider="true" />
 
+		<Preference
+			android:icon="@drawable/ic_mango_palette"
+			android:key="koma_wallpapers"
+			android:persistent="false"
+			android:title="@string/koma_wallpapers" />
+
 		<SwitchPreferenceCompat
 			android:defaultValue="false"
 			android:icon="@drawable/ic_dark_mode"

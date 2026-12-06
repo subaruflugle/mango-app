@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/card"
+	style="?materialCardViewFilledStyle"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_margin="6dp"
+	app:cardCornerRadius="18dp"
+	app:strokeWidth="0dp">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical">
+
+		<FrameLayout
+			android:layout_width="match_parent"
+			android:layout_height="230dp">
+
+			<ImageView
+				android:id="@+id/imageViewPreview"
+				android:layout_width="match_parent"
+				android:layout_height="match_parent"
+				android:importantForAccessibility="no"
+				android:scaleType="centerCrop" />
+
+			<ImageView
+				android:id="@+id/imageViewNone"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:layout_gravity="center"
+				android:importantForAccessibility="no"
+				android:src="@drawable/ic_disable"
+				app:tint="?android:textColorSecondary" />
+
+			<ImageView
+				android:id="@+id/imageViewCheck"
+				android:layout_width="30dp"
+				android:layout_height="30dp"
+				android:layout_gravity="top|end"
+				android:layout_margin="8dp"
+				android:background="@drawable/bg_mango_circle"
+				android:importantForAccessibility="no"
+				android:padding="5dp"
+				android:src="@drawable/ic_check"
+				android:visibility="gone"
+				app:tint="?attr/colorOnPrimary" />
+
+		</FrameLayout>
+
+		<TextView
+			android:id="@+id/textViewName"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:padding="10dp"
+			android:textAppearance="?textAppearanceTitleSmall" />
+
+	</LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

@@ -344,6 +344,9 @@
 			android:windowSoftInputMode="adjustResize" />
 
 		<activity
+			android:name="org.koitharu.kotatsu.wallpaper.WallpapersActivity"
+			android:exported="false" />
+		<activity
 			android:name="org.koitharu.kotatsu.account.ui.MangoLoginActivity"
 			android:exported="true"
 			android:launchMode="singleTop"

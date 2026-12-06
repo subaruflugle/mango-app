@@ -180,8 +180,17 @@ abstract class BaseActivity<B : ViewBinding> :
 	private var mangoBanner: android.widget.FrameLayout? = null
 	private var mangoTopBanner: android.widget.FrameLayout? = null
 
+	/** Koma: the chosen wallpaper goes behind every screen except the reader and image viewers. */
+	private fun applyWallpaper() {
+		if (this is BaseFullscreenActivity<*>) return
+		val name = javaClass.simpleName
+		if (name == "ReaderActivity" || name == "ImageActivity" || name == "ColorFilterConfigActivity") return
+		org.koitharu.kotatsu.wallpaper.Wallpapers.apply(this)
+	}
+
 	override fun onResume() {
 		super.onResume()
+		applyWallpaper()
 		spaceCalmUntil = android.os.SystemClock.uptimeMillis() + 900
 		if (spaceLaunched) {
 			spaceFx?.let { fx -> fx.post { org.koitharu.kotatsu.core.ui.space.SpaceFx.warpOnce(fx) } }
@@ -199,6 +208,7 @@ abstract class BaseActivity<B : ViewBinding> :
 
 	override fun onPostCreate(savedInstanceState: Bundle?) {
 		super.onPostCreate(savedInstanceState)
+		applyWallpaper()
 		addMangoStars()
 		addSpaceFx()
 		onBackPressedDispatcher.addCallback(actionModeDelegate)

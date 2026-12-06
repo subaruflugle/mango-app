@@ -1411,6 +1411,9 @@
 	<string name="mango_discord_summary">اتكلم مع القرّاء، بلّغ عن المصادر المعطلة، واقترح أفكارك</string>
 	<string name="koma_layout_toggle">عرض شبكي أو قائمة</string>
 	<string name="koma_source_options">خيارات المصدر</string>
+	<string name="koma_wallpapers">خلفيات</string>
+	<string name="koma_wallpaper_none">لا خلفيات</string>
+	<string name="koma_wallpaper_n">الخلفية %d</string>
 	<string name="koma_hidden_mode">وضع الإخفاء</string>
 	<string name="koma_hidden_on">تفعيل وضع الإخفاء</string>
 	<string name="koma_hidden_off">إلغاء وضع الإخفاء</string>

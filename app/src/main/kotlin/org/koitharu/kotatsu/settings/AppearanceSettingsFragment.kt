@@ -52,6 +52,10 @@ class AppearanceSettingsFragment :
             MangoColorPicker.show(it.context)
             true
         }
+        findPreference<Preference>("koma_wallpapers")?.setOnPreferenceClickListener {
+            startActivity(Intent(it.context, org.koitharu.kotatsu.wallpaper.WallpapersActivity::class.java))
+            true
+        }
         findPreference<SliderPreference>(AppSettings.KEY_GRID_SIZE)?.summaryProvider = PercentSummaryProvider()
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
