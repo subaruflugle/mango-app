@@ -163,6 +163,8 @@ export class Store extends DurableObject {
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
 		if (pathname === "/api/profile" && m === "POST") return this.editProfile(session.u, await body(request));
+		if (pathname === "/api/account/rename" && m === "POST") return this.renameAccount(session.u, await body(request));
+		if (pathname === "/api/account/delete" && m === "POST") return this.deleteAccount(session.u, await body(request));
 		const imm = pathname.match(/^\/api\/profile\/image\/(avatar|cover)$/);
 		if (imm && m === "PUT") return this.imagePut(session.u, imm[1], request);
 		if (imm && m === "DELETE") return this.imageDelete(session.u, imm[1]);
@@ -217,6 +219,7 @@ export class Store extends DurableObject {
 			if (session.u !== ADMIN) throw new HttpError(403, "Admins only");
 			if (pathname === "/api/admin/users" && m === "GET") return this.users(searchParams.get("q") || "");
 			if (pathname === "/api/admin/pro" && m === "POST") return this.grant(await body(request));
+			if (pathname === "/api/admin/delete" && m === "POST") return this.adminDelete(await body(request));
 			if (pathname === "/api/admin/maintenance" && m === "POST") {
 				const { on, message } = await body(request);
 				const st = { maintenance: !!on, message: String(message || "").slice(0, 500) || null, t: Date.now() };
@@ -372,11 +375,13 @@ export class Store extends DurableObject {
 		} catch (e) {
 			return this.oauthPage("koma://oauth?error=failed", "تعذّر تسجيل الدخول، ارجع للتطبيق وجرّب تاني");
 		}
-		const key = cfg.prefix + profile.pid;
+		const original = cfg.prefix + profile.pid;
+		let key = (await this.s.get("o:" + original)) || original;
 		if (!(await this.s.get("u:" + key))) {
+			key = original;
 			const nm = profile.shown || (p === "google" ? "Google" : "Discord");
 			// the hash can never match a password hash, so these accounts only sign in through the provider
-			await this.s.put("u:" + key, { name: key, salt: "", hash: "!", pro: null, display: nm, created: Date.now(), oauth: p });
+			await this.s.put("u:" + key, { name: key, salt: "", hash: "!", pro: null, display: nm, created: Date.now(), oauth: p, ogk: original });
 		}
 		const one = randomHex(24);
 		await this.s.put("oc:" + one, { u: key, ch: st.ch, exp: Date.now() + 2 * 60 * 1000 });
@@ -393,6 +398,205 @@ export class Store extends DurableObject {
 		const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 		if (!safeEqual(hex, rec.ch)) throw new HttpError(401, "Sign in again");
 		return this.issue(rec.u);
+	}
+
+	// --- changing the username and deleting accounts: every record that points at the account is moved or removed ---
+
+	async renameAccount(key, { username }) {
+		if (key === ADMIN) throw new HttpError(403, "The admin account cannot be renamed");
+		const name = checkName(username);
+		const nk = name.toLowerCase();
+		const user = await this.s.get("u:" + key);
+		if (!user) throw new HttpError(404, "No such user");
+		if (nk === key) {
+			user.name = name;
+			await this.s.put("u:" + key, user);
+			return json({ user: await this.view(key) });
+		}
+		if (nk === ADMIN || /^(dc|gg)\./.test(nk) || (await this.s.get("u:" + nk))) {
+			throw new HttpError(409, "This username is taken");
+		}
+		const all = await this.s.list();
+		const puts = {};
+		const dels = [];
+		const convId = (id) => {
+			const ids = id.split("|");
+			if (!ids.includes(key)) return id;
+			return this.convId(...ids.map((x) => (x === key ? nk : x)));
+		};
+		for (const [k, v] of all) {
+			const p = k.split(":");
+			let nkk = k;
+			let nv = v;
+			switch (p[0]) {
+				case "u":
+					if (p.length === 2 && p[1] === key) {
+						nkk = "u:" + nk;
+						nv = { ...v, name };
+					}
+					break;
+				case "p":
+				case "dl":
+				case "n":
+				case "l":
+					if (p[1] === key) {
+						p[1] = nk;
+						nkk = p.join(":");
+					}
+					break;
+				case "im":
+					if (p[2] === key) {
+						p[2] = nk;
+						nkk = p.join(":");
+					}
+					break;
+				case "ci":
+				case "f":
+					if (p[1] === key) p[1] = nk;
+					if (p[2] === key) p[2] = nk;
+					nkk = p.join(":");
+					if (p[0] === "ci" && v && v.other === key) nv = { ...v, other: nk };
+					break;
+				case "r":
+					if (p.length === 2 && p[1] === key) p[1] = nk;
+					if (p.length === 3 && p[2] === key) p[2] = nk;
+					nkk = p.join(":");
+					break;
+				case "cv":
+					if (p[2] === key) {
+						p[2] = nk;
+						nkk = p.join(":");
+					}
+					break;
+				case "t":
+				case "cmt":
+					if (v && v.u === key) nv = { ...v, u: nk };
+					break;
+				case "b":
+				case "o":
+					if (v === key) nv = nk;
+					break;
+				case "m":
+					if (v && v.u === key) nv = { ...v, u: nk, name };
+					break;
+				case "g":
+					if (v && v.owner === key) nv = { ...v, owner: nk, ownerName: name };
+					break;
+				case "dm":
+					nkk = ["dm", convId(p[1]), ...p.slice(2)].join(":");
+					if (v && v.u === key) nv = { ...v, u: nk };
+					break;
+				case "c":
+					nkk = "c:" + convId(p[1]);
+					break;
+			}
+			if (nkk !== k) dels.push(k);
+			if (nkk !== k || nv !== v) puts[nkk] = nv;
+		}
+		const entries = Object.entries(puts);
+		for (let i = 0; i < entries.length; i += 100) await this.s.put(Object.fromEntries(entries.slice(i, i + 100)));
+		for (let i = 0; i < dels.length; i += 100) await this.s.delete(dels.slice(i, i + 100));
+		const moved = await this.s.get("u:" + nk);
+		if (moved && moved.oauth) {
+			// signing in through the provider again must land here, not create a new account
+			const og = moved.ogk || key;
+			moved.ogk = og;
+			await this.s.put({ ["u:" + nk]: moved, ["o:" + og]: nk });
+		}
+		return json({ user: await this.view(nk) });
+	}
+
+	async deleteAccount(key, { password, confirm }) {
+		if (key === ADMIN) throw new HttpError(403, "The admin account cannot be deleted");
+		const user = await this.s.get("u:" + key);
+		if (!user) throw new HttpError(404, "No such user");
+		if (user.oauth) {
+			if (confirm !== "DELETE") throw new HttpError(400, "Confirm the deletion");
+		} else if (!safeEqual(await hashPassword(String(password || ""), user.salt), user.hash)) {
+			throw new HttpError(403, "Wrong password");
+		}
+		await this.purgeAccount(key);
+		return json({ ok: true });
+	}
+
+	async adminDelete({ username }) {
+		const key = String(username || "").trim().toLowerCase();
+		if (!key || key === ADMIN) throw new HttpError(403, "This account cannot be deleted");
+		if (!(await this.s.get("u:" + key))) throw new HttpError(404, "No such user");
+		await this.purgeAccount(key);
+		return json({ ok: true });
+	}
+
+	async purgeAccount(key) {
+		const all = await this.s.list();
+		const del = [];
+		const upd = {};
+		const bump = {};
+		const goneGroups = new Set();
+		for (const [k, v] of all) if (k.startsWith("g:") && v && v.owner === key) goneGroups.add(k.slice(2));
+		for (const [k, v] of all) {
+			const p = k.split(":");
+			switch (p[0]) {
+				case "u":
+				case "p":
+				case "dl":
+				case "n":
+				case "l":
+					if (p[1] === key) del.push(k);
+					break;
+				case "im":
+				case "cv":
+					if (p[2] === key) del.push(k);
+					break;
+				case "ci":
+					if (p[1] === key || p[2] === key) del.push(k);
+					break;
+				case "f":
+					if (p[1] === key) {
+						del.push(k);
+						(bump[p[2]] ||= { followers: 0, following: 0 }).followers -= 1;
+					} else if (p[2] === key) {
+						del.push(k);
+						(bump[p[1]] ||= { followers: 0, following: 0 }).following -= 1;
+					}
+					break;
+				case "r":
+					if ((p.length === 2 && p[1] === key) || (p.length === 3 && p[2] === key)) del.push(k);
+					break;
+				case "t":
+					if (v && v.u === key) del.push(k);
+					break;
+				case "b":
+				case "o":
+					if (v === key) del.push(k);
+					break;
+				case "cmt":
+					if (v && v.u === key && !v.deleted) upd[k] = { ...v, deleted: true, body: "" };
+					break;
+				case "m":
+					if (goneGroups.has(p[1]) || (v && v.u === key)) del.push(k);
+					break;
+				case "g":
+					if (goneGroups.has(p[1])) del.push(k);
+					break;
+				case "dm":
+				case "c":
+					if (p[1].split("|").includes(key)) del.push(k);
+					break;
+			}
+		}
+		for (const [other, d] of Object.entries(bump)) {
+			const rec = all.get("u:" + other);
+			if (!rec || del.includes("u:" + other)) continue;
+			upd["u:" + other] = {
+				...rec,
+				followers: Math.max(0, (rec.followers || 0) + d.followers),
+				following: Math.max(0, (rec.following || 0) + d.following),
+			};
+		}
+		const entries = Object.entries(upd);
+		for (let i = 0; i < entries.length; i += 100) await this.s.put(Object.fromEntries(entries.slice(i, i + 100)));
+		for (let i = 0; i < del.length; i += 100) await this.s.delete(del.slice(i, i + 100));
 	}
 
 	async issue(key) {
@@ -434,6 +638,7 @@ export class Store extends DurableObject {
 		const until = user?.pro?.until || 0;
 		return {
 			username: user?.name || key,
+			oauth: !!user?.oauth,
 			isAdmin: key === ADMIN,
 			pro: key === ADMIN || until > Date.now(),
 			display: user?.display || null,
@@ -585,8 +790,12 @@ export class Store extends DurableObject {
 
 	async commentView(me, c) {
 		const [votes, mine] = [c.up || 0, await this.s.get(`cv:${c.id}:${me}`)];
-		const author = c.deleted ? "" : await this.authorOf(c.u);
+		const au = c.deleted ? null : await this.s.get("u:" + c.u);
+		const author = au ? au.display || au.name || c.u : "";
 		return {
+			username: au ? au.name || c.u : null,
+			badge: au ? await this.plan(c.u) : null,
+			avatar_v: au ? au.avV || 0 : 0,
 			id: c.id,
 			work_id: c.work,
 			chapter_id: c.chapter ? String(c.chapter) : null,
@@ -765,6 +974,9 @@ export class Store extends DurableObject {
 		if (buf.byteLength < 200 || buf.byteLength > 120000) throw new HttpError(413, "Image too large");
 		const b = new Uint8Array(buf);
 		if (!(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)) throw new HttpError(415, "JPEG only");
+		const plan = await this.plan(key);
+		// a profile picture needs a monthly or yearly subscription, a cover needs the yearly one
+		if (kind === "cover" ? plan !== "yearly" && plan !== "admin" : !plan) throw new HttpError(403, "Subscription required");
 		const user = await this.s.get("u:" + key);
 		if (!user) throw new HttpError(404, "No such user");
 		user[kind === "avatar" ? "avV" : "cvV"] = Date.now();
@@ -866,6 +1078,7 @@ export class Store extends DurableObject {
 			? await this.s.list({ prefix, start: prefix + pad(a + 1), limit: 100 })
 			: await this.s.list({ prefix, reverse: true, limit: 60 });
 		const messages = [...list.values()].sort((x, y) => x.seq - y.seq);
+		const av = await this.avatarVersions([me, other]);
 		const ci = await this.s.get(`ci:${me}:${other}`);
 		if (ci && ci.unread) {
 			ci.unread = 0;
@@ -873,7 +1086,7 @@ export class Store extends DurableObject {
 		}
 		const u = await this.s.get("u:" + other);
 		return json({
-			messages,
+			messages: messages.map((m) => ({ ...m, av: av[m.u] || 0 })),
 			user: u ? { username: u.name || other, display: u.display || null, badge: this.badgeOf(other, u) } : null,
 		});
 	}
@@ -980,7 +1193,17 @@ export class Store extends DurableObject {
 			list = await this.s.list({ prefix, reverse: true, limit: 60 });
 		}
 		const messages = [...list.values()].sort((x, y) => x.seq - y.seq);
-		return json({ group: g, messages });
+		const av = await this.avatarVersions(messages.map((m) => m.u));
+		return json({ group: g, messages: messages.map((m) => ({ ...m, av: av[m.u] || 0 })) });
+	}
+
+	async avatarVersions(keys) {
+		const uniq = [...new Set(keys.filter(Boolean))].slice(0, 120);
+		const out = {};
+		if (!uniq.length) return out;
+		const users = await this.s.get(uniq.map((k) => "u:" + k));
+		for (const k of uniq) out[k] = users.get("u:" + k)?.avV || 0;
+		return out;
 	}
 
 	async postMessage(key, gid, { text }) {
