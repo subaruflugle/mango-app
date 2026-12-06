@@ -39,6 +39,9 @@ class MangoAccount @Inject constructor(
 ) {
 
 	private val prefs = context.getSharedPreferences("mango_account", Context.MODE_PRIVATE)
+
+	/** Whose reading data is on this phone; kept apart so signing out does not forget it. */
+	private val ownerPrefs = context.getSharedPreferences("mango_data_owner", Context.MODE_PRIVATE)
 	private val syncMutex = Mutex()
 
 	data class User(
@@ -111,6 +114,8 @@ class MangoAccount @Inject constructor(
 		val body = JSONObject()
 		if (confirm) body.put("confirm", "DELETE") else body.put("password", password.orEmpty())
 		call("POST", "/api/account/delete", body)
+		// the next account to sign in here must not inherit this one's data
+		ownerPrefs.edit { putString(KEY_OWNER, "") }
 		clear()
 	}
 
@@ -127,6 +132,7 @@ class MangoAccount @Inject constructor(
 
 	/** Brings back what was saved on the server, if anything. */
 	suspend fun restoreProgress(): Boolean = syncMutex.withLock {
+		handOverLocalData()
 		val json = call("GET", "/api/progress")
 		val data = json.optString("data").takeIf { json.has("data") && !json.isNull("data") && it.isNotEmpty() }
 			?: return false
@@ -137,6 +143,32 @@ class MangoAccount @Inject constructor(
 			}
 		}
 		true
+	}
+
+	/**
+	 * History, library and bookmarks belong to the account that made them. When somebody else signs in on this
+	 * phone they start clean (their own data then comes back from the server) instead of inheriting, and
+	 * uploading, the previous account's. The very first sign-in keeps what the phone already has.
+	 */
+	private suspend fun handOverLocalData() {
+		val me = prefs.getString(KEY_USERNAME, null)?.lowercase() ?: return
+		val owner = ownerPrefs.getString(KEY_OWNER, null)
+		if (owner != null && owner != me) {
+			withContext(Dispatchers.IO) {
+				val db = mangaDatabase.openHelper.writableDatabase
+				db.beginTransaction()
+				try {
+					for (table in arrayOf("history", "favourites", "favourite_categories", "bookmarks")) {
+						db.execSQL("DELETE FROM $table")
+					}
+					db.setTransactionSuccessful()
+				} finally {
+					db.endTransaction()
+				}
+				mangaDatabase.invalidationTracker.refreshVersionsAsync()
+			}
+		}
+		ownerPrefs.edit { putString(KEY_OWNER, me) }
 	}
 
 	/** Saves the progress to the server, at most every few minutes unless [force]. */
@@ -593,6 +625,7 @@ class MangoAccount @Inject constructor(
 		private const val KEY_PRO = "pro"
 		private const val KEY_PLAN = "plan"
 		private const val KEY_OAUTH = "oauth"
+		private const val KEY_OWNER = "owner"
 		private const val KEY_UNTIL = "until"
 		private const val KEY_LAST_UPLOAD = "last_upload"
 		private const val KEY_BADGE = "badge"
