@@ -38,6 +38,9 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 	@Inject
 	lateinit var nameGate: CommunityNameGate
 
+	@Inject
+	lateinit var coil: coil3.ImageLoader
+
 	private val viewModel by viewModels<CommunityCommentsViewModel>()
 	private var adapter: CommunityCommentAdapter? = null
 
@@ -52,7 +55,7 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 		// Zero is the absent value here because it is what getLong's default returns.
 		val chapterId = requireArguments().getLong(ARG_CHAPTER_ID, 0L).takeIf { it != 0L }
 
-		adapter = CommunityCommentAdapter(this).also { binding.recyclerView.adapter = it }
+		adapter = CommunityCommentAdapter(this, coil).also { binding.recyclerView.adapter = it }
 		// Opened from a reply notification: bring that reply into view once it has loaded. Consumed on
 		// first use so a later reload or sort change does not keep yanking the list back to it.
 		var pendingFocusId = if (savedInstanceState == null) requireArguments().getString(ARG_FOCUS_COMMENT_ID) else null

@@ -47,6 +47,7 @@ class MangoAccount @Inject constructor(
 		val isPro: Boolean,
 		val proPlan: String?,
 		val proUntil: Long?,
+		val isOauth: Boolean = false,
 	)
 
 	init {
@@ -65,6 +66,7 @@ class MangoAccount @Inject constructor(
 				isPro = prefs.getBoolean(KEY_PRO, false),
 				proPlan = prefs.getString(KEY_PLAN, null),
 				proUntil = prefs.getLong(KEY_UNTIL, 0L).takeIf { it > 0 },
+				isOauth = prefs.getBoolean(KEY_OAUTH, false),
 			)
 		}
 
@@ -96,6 +98,24 @@ class MangoAccount @Inject constructor(
 			clear()
 		} catch (_: IOException) {
 		}
+	}
+
+	/** Changes the username; the session stays valid because the server moves everything over. */
+	suspend fun renameAccount(username: String) {
+		saveUser(call("POST", "/api/account/rename", JSONObject().put("username", username.trim())).getJSONObject("user"))
+	}
+
+	/** Deletes this account for good. Accounts made with Google or Discord confirm instead of giving a password. */
+	suspend fun deleteAccount(password: String?, confirm: Boolean) {
+		val body = JSONObject()
+		if (confirm) body.put("confirm", "DELETE") else body.put("password", password.orEmpty())
+		call("POST", "/api/account/delete", body)
+		clear()
+	}
+
+	/** Admin only: removes somebody else's account. */
+	suspend fun adminDeleteUser(username: String) {
+		call("POST", "/api/admin/delete", JSONObject().put("username", username))
 	}
 
 	suspend fun signOut() {
@@ -154,6 +174,7 @@ class MangoAccount @Inject constructor(
 		val time: Long,
 		val isMine: Boolean,
 		val username: String = "",
+		val avatarV: Long = 0,
 	)
 
 	private fun parseGroup(o: JSONObject) = Group(
@@ -197,6 +218,8 @@ class MangoAccount @Inject constructor(
 				text = o.optString("text"),
 				time = o.optLong("t"),
 				isMine = o.optString("u") == me,
+				username = o.optString("u"),
+				avatarV = o.optLong("av"),
 			)
 		}
 	}
@@ -256,7 +279,7 @@ class MangoAccount @Inject constructor(
 		val shownName: String get() = display?.takeIf { it.isNotBlank() } ?: username
 	}
 
-	data class DirectMessage(val seq: Long, val from: String, val text: String, val time: Long)
+	data class DirectMessage(val seq: Long, val from: String, val text: String, val time: Long, val avatarV: Long = 0)
 
 	data class Notification(val type: String, val from: String, val fromName: String, val text: String?, val time: Long)
 
@@ -353,7 +376,7 @@ class MangoAccount @Inject constructor(
 		val arr = json.optJSONArray("messages")
 		val list = List(arr?.length() ?: 0) {
 			val o = arr!!.getJSONObject(it)
-			DirectMessage(o.getLong("seq"), o.optString("u"), o.optString("text"), o.optLong("t"))
+			DirectMessage(o.getLong("seq"), o.optString("u"), o.optString("text"), o.optLong("t"), o.optLong("av"))
 		}
 		val u = json.optJSONObject("user")?.let {
 			Conversation(it.optString("username"), it.str("display"), it.str("badge"), 0, "", 0)
@@ -505,6 +528,7 @@ class MangoAccount @Inject constructor(
 			putBoolean(KEY_ADMIN, u.isAdmin)
 			putBoolean(KEY_PRO, u.isPro)
 			putString(KEY_PLAN, u.proPlan)
+			putBoolean(KEY_OAUTH, u.isOauth)
 			putLong(KEY_UNTIL, u.proUntil ?: 0L)
 			putString(KEY_DISPLAY, json.optString("display").takeIf { !json.isNull("display") && it.isNotEmpty() })
 		}
@@ -517,6 +541,7 @@ class MangoAccount @Inject constructor(
 		isPro = json.optBoolean("pro"),
 		proPlan = json.optString("proPlan").takeIf { !json.isNull("proPlan") && it.isNotEmpty() },
 		proUntil = json.optLong("proUntil").takeIf { !json.isNull("proUntil") && it > 0 },
+		isOauth = json.optBoolean("oauth"),
 	)
 
 	private fun clear() {
@@ -529,6 +554,11 @@ class MangoAccount @Inject constructor(
 	class UnauthorizedException(message: String) : IOException(message)
 
 	companion object {
+		/** The address of somebody's profile picture; null when they have none. */
+		fun avatarUrl(username: String, version: Long): String? =
+			if (version <= 0 || username.isBlank()) null
+			else "${BuildConfig.MANGO_SERVER_URL.trimEnd('/')}/api/img/avatar/$username?v=$version"
+
 
 		/** Comment colours already known, by author name. */
 		val badgeCache = java.util.concurrent.ConcurrentHashMap<String, String>()
@@ -554,6 +584,7 @@ class MangoAccount @Inject constructor(
 		private const val KEY_ADMIN = "admin"
 		private const val KEY_PRO = "pro"
 		private const val KEY_PLAN = "plan"
+		private const val KEY_OAUTH = "oauth"
 		private const val KEY_UNTIL = "until"
 		private const val KEY_LAST_UPLOAD = "last_upload"
 		private const val KEY_BADGE = "badge"

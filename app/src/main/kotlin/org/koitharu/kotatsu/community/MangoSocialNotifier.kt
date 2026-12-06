@@ -43,7 +43,11 @@ class MangoSocialNotifier @Inject constructor(
 		if (!account.isSignedIn) return@withLock
 		val cursor = prefs.getLong(KEY_CURSOR, 0L)
 		val list = runCatching { account.notifications(cursor) }.getOrNull() ?: return@withLock
-		if (list.isEmpty()) return@withLock
+		if (list.isEmpty()) {
+			// first look found nothing: remember that, so the first real message is not taken for old news
+			if (cursor == 0L) prefs.edit { putLong(KEY_CURSOR, 1L) }
+			return@withLock
+		}
 		prefs.edit { putLong(KEY_CURSOR, list.maxOf { it.time }) }
 		if (cursor == 0L) return@withLock // first run: old news is not news
 		list.takeLast(6).forEach { show(it) }

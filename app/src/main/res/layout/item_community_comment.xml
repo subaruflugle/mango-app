@@ -11,15 +11,35 @@
 	android:paddingEnd="14dp"
 	android:paddingBottom="8dp">
 
+	<com.google.android.material.imageview.ShapeableImageView
+		android:id="@+id/imageView_avatar"
+		android:layout_width="28dp"
+		android:layout_height="28dp"
+		android:importantForAccessibility="no"
+		android:scaleType="centerCrop"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent" />
+
 	<TextView
 		android:id="@+id/textView_author"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="4dp"
 		android:drawablePadding="4dp"
 		android:textAppearance="?attr/textAppearanceLabelLarge"
-		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintStart_toEndOf="@id/imageView_avatar"
 		app:layout_constraintTop_toTopOf="parent"
+		app:layout_goneMarginStart="0dp"
 		tools:text="reader#a1b2" />
+
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/header_barrier"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:barrierDirection="bottom"
+		app:constraint_referenced_ids="imageView_avatar,textView_author" />
 
 	<TextView
 		android:id="@+id/textView_time"
@@ -41,7 +61,7 @@
 		android:textIsSelectable="true"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/textView_author"
+		app:layout_constraintTop_toBottomOf="@id/header_barrier"
 		tools:text="The art in this chapter was genuinely spectacular, especially the fight." />
 
 	<!--

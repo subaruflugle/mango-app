@@ -34,7 +34,10 @@ class DmChatActivity : BaseActivity<ActivityMangoChatBinding>() {
 
 	private lateinit var other: String
 	private var lastSeq: Long? = null
-	private val adapter = ChatAdapter()
+	@Inject
+	lateinit var coil: coil3.ImageLoader
+
+	private val adapter = ChatAdapter(null, null) { coil }
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -96,7 +99,10 @@ class DmChatActivity : BaseActivity<ActivityMangoChatBinding>() {
 				val atBottom = !viewBinding.recyclerView.canScrollVertically(1)
 				adapter.add(
 					list.map {
-						ChatAdapter.ChatItem(it.seq, null, null, it.text, it.time, it.from == me)
+						ChatAdapter.ChatItem(
+							it.seq, null, null, it.text, it.time, it.from == me,
+							username = it.from, avatarUrl = MangoAccount.avatarUrl(it.from, it.avatarV),
+						)
 					},
 				)
 				if (atBottom || list.any { it.from == me }) {

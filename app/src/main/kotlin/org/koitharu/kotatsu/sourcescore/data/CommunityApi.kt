@@ -183,6 +183,10 @@ data class CommentDto(
 	val deleted: Boolean = false,
 	/** The author donated, so their name gets a crown. */
 	@SerialName("is_supporter") val isSupporter: Boolean = false,
+	/** Mango: the account behind the comment, its plan ("admin", "yearly", "monthly") and its picture version. */
+	val username: String? = null,
+	val badge: String? = null,
+	@SerialName("avatar_v") val avatarV: Long = 0,
 )
 
 @Serializable

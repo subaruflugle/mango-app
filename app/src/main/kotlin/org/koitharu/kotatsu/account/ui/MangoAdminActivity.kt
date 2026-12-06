@@ -151,16 +151,43 @@ class MangoAdminActivity : BaseActivity<ActivityMangoAdminBinding>() {
 	}
 
 	private fun showGrantDialog(user: MangoAccount.User) {
-		val plans = arrayOf("monthly", "yearly", "none")
+		val plans = arrayOf("monthly", "yearly", "none", "delete")
 		val titles = arrayOf(
 			getString(R.string.mango_pro_monthly),
 			getString(R.string.mango_pro_yearly),
 			getString(R.string.mango_pro_remove),
+			getString(R.string.koma_admin_delete_user),
 		)
 		MaterialAlertDialogBuilder(this)
 			.setTitle(user.username)
-			.setItems(titles) { _, which -> grant(user.username, plans[which]) }
+			.setItems(titles) { _, which ->
+				if (plans[which] == "delete") confirmDelete(user) else grant(user.username, plans[which])
+			}
 			.setNegativeButton(android.R.string.cancel, null)
+			.show()
+	}
+
+	private fun confirmDelete(user: MangoAccount.User) {
+		MaterialAlertDialogBuilder(this)
+			.setTitle(R.string.koma_admin_delete_user)
+			.setMessage(getString(R.string.koma_admin_delete_confirm, user.username))
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(R.string.koma_delete_confirm) { _, _ ->
+				lifecycleScope.launch {
+					viewBinding.progressBar.isVisible = true
+					try {
+						account.adminDeleteUser(user.username)
+						adapter.items = adapter.items.filterNot { it.username.equals(user.username, true) }
+						Toast.makeText(this@MangoAdminActivity, R.string.mango_admin_done, Toast.LENGTH_SHORT).show()
+					} catch (e: CancellationException) {
+						throw e
+					} catch (e: Exception) {
+						Toast.makeText(this@MangoAdminActivity, e.message ?: getString(R.string.error_occurred), Toast.LENGTH_LONG).show()
+					} finally {
+						viewBinding.progressBar.isVisible = false
+					}
+				}
+			}
 			.show()
 	}
 

@@ -304,9 +304,9 @@ class ProfileActivity : BaseActivity<ActivityMangoProfileBinding>() {
 			setPadding(pad, pad / 2, pad, 0)
 			addView(nameLayout)
 			addView(bioLayout)
-			addView(action(R.string.koma_photo_change) { pendingKind = "avatar"; pickImage.launch("image/*") })
+			addView(action(R.string.koma_photo_change) { pickFor("avatar") })
 			if (p.avatarV > 0) addView(action(R.string.koma_photo_remove) { removePicture("avatar") })
-			addView(action(R.string.koma_cover_change) { pendingKind = "cover"; pickImage.launch("image/*") })
+			addView(action(R.string.koma_cover_change) { pickFor("cover") })
 			if (p.coverV > 0) addView(action(R.string.koma_cover_remove) { removePicture("cover") })
 		}
 		MaterialAlertDialogBuilder(this)
@@ -329,6 +329,26 @@ class ProfileActivity : BaseActivity<ActivityMangoProfileBinding>() {
 				}
 			}
 			.setNegativeButton(android.R.string.cancel, null)
+			.show()
+	}
+
+	/** A profile picture needs a monthly or yearly subscription, a cover the yearly one. */
+	private fun pickFor(kind: String) {
+		val u = account.user
+		val active = u != null && (u.isAdmin || (u.isPro && (u.proUntil ?: 0L) > System.currentTimeMillis()))
+		val allowed = if (kind == "cover") u != null && (u.isAdmin || (active && u.proPlan == "yearly")) else active
+		if (allowed) {
+			pendingKind = kind
+			pickImage.launch("image/*")
+			return
+		}
+		MaterialAlertDialogBuilder(this)
+			.setTitle(R.string.koma_pro_only_title)
+			.setMessage(if (kind == "cover") R.string.koma_pro_only_cover else R.string.koma_pro_only_avatar)
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(R.string.koma_pro_see_plans) { _, _ ->
+				startActivity(Intent(this, org.koitharu.kotatsu.account.ui.MangoProActivity::class.java))
+			}
 			.show()
 	}
 

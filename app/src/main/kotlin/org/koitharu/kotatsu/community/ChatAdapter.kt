@@ -5,6 +5,11 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
+import coil3.ImageLoader
+import coil3.request.ImageRequest
+import coil3.request.target
+import com.google.android.material.shape.RelativeCornerSize
+import com.google.android.material.shape.ShapeAppearanceModel
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import org.koitharu.kotatsu.databinding.ItemMangoMessageBinding
@@ -15,6 +20,7 @@ import java.util.Date
 class ChatAdapter(
 	private val onLongClick: ((ChatItem) -> Unit)? = null,
 	private val onNameClick: ((ChatItem) -> Unit)? = null,
+	private val coil: (() -> ImageLoader?)? = null,
 ) : RecyclerView.Adapter<ChatAdapter.Holder>() {
 
 	data class ChatItem(
@@ -25,6 +31,7 @@ class ChatAdapter(
 		val time: Long,
 		val isMine: Boolean,
 		val username: String? = null,
+		val avatarUrl: String? = null,
 	)
 
 	val items = ArrayList<ChatItem>()
@@ -54,8 +61,25 @@ class ChatAdapter(
 	override fun onBindViewHolder(holder: Holder, position: Int) {
 		val item = items[position]
 		val b = holder.binding
-		(b.bubble.layoutParams as LinearLayout.LayoutParams).gravity = if (item.isMine) Gravity.END else Gravity.START
-		b.bubble.requestLayout()
+		(b.row.layoutParams as LinearLayout.LayoutParams).gravity = if (item.isMine) Gravity.END else Gravity.START
+		b.row.requestLayout()
+		// the picture sits on the outer edge, next to the bubble
+		b.row.removeAllViews()
+		if (item.isMine) {
+			b.row.addView(b.bubble)
+			b.row.addView(b.imageViewAvatar)
+		} else {
+			b.row.addView(b.imageViewAvatar)
+			b.row.addView(b.bubble)
+		}
+		val loader = coil?.invoke()
+		b.imageViewAvatar.isVisible = item.avatarUrl != null && loader != null
+		if (item.avatarUrl != null && loader != null) {
+			b.imageViewAvatar.shapeAppearanceModel =
+				ShapeAppearanceModel.builder().setAllCornerSizes(RelativeCornerSize(0.5f)).build()
+			loader.enqueue(ImageRequest.Builder(b.root.context).data(item.avatarUrl).target(b.imageViewAvatar).build())
+		}
+		b.imageViewAvatar.setOnClickListener { onNameClick?.invoke(item) }
 		val badgeColor = MangoBadgeColors.of(item.badge)
 		val normal = MaterialColors.getColor(b.root, com.google.android.material.R.attr.colorOnSurface)
 		val nameColor = MaterialColors.getColor(b.root, androidx.appcompat.R.attr.colorPrimary)

@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.view.isVisible
+import coil3.request.target
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.color.MaterialColors
@@ -32,6 +33,7 @@ interface CommentActions {
 
 class CommunityCommentAdapter(
 	private val actions: CommentActions,
+	private val coil: coil3.ImageLoader? = null,
 ) : ListAdapter<CommentDto, CommunityCommentAdapter.Holder>(DIFF) {
 
 	/**
@@ -48,6 +50,13 @@ class CommunityCommentAdapter(
 	)
 
 	override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(getItem(position))
+
+	private fun openAuthor(context: android.content.Context, comment: CommentDto) =
+		if (!comment.username.isNullOrEmpty()) {
+			org.koitharu.kotatsu.community.ProfileActivity.intent(context, comment.username)
+		} else {
+			org.koitharu.kotatsu.community.ProfileActivity.byName(context, comment.author)
+		}
 
 	inner class Holder(
 		private val binding: ItemCommunityCommentBinding,
@@ -98,8 +107,19 @@ class CommunityCommentAdapter(
 			}
 
 			binding.textViewAuthor.text = comment.author
+			// Mango: the author's profile picture, when they have one
+			val avatar = org.koitharu.kotatsu.account.MangoAccount.avatarUrl(comment.username.orEmpty(), comment.avatarV)
+			binding.imageViewAvatar.isVisible = avatar != null && coil != null && !comment.deleted
+			if (avatar != null && coil != null && !comment.deleted) {
+				binding.imageViewAvatar.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder()
+					.setAllCornerSizes(com.google.android.material.shape.RelativeCornerSize(0.5f)).build()
+				coil.enqueue(
+					coil3.request.ImageRequest.Builder(context).data(avatar).target(binding.imageViewAvatar).build(),
+				)
+			}
 			// Mango: the admin in red, yearly Pro in gold, monthly Pro in green
-			val badgeColor = when (org.koitharu.kotatsu.account.MangoAccount.badgeCache[comment.author]) {
+			val plan = comment.badge ?: org.koitharu.kotatsu.account.MangoAccount.badgeCache[comment.author]
+			val badgeColor = when (plan) {
 				"admin" -> 0xFFE53935.toInt()
 				"yearly" -> 0xFFFFC107.toInt()
 				"monthly" -> 0xFF43A047.toInt()
@@ -109,7 +129,7 @@ class CommunityCommentAdapter(
 			// Views are reused, so this has to be undone for everybody else too
 			val hasCrown = comment.isSupporter && !comment.deleted
 			val verified = org.koitharu.kotatsu.community.MangoBadgeColors.verifiedIcon(
-				org.koitharu.kotatsu.account.MangoAccount.badgeCache[comment.author],
+				plan,
 			)
 			binding.textViewAuthor.setCompoundDrawablesRelativeWithIntrinsicBounds(
 				0,
@@ -120,12 +140,12 @@ class CommunityCommentAdapter(
 			// Mango: the author's account opens on a tap
 			binding.textViewAuthor.setOnClickListener { v ->
 				if (!comment.deleted) {
-					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
+					v.context.startActivity(openAuthor(v.context, comment))
 				}
 			}
 			binding.root.setOnClickListener { v ->
 				if (!comment.deleted) {
-					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
+					v.context.startActivity(openAuthor(v.context, comment))
 				}
 			}
 			binding.textViewAuthor.contentDescription = if (hasCrown) {
@@ -206,7 +226,7 @@ class CommunityCommentAdapter(
 				binding.textViewBody.setTextColor(onContainer)
 				// Mango: a tap on the text opens the author's account too
 				binding.textViewBody.setOnClickListener { v ->
-					v.context.startActivity(org.koitharu.kotatsu.community.ProfileActivity.byName(v.context, comment.author))
+					v.context.startActivity(openAuthor(v.context, comment))
 				}
 			}
 		}

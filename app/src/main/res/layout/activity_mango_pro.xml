@@ -125,6 +125,23 @@
 				android:layout_marginTop="32dp"
 				android:text="@string/mango_sign_out" />
 
+			<Button
+				android:id="@+id/button_rename"
+				style="?materialButtonOutlinedStyle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/koma_rename_account" />
+
+			<Button
+				android:id="@+id/button_delete"
+				style="?materialButtonOutlinedStyle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="8dp"
+				android:text="@string/koma_delete_account"
+				android:textColor="?colorError" />
+
 		</LinearLayout>
 	</androidx.core.widget.NestedScrollView>
 

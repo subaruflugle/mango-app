@@ -1293,7 +1293,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_admin_empty">No users found</string>
 	<string name="mango_admin_done">Saved</string>
 	<string name="mango_pro_title">Koma Pro</string>
-	<string name="mango_pro_summary">Daily chapter download limit:\n• Free: 70 chapters a day\n• Monthly: 140 chapters a day (×2)\n• Yearly: 700 chapters a day (×10)\n\nTo subscribe, message the admin on Telegram with your username; the admin turns Pro on for your account.</string>
+	<string name="mango_pro_summary">مميزات Pro:\n\n• تحميل أكتر كل يوم: المجاني 70 فصل، الشهري 140 فصل (×2)، السنوي 700 فصل (×10)\n• صورة شخصية لحسابك بدل الحرف (شهري وسنوي)\n• غلاف لصفحة حسابك (سنوي بس)\n• علامة توثيق جنب اسمك واسمك بيظهر بلون مميز في التعليقات والرسائل: أخضر للشهري وذهبي للسنوي\n• تطبيق من غير إعلانات\n\nللاشتراك ابعت اسم المستخدم بتاعك للأدمن على تلجرام، والأدمن هيفعّل Pro على حسابك.</string>
 	<string name="mango_pro_monthly">Monthly</string>
 	<string name="mango_pro_yearly">Yearly</string>
 	<string name="mango_pro_remove">Remove Pro</string>
@@ -1446,4 +1446,19 @@ Optional — skip it and you appear as anon.</string>
 	<string name="koma_tap_fx_summary">Stars and planets fly out of every tap</string>
 	<string name="koma_transition_fx">Transition effects</string>
 	<string name="koma_transition_fx_summary">Stars and planets sweep across when you move between pages</string>
+	<string name="koma_rename_account">تغيير اسم المستخدم</string>
+	<string name="koma_new_username">اسم المستخدم الجديد</string>
+	<string name="koma_rename_hint">الاسم بيتغير في كل حاجة: التعليقات والرسائل والمتابعين. لو الاسم مأخوذ هتتبلغ.</string>
+	<string name="koma_rename_done">اتغير اسم المستخدم</string>
+	<string name="koma_delete_account">حذف حسابي</string>
+	<string name="koma_delete_password">كلمة السر</string>
+	<string name="koma_delete_message">هيتمسح حسابك نهائيًا بكل بياناته: التقدم والمتابعين والرسائل والصور، وتعليقاتك هتتشال. مفيش رجوع. اكتب كلمة السر عشان تأكد.</string>
+	<string name="koma_delete_message_oauth">هيتمسح حسابك نهائيًا بكل بياناته: التقدم والمتابعين والرسائل والصور، وتعليقاتك هتتشال. مفيش رجوع.</string>
+	<string name="koma_delete_confirm">احذف</string>
+	<string name="koma_admin_delete_user">حذف الحساب</string>
+	<string name="koma_admin_delete_confirm">هيتمسح حساب %1$s نهائيًا بكل بياناته. متأكد؟</string>
+	<string name="koma_pro_only_title">للمشتركين فقط</string>
+	<string name="koma_pro_only_avatar">الصورة الشخصية متاحة لمشتركي Pro الشهري والسنوي.</string>
+	<string name="koma_pro_only_cover">الغلاف متاح لمشتركي Pro السنوي بس.</string>
+	<string name="koma_pro_see_plans">شوف الاشتراكات</string>
 </resources>

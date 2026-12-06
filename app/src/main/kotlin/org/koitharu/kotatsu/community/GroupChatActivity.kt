@@ -36,9 +36,12 @@ class GroupChatActivity : BaseActivity<ActivityMangoChatBinding>() {
 	private lateinit var groupId: String
 	private var isOwner = false
 	private var lastSeq: Long? = null
-	private val adapter = ChatAdapter(::onMessageLongClick) { item ->
+	@Inject
+	lateinit var coil: coil3.ImageLoader
+
+	private val adapter = ChatAdapter(::onMessageLongClick, { item ->
 		item.username?.takeIf { it.isNotEmpty() }?.let { startActivity(ProfileActivity.intent(this, it)) }
-	}
+	}) { coil }
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -170,6 +173,7 @@ class GroupChatActivity : BaseActivity<ActivityMangoChatBinding>() {
 		time = time,
 		isMine = isMine,
 		username = username,
+		avatarUrl = MangoAccount.avatarUrl(username, avatarV),
 	)
 
 	private fun toast(text: String?) {
