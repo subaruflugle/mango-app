@@ -63,7 +63,9 @@ class CloudflareInterceptor(
 		synchronized(lock) {
 			// another request may have solved it while this one waited
 			val now = clearance(request.url)
-			val solved = (!now.isNullOrBlank() && now != before) || solve(request, before)
+			// Mango: no automatic solving in a hidden WebView: it kept lists loading for a long time. Only a clearance
+			// that is already there (from the captcha screen) is used.
+			val solved = !now.isNullOrBlank() && now != before
 			if (solved) {
 				val retry = chain.proceed(request)
 				if (!isChallenge(retry)) return retry
