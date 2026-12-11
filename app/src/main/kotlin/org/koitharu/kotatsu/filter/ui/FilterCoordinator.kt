@@ -38,6 +38,7 @@ import org.koitharu.kotatsu.parsers.model.MangaListFilter
 import org.koitharu.kotatsu.parsers.model.MangaListFilterOptions
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaRepository
+import org.koitharu.kotatsu.extensions.runtime.FilterNode
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaState
@@ -295,6 +296,18 @@ class FilterCoordinator @Inject constructor(
             selectedItems = setOfNotNull(available.find { it.filter == applied }),
         )
     }.stateIn(coroutineScope, SharingStarted.Lazily, FilterProperty.EMPTY)
+
+    /** Mango: the filters of an extension source, as the source lays them out. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val externalFilters: Flow<Result<List<FilterNode>>> = (repository as? TachiyomiMangaRepository)?.let { r ->
+        r.filterRevision.flatMapLatest { flow { emit(runCatchingCancellable { r.describeFilters() }) } }
+    } ?: flow { }
+
+    fun setExternalSelection(include: Set<MangaTag>, exclude: Set<MangaTag>) {
+        currentListFilter.update { old ->
+            old.copy(tags = include, tagsExclude = exclude - include, query = old.takeQueryIfSupported())
+        }
+    }
 
     fun reset() {
         currentListFilter.value = MangaListFilter.EMPTY

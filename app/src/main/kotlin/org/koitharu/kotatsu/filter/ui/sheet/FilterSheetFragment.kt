@@ -45,6 +45,7 @@ import org.koitharu.kotatsu.databinding.SheetFilterBinding
 import org.koitharu.kotatsu.filter.data.PersistableFilter
 import org.koitharu.kotatsu.filter.data.PersistableFilter.Companion.MAX_TITLE_LENGTH
 import org.koitharu.kotatsu.filter.ui.FilterCoordinator
+import org.koitharu.kotatsu.filter.ui.ExternalFiltersView
 import org.koitharu.kotatsu.filter.ui.model.FilterProperty
 import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.ContentType
@@ -127,6 +128,25 @@ class FilterSheetFragment : BaseAdaptiveSheet<SheetFilterBinding>(),
             }
         binding.buttonSave.setOnClickListener(this)
         binding.buttonDone.setOnClickListener(this)
+        if (filter.isExternal) {
+            // Mango: the filters of an extension source are drawn the way the source lays them out, like Mihon
+            binding.layoutGenres.isGone = true
+            binding.layoutGenresExclude.isGone = true
+            val ext = ExternalFiltersView(requireContext())
+            binding.layoutBody.addView(
+                ext,
+                binding.layoutBody.indexOfChild(binding.layoutGenresExclude) + 1,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+            )
+            ext.onChange = { include, exclude -> filter.setExternalSelection(include, exclude) }
+            ext.onReset = { filter.reset() }
+            filter.externalFilters.observe(viewLifecycleOwner) { result ->
+                result.onSuccess { ext.setNodes(it) }.onFailure { ext.setError(it.getDisplayMessage(resources)) }
+            }
+            filter.observe().map { it.listFilter }.distinctUntilChanged().observe(viewLifecycleOwner) {
+                ext.setSelection(it.tags, it.tagsExclude)
+            }
+        }
     }
 
     private fun SheetFilterBinding.adjustForEmbeddedLayout() {
@@ -302,6 +322,10 @@ class FilterSheetFragment : BaseAdaptiveSheet<SheetFilterBinding>(),
 
     private fun onTagsChanged(value: FilterProperty<MangaTag>) {
         val b = viewBinding ?: return
+        if (FilterCoordinator.require(this).isExternal) {
+            b.layoutGenres.isGone = true
+            return
+        }
         b.layoutGenres.isGone = value.isEmptyAndSuccess()
         b.layoutGenres.setError(value.error?.getDisplayMessage(resources))
         if (value.isEmpty()) {
@@ -319,6 +343,10 @@ class FilterSheetFragment : BaseAdaptiveSheet<SheetFilterBinding>(),
 
     private fun onTagsExcludedChanged(value: FilterProperty<MangaTag>) {
         val b = viewBinding ?: return
+        if (FilterCoordinator.require(this).isExternal) {
+            b.layoutGenresExclude.isGone = true
+            return
+        }
         b.layoutGenresExclude.isGone = value.isEmpty()
         if (value.isEmpty()) {
             return

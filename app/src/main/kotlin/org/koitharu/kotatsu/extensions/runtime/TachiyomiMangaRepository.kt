@@ -87,6 +87,11 @@ class TachiyomiMangaRepository(
 		)
 	}
 
+	/** The source's filters as it lays them out, to be drawn the way Mihon draws them. */
+	suspend fun describeFilters(): List<FilterNode> = withContext(Dispatchers.IO) {
+		TachiyomiFilters.describe(catalogue.getFilterList(), source)
+	}
+
 	override suspend fun getList(offset: Int, order: SortOrder?, filter: MangaListFilter?): List<Manga> =
 		withContext(Dispatchers.IO) {
 			val query = filter?.query?.trim().orEmpty()

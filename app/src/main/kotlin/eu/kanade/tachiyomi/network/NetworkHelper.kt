@@ -39,6 +39,7 @@ class NetworkHelper(
 		interceptors().clear()
 		addInterceptor(UncaughtExceptionInterceptor())
 		addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider) { host -> solvedAgents.getString(host, null) })
+		addInterceptor(WeakNetworkRetryInterceptor())
 		mango.filterNot { it.javaClass.simpleName in REPLACED }.forEach(::addInterceptor)
 		addInterceptor(CloudflareInterceptor(context, cookieJar, ::defaultUserAgentProvider))
 		networkInterceptors().removeAll { it.javaClass.simpleName in NOT_ALLOWED }
@@ -65,5 +66,51 @@ class NetworkHelper(
 
 		const val DEFAULT_USER_AGENT =
 			"Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
+	}
+}
+
+/**
+ * Mango: on a weak connection a request often dies half way (a timeout, a reset, the server cutting the stream), and
+ * the source just fails. Reads (GET and HEAD) are tried again twice, after a short wait, when that is what happened,
+ * and once more when a server answers 502, 503 or 504. Anything else, Cloudflare and too-many-requests answers
+ * included, goes through untouched.
+ */
+private class WeakNetworkRetryInterceptor : okhttp3.Interceptor {
+
+	override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
+		val request = chain.request()
+		if (request.method != "GET" && request.method != "HEAD") return chain.proceed(request)
+		var attempt = 0
+		while (true) {
+			try {
+				val response = chain.proceed(request)
+				if (response.code in 502..504 && attempt < 1 && !chain.call().isCanceled()) {
+					response.close()
+					attempt++
+					pause(attempt)
+					continue
+				}
+				return response
+			} catch (e: java.io.IOException) {
+				if (attempt >= 2 || chain.call().isCanceled() || !isTransient(e)) throw e
+				attempt++
+				pause(attempt)
+			}
+		}
+	}
+
+	private fun isTransient(e: java.io.IOException) = e is java.net.SocketTimeoutException ||
+		e is java.net.SocketException ||
+		e is java.io.EOFException ||
+		e is java.net.ProtocolException ||
+		e.javaClass.simpleName == "StreamResetException" ||
+		(e.message?.contains("unexpected end of stream", ignoreCase = true) == true)
+
+	private fun pause(attempt: Int) {
+		try {
+			Thread.sleep(700L * attempt)
+		} catch (_: InterruptedException) {
+			Thread.currentThread().interrupt()
+		}
 	}
 }
