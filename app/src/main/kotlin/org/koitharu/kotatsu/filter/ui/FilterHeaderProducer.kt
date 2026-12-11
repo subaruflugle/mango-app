@@ -32,6 +32,7 @@ class FilterHeaderProducer @Inject constructor(
                 tagsProperty = tags,
                 snapshot = snapshot.listFilter,
                 limit = 12,
+                filterCoordinator = filterCoordinator,
             )
             FilterHeaderModel(
                 chips = chipList,
@@ -47,6 +48,7 @@ class FilterHeaderProducer @Inject constructor(
         tagsProperty: FilterProperty<MangaTag>,
         snapshot: MangaListFilter,
         limit: Int,
+        filterCoordinator: FilterCoordinator,
     ): List<ChipsView.ChipModel> {
         val result = ArrayDeque<ChipsView.ChipModel>(savedFilters.availableItems.size + limit + 3)
         // While a search is running the header is about the search, not about browsing: no category
@@ -55,12 +57,17 @@ class FilterHeaderProducer @Inject constructor(
         // search with filters - the offer is what is unwanted, not the capability.
         if (snapshot.query.isNullOrEmpty()) {
             val selectedTags = tagsProperty.selectedItems.toMutableSet()
-            var tags = if (selectedTags.isEmpty()) {
+            // Mango: an extension source shows no row of its own options here, as in Mihon: its filters are in the
+            // filter sheet, and only what is chosen from them shows up here
+            val external = filterCoordinator.isExternal
+            var tags: List<MangaTag> = if (external) {
+                emptyList()
+            } else if (selectedTags.isEmpty()) {
                 searchRepository.getTagsSuggestion("", limit, source)
             } else {
                 searchRepository.getTagsSuggestion(selectedTags).take(limit)
             }
-            if (tags.size < limit) {
+            if (!external && tags.size < limit) {
                 tags = tags + tagsProperty.availableItems.take(limit - tags.size)
             }
             if (tags.isEmpty() && selectedTags.isEmpty()) {

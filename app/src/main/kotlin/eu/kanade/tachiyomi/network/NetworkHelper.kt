@@ -32,7 +32,7 @@ class NetworkHelper(
 		// per-host slots left those inner calls waiting for slots the outer calls held, until they timed out.
 		dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 10 })
 		connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
-		readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+		readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
 		callTimeout(3, java.util.concurrent.TimeUnit.MINUTES)
 		retryOnConnectionFailure(true)
 		val mango = interceptors().toList()
@@ -92,7 +92,9 @@ private class WeakNetworkRetryInterceptor : okhttp3.Interceptor {
 				}
 				return response
 			} catch (e: java.io.IOException) {
-				if (attempt >= 2 || chain.call().isCanceled() || !isTransient(e)) throw e
+				// a timeout already cost its whole wait, so it is tried again once; a reset is cheap, so twice
+				val limit = if (e is java.net.SocketTimeoutException) 1 else 2
+				if (attempt >= limit || chain.call().isCanceled() || !isTransient(e)) throw e
 				attempt++
 				pause(attempt)
 			}
