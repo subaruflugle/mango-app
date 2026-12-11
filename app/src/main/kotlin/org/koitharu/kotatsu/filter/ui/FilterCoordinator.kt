@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -34,6 +35,9 @@ import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Demographic
 import org.koitharu.kotatsu.parsers.model.MangaListFilter
+import org.koitharu.kotatsu.parsers.model.MangaListFilterOptions
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaRepository
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaState
@@ -66,7 +70,21 @@ class FilterCoordinator @Inject constructor(
     private val currentSortOrder = MutableStateFlow(repository.defaultSortOrder)
 
     private val availableSortOrders = repository.sortOrders
-    private val filterOptions = suspendLazy { repository.getFilterOptions() }
+    /** Mango: the sources of Mihon-style extensions show their own filters, in their own order, all of them. */
+    val isExternal = repository is TachiyomiMangaRepository
+
+    private val filterOptions = object {
+        private val cached = suspendLazy { repository.getFilterOptions() }
+
+        @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+        fun asFlow(): Flow<Result<MangaListFilterOptions>> = if (repository is TachiyomiMangaRepository) {
+            repository.filterRevision.flatMapLatest {
+                flow { emit(runCatchingCancellable { repository.getFilterOptions() }) }
+            }
+        } else {
+            cached.asFlow()
+        }
+    }
 
     val capabilities = repository.filterCapabilities
 
@@ -448,7 +466,9 @@ class FilterCoordinator @Inject constructor(
     }
 
     fun getAllTags(): Flow<Result<List<MangaTag>>> = filterOptions.asFlow().map {
-        it.map { x -> x.availableTags.sortedWithSafe(TagTitleComparator(sourceLocale)) }
+        it.map { x ->
+            if (isExternal) x.availableTags.toList() else x.availableTags.sortedWithSafe(TagTitleComparator(sourceLocale))
+        }
     }
 
     private fun MangaListFilter.takeQueryIfSupported() = when {
@@ -458,7 +478,9 @@ class FilterCoordinator @Inject constructor(
         else -> query
     }
 
-    private fun getTopTags(limit: Int): Flow<Result<List<MangaTag>>> = combine(
+    private fun getTopTags(limit: Int): Flow<Result<List<MangaTag>>> = if (isExternal) {
+        filterOptions.asFlow().map { r -> r.map { it.availableTags.toList() } }
+    } else combine(
         flow { emit(searchRepository.getTopTags(repository.source, limit)) },
         filterOptions.asFlow(),
     ) { suggested, options ->
@@ -477,7 +499,9 @@ class FilterCoordinator @Inject constructor(
         emit(Result.failure(it))
     }
 
-    private fun getBottomTags(limit: Int): Flow<Result<List<MangaTag>>> = combine(
+    private fun getBottomTags(limit: Int): Flow<Result<List<MangaTag>>> = if (isExternal) {
+        filterOptions.asFlow().map { r -> r.map { it.availableTags.toList() } }
+    } else combine(
         flow { emit(searchRepository.getRareTags(repository.source, limit)) },
         filterOptions.asFlow(),
     ) { suggested, options ->

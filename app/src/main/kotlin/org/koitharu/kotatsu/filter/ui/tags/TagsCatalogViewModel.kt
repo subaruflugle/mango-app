@@ -79,7 +79,8 @@ class TagsCatalogViewModel @AssistedInject constructor(
 				)
 			}
 		}
-		cached.forEach { tag ->
+		// the tags seen in lists of other sources are not this source's own filters
+		if (!filter.isExternal) cached.forEach { tag ->
 			if (added.add(tag.title)) {
 				result.add(
 					TagCatalogItem(
@@ -89,7 +90,7 @@ class TagsCatalogViewModel @AssistedInject constructor(
 				)
 			}
 		}
-		if (result.isNotEmpty()) {
+		if (result.isNotEmpty() && !filter.isExternal) {
 			val locale = (filter.mangaSource as? ParserMangaSource)?.locale
 			result.sortWith(compareBy(TagTitleComparator(locale)) { (it as TagCatalogItem).tag })
 		}

@@ -40,6 +40,23 @@ class TachiyomiMangaRepository(
 		get() = runtime.findSource(source.sourceId)
 			?: throw IllegalStateException("The extension of this source is not installed")
 
+	/**
+	 * Many sources only know their genres after the first request. This goes up whenever the source's filters
+	 * changed, so the filter sheet asks for them again and shows the source's own list, as Mihon does.
+	 */
+	val filterRevision = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+	@Volatile
+	private var filterCount = -1
+
+	private fun refreshFilters() {
+		val count = runCatching { TachiyomiFilters.toTags(catalogue.getFilterList(), source).size }.getOrNull() ?: return
+		if (count != filterCount) {
+			filterCount = count
+			filterRevision.value++
+		}
+	}
+
 	private val paging = ConcurrentHashMap<String, Paging>()
 	private val mangaMemo = ConcurrentHashMap<String, JsonObject>()
 	private val chapterMemo = ConcurrentHashMap<String, JsonObject>()
@@ -103,6 +120,7 @@ class TachiyomiMangaRepository(
 			state.loaded += list.size
 			state.nextPage = page + 1
 			state.hasNext = result.hasNextPage && list.isNotEmpty()
+			refreshFilters()
 			list
 		}
 
