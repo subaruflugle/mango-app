@@ -1446,4 +1446,17 @@
 	<string name="koma_reset_data">مسح بياناتي المحفوظة</string>
 	<string name="koma_reset_message">هيتمسح السجل والمفضلة والمصادر المحفوظة لحسابك، من الموبايل ومن السيرفر. التحميلات مش هتتأثر. مفيش رجوع.</string>
 	<string name="koma_reset_done">اتمسحت البيانات المحفوظة</string>
+	<string name="autoscroll_match_pace">اتبع سرعة قراءتي</string>
+	<string name="autoscroll_pace_learning_webtoon">لسه بتعلم سرعتك (%1$d من %2$d). محتاج تقرا بإيدك شوية، ولحد ما يخلص بتستخدم السرعة اللي فوق.</string>
+	<string name="autoscroll_pace_learning_paged">لسه بتعلم سرعتك (%1$d من %2$d صفحة). محتاج تقرا بإيدك شوية، ولحد ما يخلص بتستخدم السرعة اللي فوق.</string>
+	<string name="autoscroll_pace_following_webtoon">بتتبع السرعة اللي بتقرا بيها بإيدك.</string>
+	<string name="autoscroll_pace_following_paged">بتتبع السرعة اللي بتقرا بيها بإيدك: حوالي %1$.1f ثانية للصفحة.</string>
+	<string name="delete_after_read">احذف الفصول المحملة بعد قراءتها</string>
+	<string name="delete_after_read_summary">لما تقفل القارئ، الفصول المحملة اللي خلصتها بتتمسح لوحدها عشان المساحة</string>
+	<string name="manage_downloads">إدارة التحميلات</string>
+	<string name="manage_downloads_empty">مفيش تحميلات</string>
+	<string name="manage_downloads_summary">%1$d عمل · %2$s</string>
+	<string name="manage_downloads_select_all">تحديد الكل</string>
+	<string name="manage_downloads_delete">حذف المحدد (%1$d)</string>
+	<string name="manage_downloads_confirm">هتتمسح %1$d عمل محمل وتفضي %2$s. مفيش رجوع.</string>
 </resources>

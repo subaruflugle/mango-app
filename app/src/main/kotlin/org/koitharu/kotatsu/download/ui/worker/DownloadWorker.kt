@@ -26,6 +26,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import org.koitharu.kotatsu.local.data.output.DownloadIntegrity
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -391,7 +392,11 @@ class DownloadWorker @AssistedInject constructor(
 						it.writeAllCancellable(input)
 					}
 				}
+				withContext(Dispatchers.IO) {
+					DownloadIntegrity.verifyImageFile(file)
+				}
 			} catch (e: Exception) {
+				tempFiles.remove(file)
 				file.delete()
 				throw e
 			}
@@ -405,15 +410,30 @@ class DownloadWorker @AssistedInject constructor(
 				var file: File? = null
 				try {
 					response.requireBody().use { body ->
-						file = destination.createTempFile(
+						val expectedLength = body.contentLength()
+						val tmp = destination.createTempFile(
 							ext = MimeTypes.getExtension(body.contentType()?.toMimeType())
-						).also { tempFiles += it }
-						file.sink(append = false).buffer().use {
+						).also {
+							file = it
+							tempFiles += it
+						}
+						val written = tmp.sink(append = false).buffer().use {
 							it.writeAllCancellable(body.source())
+						}
+						withContext(Dispatchers.IO) {
+							if (expectedLength >= 0L && written != expectedLength) {
+								throw IOException(
+									"Incomplete download: expected $expectedLength bytes, got $written",
+								)
+							}
+							DownloadIntegrity.verifyImageFile(tmp, expectedLength)
 						}
 					}
 				} catch (e: Exception) {
-					file?.delete()
+					file?.let {
+						tempFiles.remove(it)
+						it.delete()
+					}
 					throw e
 				}
 				checkNotNull(file)

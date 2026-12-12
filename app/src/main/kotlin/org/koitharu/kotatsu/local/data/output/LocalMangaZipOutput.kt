@@ -79,8 +79,15 @@ class LocalMangaZipOutput(
 				output.finish()
 			}
 		}
-		rootFile.deleteAwait()
-		output.file.renameTo(rootFile)
+		// The archive is opened and checked before it takes the place of the old one: a broken one is never kept
+		runInterruptible(Dispatchers.IO) {
+			DownloadIntegrity.verifyZipArchive(
+				file = output.file,
+				minEntries = 1,
+				requireEntry = ENTRY_NAME_INDEX,
+			)
+			DownloadIntegrity.replaceFileAtomically(output.file, rootFile)
+		}
 		Unit
 	}
 
@@ -155,8 +162,12 @@ class LocalMangaZipOutput(
 						}
 						subject.output.finish()
 						subject.output.close()
-						subject.rootFile.delete()
-						subject.output.file.renameTo(subject.rootFile)
+						DownloadIntegrity.verifyZipArchive(
+							file = subject.output.file,
+							minEntries = 1,
+							requireEntry = ENTRY_NAME_INDEX,
+						)
+						DownloadIntegrity.replaceFileAtomically(subject.output.file, subject.rootFile)
 					}
 				} catch (e: Throwable) {
 					subject.closeQuietly()

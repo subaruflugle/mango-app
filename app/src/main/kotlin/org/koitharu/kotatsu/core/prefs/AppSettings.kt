@@ -637,6 +637,21 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 			)
 		}
 
+	/** Autoscroll at the pace learned from how the reader reads by hand, once there is enough to go on. */
+	var isReaderAutoscrollPaced: Boolean
+		get() = prefs.getBoolean(KEY_READER_AUTOSCROLL_PACE, false)
+		set(value) = prefs.edit { putBoolean(KEY_READER_AUTOSCROLL_PACE, value) }
+
+	/** Learned webtoon reading pace, as text (see PaceCodec): text survives the settings backup unchanged. */
+	var paceWebtoon: String?
+		get() = prefs.getString(KEY_PACE_WEBTOON, null)
+		set(value) = prefs.edit { putString(KEY_PACE_WEBTOON, value) }
+
+	/** Learned paged reading pace, as text (see PaceCodec). */
+	var pacePaged: String?
+		get() = prefs.getString(KEY_PACE_PAGED, null)
+		set(value) = prefs.edit { putString(KEY_PACE_PAGED, value) }
+
 	var isReaderAutoscrollFabVisible: Boolean
 		get() = prefs.getBoolean(KEY_READER_AUTOSCROLL_FAB, true)
 		set(value) = prefs.edit { putBoolean(KEY_READER_AUTOSCROLL_FAB, value) }
@@ -700,6 +715,10 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 	val isStatsEnabled: Boolean
 		get() = prefs.getBoolean(KEY_STATS_ENABLED, false)
+
+	/** Downloaded chapters are deleted by themselves once they are read and the reader is closed. */
+	val isDeleteAfterReadEnabled: Boolean
+		get() = prefs.getBoolean(KEY_DELETE_AFTER_READ, true)
 
 	val isAutoLocalChaptersCleanupEnabled: Boolean
 		get() = prefs.getBoolean(KEY_CHAPTERS_CLEAR_AUTO, false)
@@ -879,6 +898,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_COOKIES_CLEAR = "cookies_clear"
 		const val KEY_CHAPTERS_CLEAR = "chapters_clear"
 		const val KEY_CHAPTERS_CLEAR_AUTO = "chapters_clear_auto"
+		const val KEY_DELETE_AFTER_READ = "delete_after_read"
 		const val KEY_THUMBS_CACHE_CLEAR = "thumbs_cache_clear"
 		const val KEY_SEARCH_HISTORY_CLEAR = "search_history_clear"
 		const val KEY_UPDATES_FEED_CLEAR = "updates_feed_clear"
@@ -993,6 +1013,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_SSL_BYPASS = "ssl_bypass"
 		const val KEY_READER_AUTOSCROLL_SPEED = "as_speed"
 		const val KEY_READER_AUTOSCROLL_FAB = "as_fab"
+		const val KEY_READER_AUTOSCROLL_PACE = "as_pace"
+		const val KEY_PACE_WEBTOON = "pace_webtoon"
+		const val KEY_PACE_PAGED = "pace_paged"
 		const val KEY_MIRROR_SWITCHING = "mirror_switching"
 		const val KEY_PROXY = "proxy"
 		const val KEY_PROXY_TYPE = "proxy_type_2"

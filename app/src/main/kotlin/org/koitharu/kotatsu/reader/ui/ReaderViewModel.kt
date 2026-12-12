@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -107,6 +108,8 @@ class ReaderViewModel @Inject constructor(
     private val historyUpdateUseCase: HistoryUpdateUseCase,
     private val detectReaderModeUseCase: DetectReaderModeUseCase,
     private val statsCollector: StatsCollector,
+    private val deleteReadChaptersUseCase: org.koitharu.kotatsu.local.domain.DeleteReadChaptersUseCase,
+    private val appSettings: org.koitharu.kotatsu.core.prefs.AppSettings,
     private val discordRpc: DiscordRpc,
     @LocalStorageChanges localStorageChanges: SharedFlow<LocalManga?>,
     interactor: DetailsInteractor,
@@ -269,6 +272,22 @@ class ReaderViewModel @Inject constructor(
         discordRpc.clearRpc()
     }
 
+    /**
+     * The reader was closed: the downloaded chapters that were read are deleted, so they do not pile up. It runs
+     * outside the reader's own scope, which ends now, after a moment for the reading position to be saved.
+     */
+    @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
+    fun onReaderClosed() {
+        if (!appSettings.isDeleteAfterReadEnabled || isIncognitoMode.value != false) {
+            return
+        }
+        val manga = getMangaOrNull() ?: return
+        kotlinx.coroutines.GlobalScope.launch(Dispatchers.Default) {
+            kotlinx.coroutines.delay(2_000)
+            runCatchingCancellable { deleteReadChaptersUseCase.invoke(manga) }
+        }
+    }
+
     fun onIdle() {
         discordRpc.setIdle()
     }
@@ -426,6 +445,10 @@ class ReaderViewModel @Inject constructor(
             if (pageLoader.isPrefetchApplicable()) {
                 pageLoader.prefetch(pages.trySublist(upperPos + 1, upperPos + PREFETCH_LIMIT))
             }
+            pageLoader.predecodeAhead(
+                pages = pages.trySublist(upperPos + 1, upperPos + 3),
+                config = readerSettingsProducer.value.bitmapConfig,
+            )
         }
     }
 

@@ -361,6 +361,9 @@
 			</intent-filter>
 		</activity>
 		<activity
+			android:name="org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity"
+			android:exported="false" />
+		<activity
 			android:name="org.koitharu.kotatsu.account.ui.MangoProActivity"
 			android:exported="false" />
 		<activity

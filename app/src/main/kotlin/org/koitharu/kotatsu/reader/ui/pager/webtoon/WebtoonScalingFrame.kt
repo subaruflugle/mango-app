@@ -56,6 +56,9 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 	private var animator: ValueAnimator? = null
 	private var pendingScroll = 0
 
+	/** Told when a zoom gesture starts or ends: what moves then is not reading. */
+	var onScalingChanged: ((Boolean) -> Unit)? = null
+
 	var isZoomEnable = false
 		set(value) {
 			field = value
@@ -260,10 +263,12 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 	override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
 		animator?.cancel()
 		animator = null
+		onScalingChanged?.invoke(true)
 		return true
 	}
 
 	override fun onScaleEnd(p0: ScaleGestureDetector) {
+		onScalingChanged?.invoke(false)
 		onPostScale(invalidateLayout = false)
 	}
 

@@ -105,6 +105,7 @@ class PageLoader @Inject constructor(
 ) {
 
 	val loaderScope = lifecycle.lifecycleScope + InternalErrorHandler() + Dispatchers.Default
+	private var predecodeJob: kotlinx.coroutines.Job? = null
 
 	private val tasks = LongSparseArray<ProgressDeferred<Uri, Float>>()
 	private val slots = DownloadSlots()
@@ -330,7 +331,50 @@ class PageLoader @Inject constructor(
 		return getRepository(page.source).getPageUrl(page)
 	}
 
+	/**
+	 * Pre-decodes the next 1–2 already-available pages (local CBZ/files or disk-cached online pages)
+	 * into [DecodedPageCache] so swiping forward renders immediately with zero decode stutter.
+	 * Never initiates network downloads.
+	 */
+	@AnyThread
+	fun predecodeAhead(pages: List<ReaderPage>, config: Bitmap.Config) {
+		predecodeJob?.cancel()
+		if (pages.isEmpty() || context.isPowerSaveMode() || isLowRam()) {
+			return
+		}
+		val count = if (context.ramAvailable >= FileSize.MEGABYTES.convert(PREDECODE_TWO_PAGES_MIN_RAM_MB, FileSize.BYTES)) {
+			2
+		} else {
+			1
+		}
+		val targets = pages.take(count)
+		predecodeJob = loaderScope.launch(Dispatchers.IO) {
+			for (readerPage in targets) {
+				val mangaPage = readerPage.toMangaPage()
+				val uri = resolveLocalOrCachedUri(mangaPage) ?: continue
+				DecodedPageCache.predecode(context, uri, config)
+			}
+		}
+	}
+
+	private suspend fun resolveLocalOrCachedUri(page: MangaPage): Uri? {
+		synchronized(tasks) {
+			tasks[page.id]?.takeIf { it.isValid() }?.getCompletionResultOrNull()?.getOrNull()
+		}?.let { return it }
+		val url = runCatchingCancellable { getPageUrl(page) }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+		cache.get(url)?.let { return it.toUri() }
+		val uri = url.toUri()
+		return when {
+			uri.isZipUri() -> if (uri.scheme == URI_SCHEME_ZIP) uri else uri.buildUpon().scheme(URI_SCHEME_ZIP).build()
+			uri.isFileUri() -> uri
+			else -> null
+		}
+	}
+
 	suspend fun invalidate(clearCache: Boolean) {
+		predecodeJob?.cancel()
+		predecodeJob = null
+		DecodedPageCache.clear()
 		synchronized(tasks) {
 			tasks.clear()
 		}
@@ -514,6 +558,7 @@ class PageLoader @Inject constructor(
 		private const val PREFETCH_LIMIT_DEFAULT = 6
 		private const val ONISAGA_PREFETCH_LIMIT = 5
 		private const val PREFETCH_MIN_RAM_MB = 80L
+		private const val PREDECODE_TWO_PAGES_MIN_RAM_MB = 512L
 
 		/** No address starts like this, so the first frame of a page is never taken for the page. */
 		private const val STILL_KEY_PREFIX = "still:"

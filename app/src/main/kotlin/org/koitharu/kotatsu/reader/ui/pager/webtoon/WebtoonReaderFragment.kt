@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.reader.ui.pager.webtoon
 
+import org.koitharu.kotatsu.reader.ui.ReadingPaceHost
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -70,7 +71,11 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 				addOnScrollListener(it)
 			}
 			setOnPullGestureListener(this@WebtoonReaderFragment)
+			paceListener = WebtoonRecyclerView.OnPaceScrollListener { dy, width, height ->
+				(activity as? ReadingPaceHost)?.paceTracker?.onWebtoonScroll(dy, width, height)
+			}
 		}
+		binding.frame.onScalingChanged = { (activity as? ReadingPaceHost)?.paceTracker?.setScaling(it) }
 		viewModel.isWebtoonZooEnabled.observe(viewLifecycleOwner) {
 			binding.frame.isZoomEnable = it
 		}
@@ -102,6 +107,11 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	}
 
 	override fun onDestroyView() {
+		viewBinding?.let {
+			it.recyclerView.paceListener = null
+			it.frame.onScalingChanged = null
+		}
+		(activity as? ReadingPaceHost)?.paceTracker?.setScaling(false)
 		recyclerLifecycleDispatcher = null
 		requireViewBinding().recyclerView.adapter = null
 		super.onDestroyView()

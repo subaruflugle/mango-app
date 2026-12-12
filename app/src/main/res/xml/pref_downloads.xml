@@ -25,6 +25,13 @@
 			app:useSimpleSummaryProvider="true" />
 
 		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_delete_all"
+			android:key="delete_after_read"
+			android:summary="@string/delete_after_read_summary"
+			android:title="@string/delete_after_read" />
+
+		<SwitchPreferenceCompat
 			android:defaultValue="false"
 			android:icon="@drawable/ic_delete_all"
 			android:key="chapters_clear_auto"

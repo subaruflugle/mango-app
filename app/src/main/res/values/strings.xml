@@ -1464,4 +1464,17 @@ Optional — skip it and you appear as anon.</string>
 	<string name="koma_reset_data">مسح بياناتي المحفوظة</string>
 	<string name="koma_reset_message">هيتمسح السجل والمفضلة والمصادر المحفوظة لحسابك، من الموبايل ومن السيرفر. التحميلات مش هتتأثر. مفيش رجوع.</string>
 	<string name="koma_reset_done">اتمسحت البيانات المحفوظة</string>
+	<string name="autoscroll_match_pace">Match my reading pace</string>
+	<string name="autoscroll_pace_learning_webtoon">Still learning your pace (%1$d of %2$d). It needs some reading by hand; until then the speed above is used.</string>
+	<string name="autoscroll_pace_learning_paged">Still learning your pace (%1$d of %2$d pages). It needs some reading by hand; until then the speed above is used.</string>
+	<string name="autoscroll_pace_following_webtoon">Following the pace you read at by hand.</string>
+	<string name="autoscroll_pace_following_paged">Following the pace you read at by hand: about %1$.1f seconds per page.</string>
+	<string name="delete_after_read">Delete downloaded chapters after reading</string>
+	<string name="delete_after_read_summary">When you close the reader, downloaded chapters you have finished are deleted to free space</string>
+	<string name="manage_downloads">Manage downloads</string>
+	<string name="manage_downloads_empty">No downloads</string>
+	<string name="manage_downloads_summary">%1$d titles · %2$s</string>
+	<string name="manage_downloads_select_all">Select all</string>
+	<string name="manage_downloads_delete">Delete selected (%1$d)</string>
+	<string name="manage_downloads_confirm">%1$d downloaded titles will be deleted, freeing %2$s. This cannot be undone.</string>
 </resources>

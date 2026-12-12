@@ -66,6 +66,11 @@ class DataCleanupSettingsFragment : BasePreferenceFragment(R.string.data_removal
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
+        "manage_downloads" -> {
+            startActivity(ManageDownloadsActivity.newIntent(preference.context))
+            true
+        }
+
         AppSettings.KEY_COOKIES_CLEAR -> {
             clearCookies()
             true

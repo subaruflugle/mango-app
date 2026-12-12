@@ -96,7 +96,8 @@ class ReaderActivity :
     IdlingDetector.Callback,
     ZoomControl.ZoomControlListener,
     View.OnClickListener,
-    ScrollTimerControlView.OnVisibilityChangeListener {
+    ScrollTimerControlView.OnVisibilityChangeListener,
+    ReadingPaceHost {
 
     @Inject
     lateinit var communityRating: CommunityRatingDelegate
@@ -127,6 +128,9 @@ class ReaderActivity :
         get() = readerManager.currentMode
 
     private lateinit var scrollTimer: ScrollTimer
+    override val paceTracker: ReadingPaceTracker by lazy {
+        ReadingPaceTracker(org.koitharu.kotatsu.reader.domain.pace.PaceStore(settings), ::isReaderResumed)
+    }
     private lateinit var pageSaveHelper: PageSaveHelper
     private lateinit var touchHelper: TapGridDispatcher
     private lateinit var eraseController: EraseController
@@ -148,7 +152,8 @@ class ReaderActivity :
         einkFlashView = createEInkFlashView()
         setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
         touchHelper = TapGridDispatcher(viewBinding.root, this)
-        scrollTimer = scrollTimerFactory.create(resources, this, this)
+        // The width is read each time it is asked for, so that turning the phone is followed
+        scrollTimer = scrollTimerFactory.create(resources, this, this, paceTracker) { viewBinding.container.width }
         pageSaveHelper = pageSaveHelperFactory.create(this)
         controlDelegate = ReaderControlDelegate(resources, settings, tapGridSettings, this)
         eraseController = EraseController(viewBinding.eraseOverlay, imageHider, lifecycleScope, EraseHost())
@@ -167,9 +172,11 @@ class ReaderActivity :
         scrollTimer.isActive.observe(this) {
             updateScrollTimerButton()
             viewBinding.actionsView.setTimerActive(it)
+            paceTracker.setAutoscrolling(it)
         }
         viewBinding.timerControl.onVisibilityChangeListener = this
         viewBinding.timerControl.attach(scrollTimer, this)
+        paceTracker.setUiVisible(viewBinding.appbarTop.isVisible)
         if (resources.getBoolean(R.bool.is_tablet)) {
             viewBinding.timerControl.updateLayoutParams<CoordinatorLayout.LayoutParams> {
                 topMargin = marginEnd + getThemeDimensionPixelOffset(appcompatR.attr.actionBarSize)
@@ -246,14 +253,24 @@ class ReaderActivity :
         idlingDetector.onUserInteraction()
     }
 
+    override fun onResume() {
+        super.onResume()
+        paceTracker.refresh()
+    }
+
     override fun onPause() {
         super.onPause()
+        paceTracker.refresh()
+        paceTracker.persist()
         viewModel.onPause()
     }
 
     override fun onStop() {
         super.onStop()
         viewModel.onStop()
+        if (isFinishing) {
+            viewModel.onReaderClosed()
+        }
     }
 
     override fun onProvideAssistContent(outContent: AssistContent) {
@@ -269,6 +286,7 @@ class ReaderActivity :
     }
 
     override fun onVisibilityChanged(v: View, visibility: Int) {
+        paceTracker.setTimerPanelVisible(visibility == View.VISIBLE)
         updateScrollTimerButton()
     }
 
@@ -332,6 +350,7 @@ class ReaderActivity :
 
     private fun onLoadingStateChanged(value: Pair<Boolean, Boolean>) {
         val (isLoading, hasPages) = value
+        paceTracker.setLoading(isLoading)
         val showLoadingLayout = isLoading && !hasPages
         if (viewBinding.layoutLoading.isVisible != showLoadingLayout) {
             val transition = Fade().addTarget(viewBinding.layoutLoading)
@@ -462,6 +481,7 @@ class ReaderActivity :
             viewBinding.toolbarDocked?.isVisible = isUiVisible
             viewBinding.infoBar.isGone = isUiVisible || (!viewModel.isInfoBarEnabled.value)
             viewBinding.infoBar.isTimeVisible = isFullscreen
+            paceTracker.setUiVisible(isUiVisible)
             updateScrollTimerButton()
             systemUiController.setSystemUiVisible(isUiVisible || !isFullscreen)
             viewBinding.root.requestApplyInsets()
@@ -654,6 +674,11 @@ class ReaderActivity :
             viewBinding.actionsView.setSliderValue(0, 1)
             viewBinding.actionsView.isSliderEnabled = false
             return
+        }
+        paceTracker.setIncognito(uiState.incognito)
+        paceTracker.onChapterChanged(uiState.chapter.id)
+        if (readerManager.currentMode != ReaderMode.WEBTOON) {
+            paceTracker.onPageShown(uiState.chapter.id, uiState.currentPage)
         }
         val chapterTitle = uiState.getChapterTitle(resources)
         supportActionBar?.subtitle = when {

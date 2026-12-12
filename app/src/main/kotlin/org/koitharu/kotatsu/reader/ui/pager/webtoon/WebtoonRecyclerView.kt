@@ -107,8 +107,19 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 			consumed[1] = consumedY
 		}
 		notifyScrollChanged(dy)
+		if (dy != 0) {
+			paceListener?.onPaceScroll(dy, width, height)
+		}
 		return consumedY != 0 || dy == 0
 	}
+
+	/** Gets every scroll the reader makes, before it is split between pages and list. */
+	fun interface OnPaceScrollListener {
+
+		fun onPaceScroll(dy: Int, width: Int, height: Int)
+	}
+
+	var paceListener: OnPaceScrollListener? = null
 
 	/**
 	 * Splits a scroll between the list and the pages' own scrolling.

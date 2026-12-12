@@ -6,7 +6,8 @@ import androidx.annotation.CheckResult
 import androidx.collection.scatterSetOf
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.davemorrissey.labs.subscaleview.decoder.SkiaImageDecoder
-import com.davemorrissey.labs.subscaleview.decoder.SkiaImageRegionDecoder
+import org.koitharu.kotatsu.reader.ui.FastImageDecoder
+import org.koitharu.kotatsu.reader.ui.FastImageRegionDecoder
 import com.davemorrissey.labs.subscaleview.decoder.SkiaPooledImageRegionDecoder
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -73,13 +74,12 @@ data class ReaderSettings(
 	@CheckResult
 	fun applyBitmapConfig(ssiv: SubsamplingScaleImageView): Boolean {
 		val config = bitmapConfig
-		return if (ssiv.regionDecoderFactory.bitmapConfig != config) {
-			ssiv.regionDecoderFactory = if (ssiv.context.isLowRamDevice()) {
-				SkiaImageRegionDecoder.Factory(config)
-			} else {
-				SkiaPooledImageRegionDecoder.Factory(config)
-			}
-			ssiv.bitmapDecoderFactory = SkiaImageDecoder.Factory(config)
+		val current = ssiv.regionDecoderFactory
+		val needsFactoryUpgrade = current !is FastImageRegionDecoder.Factory &&
+			(current as? org.koitharu.kotatsu.reader.ui.erase.MaskedRegionDecoder.Factory)?.delegate !is FastImageRegionDecoder.Factory
+		return if (needsFactoryUpgrade || current.bitmapConfig != config) {
+			ssiv.regionDecoderFactory = FastImageRegionDecoder.Factory(config)
+			ssiv.bitmapDecoderFactory = FastImageDecoder.Factory(config)
 			true
 		} else {
 			false
