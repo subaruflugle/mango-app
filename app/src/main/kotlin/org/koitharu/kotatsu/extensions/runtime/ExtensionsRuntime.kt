@@ -106,7 +106,7 @@ class ExtensionsRuntime @Inject constructor(
 		if (libVersion == null || libVersion < LIB_VERSION_MIN || libVersion > LIB_VERSION_MAX) {
 			return failed("Unsupported extension version $libVersion")
 		}
-		if (metaData.getInt(METADATA_NSFW) == 1 && !org.koitharu.kotatsu.account.MangoAccount.isAdminNow) {
+		if (metaData.getInt(METADATA_NSFW) == 1 ) {
 			return failed("Adult content")
 		}
 		val classNames = metaData.getString(METADATA_SOURCE_CLASS)

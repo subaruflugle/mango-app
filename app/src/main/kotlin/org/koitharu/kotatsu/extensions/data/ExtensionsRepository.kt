@@ -72,7 +72,7 @@ class ExtensionsRepository @Inject constructor(
 
 	private suspend fun loadRepo(url: String): ExtensionRepo = try {
 		val (name, list) = fetchIndex(url)
-		ExtensionRepo(url, name, list.filterNot { isAdult(it.name) && !org.koitharu.kotatsu.account.MangoAccount.isAdminNow }.sortedBy { it.name.lowercase(Locale.ROOT) }, null)
+		ExtensionRepo(url, name, list.filterNot { isAdult(it.name) }.sortedBy { it.name.lowercase(Locale.ROOT) }, null)
 	} catch (e: Throwable) {
 		if (e is kotlinx.coroutines.CancellationException) throw e
 		ExtensionRepo(url, url.substringAfter("://").substringBefore('/'), emptyList(), e)
@@ -111,7 +111,7 @@ class ExtensionsRepository @Inject constructor(
 		val list = ArrayList<RemoteExtension>(array.length())
 		for (i in 0 until array.length()) {
 			val o = array.getJSONObject(i)
-			if (o.optInt("nsfw", 0) == 1 && !org.koitharu.kotatsu.account.MangoAccount.isAdminNow) continue
+			if (o.optInt("nsfw", 0) == 1) continue
 			val pkg = o.getString("pkg")
 			val langs = o.optJSONArray("sources")?.let { s -> (0 until s.length()).map { s.getJSONObject(it).optString("lang") } }
 			list += RemoteExtension(
@@ -172,7 +172,7 @@ class ExtensionsRepository @Inject constructor(
 				8 -> value.message().forEachField { f, v -> if (f == 3) langs += v.string() }
 			}
 		}
-		if ((rating >= RATING_NSFW && !org.koitharu.kotatsu.account.MangoAccount.isAdminNow) || pkg.isEmpty() || apk.isEmpty()) {
+		if (rating >= RATING_NSFW || pkg.isEmpty() || apk.isEmpty()) {
 			return null
 		}
 		return RemoteExtension(name, pkg, apk, icon, code, version, langs.toList(), repoName)

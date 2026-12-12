@@ -141,7 +141,8 @@ object ActiveParsers {
 				workingCache?.let { (v, set) -> if (v == version) return set }
 				val set = Collections.unmodifiableSet(bundle.sources.filterNotTo(LinkedHashSet()) {
 					// text sources (novels, books) need a text reader, which Mango does not have
-					it.contentType == org.koitharu.kotatsu.parsers.model.ContentType.NOVEL ||
+					it.contentType == org.koitharu.kotatsu.parsers.model.ContentType.HENTAI ||
+						it.contentType == org.koitharu.kotatsu.parsers.model.ContentType.NOVEL ||
 						it.contentType == org.koitharu.kotatsu.parsers.model.ContentType.BOOK ||
 						it.isBroken || it.name in SourcesIndexSync.brokenNames || it.name in SourcesHealthCheck.deadNames || it.name in RemovedSources.names
 				})
