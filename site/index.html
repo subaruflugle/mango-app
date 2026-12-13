@@ -14,10 +14,10 @@
 <meta property="og:title" content="Koma | manga-koma">
 <meta property="og:description" content="تطبيق أندرويد لقراءة المانجا والمانهوا بمصادر كتير، ومجتمع، ومساعد ذكي.">
 <meta property="og:url" content="https://manga-koma.pages.dev/">
-<meta property="og:image" content="https://manga-koma.pages.dev/img/logo.jpg">
+<meta property="og:image" content="https://raw.githubusercontent.com/subaruflugle/mango-app/main/site/img/logo.jpg">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Koma","alternateName":["manga-koma","Manga Koma"],"operatingSystem":"ANDROID","applicationCategory":"EntertainmentApplication","url":"https://manga-koma.pages.dev/","image":"https://manga-koma.pages.dev/img/logo.jpg","downloadUrl":"https://github.com/subaruflugle/mango-app/releases/latest/download/Koma.apk","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="icon" href="img/logo.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Koma","alternateName":["manga-koma","Manga Koma"],"operatingSystem":"ANDROID","applicationCategory":"EntertainmentApplication","url":"https://manga-koma.pages.dev/","image":"https://raw.githubusercontent.com/subaruflugle/mango-app/main/site/img/logo.jpg","downloadUrl":"https://github.com/subaruflugle/mango-app/releases/latest/download/Koma.apk","inLanguage":"ar","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<link rel="icon" href="https://raw.githubusercontent.com/subaruflugle/mango-app/main/site/img/logo.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: one black page, stars behind everything; logo, name and download first, a rotating phone gallery, then features */
@@ -135,7 +135,7 @@ footer a { color: var(--fg); }
 <canvas id="stars" aria-hidden="true"></canvas>
 <main>
   <section class="hero">
-    <img class="logo" src="img/logo.jpg" alt="Koma" width="168" height="168">
+    <img class="logo" src="https://raw.githubusercontent.com/subaruflugle/mango-app/main/site/img/logo.jpg" alt="Koma" width="168" height="168">
     <h1>Koma</h1>
     <p class="tag">قارئ مانجا ومانهوا بمصادر كتير، ومجتمع، ومساعد ذكي</p>
     <a class="btn" id="dl" href="https://github.com/subaruflugle/mango-app/releases/latest/download/Koma.apk" rel="noopener">
@@ -218,7 +218,7 @@ footer a { color: var(--fg); }
   var slides = [], cur = 0, timer = null;
   shots.forEach(function (s, i) {
     var d = document.createElement("div"); d.className = "slide";
-    var im = new Image(); im.src = "img/" + s[0] + ".jpg"; im.alt = s[1]; im.width = 480; im.height = 1040; im.draggable = false;
+    var im = new Image(); im.src = "https://raw.githubusercontent.com/subaruflugle/mango-app/main/site/img/" + s[0] + ".jpg"; im.alt = s[1]; im.width = 480; im.height = 1040; im.draggable = false;
     d.appendChild(im); d.addEventListener("click", function () { go(i, true); }); stage.appendChild(d); slides.push(d);
     var dot = document.createElement("i"); dot.addEventListener("click", function () { go(i, true); }); dots.appendChild(dot);
   });
