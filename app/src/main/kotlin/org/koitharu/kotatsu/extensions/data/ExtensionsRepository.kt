@@ -200,11 +200,12 @@ class ExtensionsRepository @Inject constructor(
 	}
 
 	/** The installed version code, or null when the extension is not installed. */
-	fun installedVersion(pkg: String): Long? = try {
-		PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(pkg, 0))
-	} catch (_: PackageManager.NameNotFoundException) {
-		null
-	}
+	fun installedVersion(pkg: String): Long? = org.koitharu.kotatsu.extensions.runtime.PrivateExtensions.version(context, pkg)
+		?: try {
+			PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(pkg, 0))
+		} catch (_: PackageManager.NameNotFoundException) {
+			null
+		}
 
 	private class ProtoReader(private val b: ByteArray, private var pos: Int = 0, private val end: Int = b.size) {
 

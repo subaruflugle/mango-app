@@ -21,6 +21,7 @@ import javax.inject.Inject
 class ExtensionsViewModel @Inject constructor(
 	private val repository: ExtensionsRepository,
 	private val health: org.koitharu.kotatsu.extensions.runtime.ExtensionsHealth,
+	private val runtime: org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime,
 ) : ViewModel() {
 
 	sealed interface Row {
@@ -29,7 +30,6 @@ class ExtensionsViewModel @Inject constructor(
 	}
 
 	sealed interface Event {
-		data class Install(val apk: File) : Event
 		data class Error(val error: Throwable) : Event
 		data class RepoAdded(val name: String, val count: Int) : Event
 	}
@@ -122,12 +122,19 @@ class ExtensionsViewModel @Inject constructor(
 		refreshInstalled()
 	}
 
+	/** Removes an extension kept inside the app. False when it is an app installed on the phone. */
+	fun removePrivate(pkg: String): Boolean {
+		val removed = runtime.removeApk(pkg)
+		if (removed) refreshInstalled()
+		return removed
+	}
+
 	fun install(ext: RemoteExtension) {
 		if (!downloading.add(ext.pkg)) return
 		viewModelScope.launch(Dispatchers.Default) {
 			publish()
 			try {
-				_events.emit(Event.Install(repository.downloadApk(ext)))
+				runtime.installApk(repository.downloadApk(ext))
 			} catch (e: CancellationException) {
 				throw e
 			} catch (e: Throwable) {

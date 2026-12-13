@@ -151,7 +151,6 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>(), ChipsView.
 
 	private fun onEvent(event: ExtensionsViewModel.Event) {
 		when (event) {
-			is ExtensionsViewModel.Event.Install -> startInstall(event.apk)
 			is ExtensionsViewModel.Event.Error -> Toast.makeText(
 				this,
 				event.error.message ?: getString(R.string.error_occurred),
@@ -166,38 +165,17 @@ class ExtensionsActivity : BaseActivity<ActivityExtensionsBinding>(), ChipsView.
 		}
 	}
 
-	private fun startInstall(apk: File) {
-		// Android asks once to allow Mango to install apps
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-			Toast.makeText(this, R.string.external_allow_install, Toast.LENGTH_LONG).show()
-			try {
-				startActivity(
-					Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:$packageName".toUri()),
-				)
-			} catch (_: ActivityNotFoundException) {
-			}
-			return
-		}
-		val uri = FileProvider.getUriForFile(this, "$packageName.files", apk)
-		val intent = Intent(Intent.ACTION_VIEW)
-			.setDataAndType(uri, "application/vnd.android.package-archive")
-			.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-		try {
-			startActivity(intent)
-		} catch (e: ActivityNotFoundException) {
-			Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show()
-		}
-	}
-
 	private fun uninstall(ext: RemoteExtension) {
 		MaterialAlertDialogBuilder(this)
 			.setTitle(ext.name)
 			.setMessage(R.string.external_uninstall_confirm)
 			.setNegativeButton(android.R.string.cancel, null)
 			.setPositiveButton(R.string.delete) { _, _ ->
-				try {
-					startActivity(Intent(Intent.ACTION_DELETE, "package:${ext.pkg}".toUri()))
-				} catch (_: ActivityNotFoundException) {
+				if (!viewModel.removePrivate(ext.pkg)) {
+					try {
+						startActivity(Intent(Intent.ACTION_DELETE, "package:${ext.pkg}".toUri()))
+					} catch (_: ActivityNotFoundException) {
+					}
 				}
 			}.show()
 	}

@@ -7,6 +7,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.util.Log
+import java.io.File
 import androidx.core.content.pm.PackageInfoCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.kanade.tachiyomi.network.JavaScriptEngine
@@ -82,15 +83,40 @@ class ExtensionsRuntime @Inject constructor(
 	fun findExtension(sourceId: Long): InstalledExtension? =
 		loaded.values.firstOrNull { ext -> ext.sources.any { it.id == sourceId } }
 
-	fun loadIcon(pkg: String): Drawable? = runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull()
+	fun loadIcon(pkg: String): Drawable? = runCatching {
+		val f = PrivateExtensions.file(context, pkg)
+		if (f.exists()) {
+			PrivateExtensions.read(context, f)?.applicationInfo?.loadIcon(context.packageManager)
+		} else {
+			context.packageManager.getApplicationIcon(pkg)
+		}
+	}.getOrNull()
+
+	/** Takes a downloaded extension APK into the app. */
+	@Synchronized
+	fun installApk(apk: File) {
+		val pkg = PrivateExtensions.install(context, apk)
+		loaded.remove(pkg)
+	}
+
+	/** Removes an extension kept inside the app. False when it is an app installed on the phone. */
+	@Synchronized
+	fun removeApk(pkg: String): Boolean {
+		val removed = PrivateExtensions.remove(context, pkg)
+		if (removed) loaded.remove(pkg)
+		return removed
+	}
 
 	@SuppressLint("QueryPermissionsNeeded")
 	private fun findExtensionPackages(): List<PackageInfo> {
 		@Suppress("DEPRECATION")
 		val flags = PackageManager.GET_CONFIGURATIONS or PackageManager.GET_META_DATA
-		return context.packageManager.getInstalledPackages(flags).filter { info ->
-			info.reqFeatures.orEmpty().any { it.name == EXTENSION_FEATURE }
+		val own = PrivateExtensions.all(context)
+		val ownNames = own.mapTo(HashSet()) { it.packageName }
+		val system = context.packageManager.getInstalledPackages(flags).filter { info ->
+			info.packageName !in ownNames && info.reqFeatures.orEmpty().any { it.name == EXTENSION_FEATURE }
 		}
+		return own + system
 	}
 
 	private fun load(info: PackageInfo, versionCode: Long): InstalledExtension {

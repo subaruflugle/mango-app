@@ -142,6 +142,10 @@ class InstalledSourcesActivity : BaseActivity<ActivityInstalledSourcesBinding>()
 	}
 
 	private fun uninstall(pkg: String) {
+		if (runtime.removeApk(pkg)) {
+			load(check = false)
+			return
+		}
 		try {
 			startActivity(Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:$pkg")))
 		} catch (_: android.content.ActivityNotFoundException) {
