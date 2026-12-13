@@ -1298,8 +1298,6 @@
 	<string name="mango_update_title">لازم تحدّث</string>
 	<string name="mango_update_message">نزلت نسخة Koma %s. ثبّتها عشان تكمل استخدام التطبيق.</string>
 	<string name="mango_update_download">تحميل</string>
-	<string name="mango_adblock_title">فيه مانع إعلانات</string>
-	<string name="mango_adblock_message">Koma مجاني بفضل الإعلانات. اقفل مانع الإعلانات أو الـ Private DNS اللي بيمنع الإعلانات وافتح التطبيق تاني. أو اشترك في Pro وتستخدم Koma من غير إعلانات.</string>
 	<string name="mango_close">إغلاق</string>
 	<string name="mango_retry">حاول تاني</string>
 	<string name="mango_account">الحساب</string>

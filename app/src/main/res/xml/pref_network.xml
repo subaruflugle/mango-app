@@ -46,13 +46,6 @@
 			android:title="@string/proxy" />
 
 		<ListPreference
-			android:entries="@array/doh_providers"
-			android:icon="@drawable/ic_web"
-			android:key="doh"
-			android:title="@string/dns_over_https"
-			app:useSimpleSummaryProvider="true" />
-
-		<ListPreference
 			android:defaultValue="-1"
 			android:entries="@array/image_proxies"
 			android:entryValues="@array/values_image_proxies"

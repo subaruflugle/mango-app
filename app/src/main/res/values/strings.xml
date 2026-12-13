@@ -1305,8 +1305,6 @@ Optional — skip it and you appear as anon.</string>
 	<string name="mango_update_title">Update required</string>
 	<string name="mango_update_message">Koma %s is out. Install it to keep using the app.</string>
 	<string name="mango_update_download">Download</string>
-	<string name="mango_adblock_title">Ad blocker detected</string>
-	<string name="mango_adblock_message">Koma is free thanks to ads. Turn off your ad blocker or ad-blocking Private DNS, then open the app again. Or get Pro to use Koma without ads.</string>
 	<string name="mango_close">Close</string>
 	<string name="mango_retry">Try again</string>
 	<string name="mango_account">Account</string>

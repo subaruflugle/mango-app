@@ -42,7 +42,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		bindPreferenceSummary("accounts", R.string.sync, R.string.tracking, R.string.community)
 		bindPreferenceSummary("notifications", R.string.new_chapters, R.string.suggestions)
 		bindPreferenceSummary("privacy", R.string.app_security, R.string.your_activity)
-		bindPreferenceSummary("network", R.string.mobile_data, R.string.proxy, R.string.dns_over_https)
+		bindPreferenceSummary("network", R.string.mobile_data, R.string.proxy)
 		// Mango: the control panel is only there for the admin
 		findPreference<Preference>("mango_admin")?.isVisible = mangoAccount.user?.isAdmin == true
 		findPreference<Preference>("mango_account_pro")?.summary = mangoAccount.user?.username

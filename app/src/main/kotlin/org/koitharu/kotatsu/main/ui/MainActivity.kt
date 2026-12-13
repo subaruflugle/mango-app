@@ -468,21 +468,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 				}
 				return@launch
 			}
-			if (!org.koitharu.kotatsu.account.MangoAccount.isProNow &&
-				org.koitharu.kotatsu.account.MangoGuard.isAdBlocked(this@MainActivity)
-			) {
-				showMangoBlocking(
-					title = getString(R.string.mango_adblock_title),
-					message = getString(R.string.mango_adblock_message),
-					button = getString(R.string.mango_close),
-				) {
-					finishAffinity()
-					android.os.Process.killProcess(android.os.Process.myPid())
-				}
-			} else {
-				mangoBlockingDialog?.dismiss()
-				mangoBlockingDialog = null
-			}
+			mangoBlockingDialog?.dismiss()
+			mangoBlockingDialog = null
 		}
 	}
 
