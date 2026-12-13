@@ -95,6 +95,15 @@ h2 { font-size: clamp(26px, 5vw, 36px); text-align: center; margin: 0 0 8px; tex
 .ad small { display: block; text-align: center; color: var(--dim); font-size: 11px; }
 #wait { position: fixed; inset: 0; z-index: 50; background: #000e; backdrop-filter: blur(6px); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; overflow-y: auto; }
 #wait.on { display: flex; }
+#pick { position: fixed; inset: 0; z-index: 60; background: #000e; backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+#pick.on { display: flex; }
+#pick .box { background: #111; border: 1px solid var(--line); border-radius: 20px; padding: 22px 18px; width: min(380px, 100%); text-align: center; display: flex; flex-direction: column; gap: 10px; }
+#pick h2 { margin: 0; font-size: 20px; }
+#pick p { margin: 0 0 4px; color: var(--dim); font-size: 14px; }
+#pick .opt { background: #1a1a1a; border: 1px solid var(--line); color: var(--fg); border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+#pick .opt small { color: var(--dim); font-size: 13px; }
+#pick .opt:hover, #pick .opt:focus-visible { border-color: var(--fg); outline: none; }
+#pick .x { background: none; border: 0; color: var(--dim); font: inherit; cursor: pointer; padding: 6px; }
 #wait h2 { margin: 0; font-size: 20px; }
 #wait p { margin: 0; color: var(--dim); font-size: 14px; }
 #wait button { background: none; border: 1px solid var(--line); color: var(--dim); border-radius: 999px; padding: 8px 22px; font: inherit; cursor: pointer; }
@@ -133,7 +142,7 @@ footer a { color: var(--fg); }
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
       تحميل التطبيق
     </a>
-    <p class="note">أندرويد · الزرار بيحمّل أحدث نسخة لوحده</p>
+    <p class="note">أندرويد · بتختار 32 بت أو 64 بت أو العادية، وبيتحمّل أحدث إصدار</p>
   </section>
 
   <section>
@@ -166,6 +175,17 @@ footer a { color: var(--fg); }
       انضم لسيرفر ديسكورد
     </a>
   </section>
+
+  <div id="pick" role="dialog" aria-label="اختار نوع النسخة">
+    <div class="box">
+      <h2>اختار نسخة التطبيق</h2>
+      <p>اختار حسب جهازك. لو مش عارف، خد العادية وهتشتغل على أي جهاز.</p>
+      <button class="opt" type="button" data-file="Koma-arm64-v8a.apk">64 بت<small>لأغلب الأجهزة الحديثة، وأخف حجم</small></button>
+      <button class="opt" type="button" data-file="Koma-armeabi-v7a.apk">32 بت<small>للأجهزة القديمة</small></button>
+      <button class="opt" type="button" data-file="Koma.apk">عادي (الاتنين مع بعض)<small>بتشتغل على أي جهاز، وحجمها أكبر</small></button>
+      <button class="x" id="pickCancel" type="button">إلغاء</button>
+    </div>
+  </div>
 
   <div id="wait" role="dialog" aria-live="polite" aria-label="التحميل هيبدأ بعد شوية">
     <h2>التحميل هيبدأ بعد <span id="secs">30</span> ثانية</h2>
@@ -296,7 +316,9 @@ footer a { color: var(--fg); }
 <script>
 /* Download: an ad link opens, then a 30 second solar-system countdown, then the file starts. */
 (function () {
-  var APK = "https://github.com/subaruflugle/mango-app/releases/latest/download/Koma.apk";
+  var BASE = "https://github.com/subaruflugle/mango-app/releases/latest/download/";
+  var APK = BASE + "Koma.apk";
+  var pick = document.getElementById("pick");
   var AD = "https://araplhn.org/4/65d2cb377a9362a673d973b11c5e0635";
   var wait = document.getElementById("wait"), secs = document.getElementById("secs"),
       bar = document.getElementById("bar"), solar = document.getElementById("solar");
@@ -309,9 +331,15 @@ footer a { color: var(--fg); }
   });
   var timer = null;
   function stop() { clearInterval(timer); timer = null; wait.classList.remove("on"); }
-  function start(e) {
+  function ask(e) {
     e.preventDefault();
     if (timer) return;
+    pick.classList.add("on");
+  }
+  function start(file) {
+    if (timer) return;
+    APK = BASE + file;
+    pick.classList.remove("on");
     try { window.open(AD, "_blank", "noopener"); } catch (x) {}
     var t0 = Date.now();
     secs.textContent = 30; bar.style.width = "0";
@@ -322,7 +350,10 @@ footer a { color: var(--fg); }
       if (passed >= 30) { stop(); window.location.href = APK; }
     }, 250);
   }
-  document.querySelectorAll('a.btn[href$="Koma.apk"]').forEach(function (a) { a.addEventListener("click", start); });
+  document.querySelectorAll('a.btn[href$="Koma.apk"]').forEach(function (a) { a.addEventListener("click", ask); });
+  pick.querySelectorAll(".opt").forEach(function (b) { b.addEventListener("click", function () { start(b.getAttribute("data-file")); }); });
+  document.getElementById("pickCancel").addEventListener("click", function () { pick.classList.remove("on"); });
+  pick.addEventListener("click", function (ev) { if (ev.target === pick) pick.classList.remove("on"); });
   document.getElementById("cancel").addEventListener("click", stop);
 })();
 </script>

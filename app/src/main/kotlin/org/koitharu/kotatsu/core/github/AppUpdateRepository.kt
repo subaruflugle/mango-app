@@ -73,12 +73,13 @@ class AppUpdateRepository @Inject constructor(
 				}
 			}
 
-			val asset = assets?.find { jo ->
-				val contentType = jo.optString("content_type")
-				val matches = contentType == CONTENT_TYPE_APK || jo.optString("name").endsWith(".apk")
-				android.util.Log.d("UPDATE_DEBUG", "  Checking asset content_type: '$contentType' == '$CONTENT_TYPE_APK' -> $matches")
-				matches
+			val apks = (0 until (assets?.length() ?: 0)).map { assets!!.getJSONObject(it) }.filter { jo ->
+				jo.optString("content_type") == CONTENT_TYPE_APK || jo.optString("name").endsWith(".apk")
 			}
+			// the build made for this phone (64-bit, 32-bit), else the universal one
+			val asset = apks.firstOrNull { it.optString("name").contains(org.koitharu.kotatsu.account.MangoGuard.abiTag()) }
+				?: apks.firstOrNull { it.optString("name") == "Koma.apk" }
+				?: apks.firstOrNull()
 
 			if (asset == null) {
 				android.util.Log.d("UPDATE_DEBUG", "  No valid APK asset found for release '$releaseName'")

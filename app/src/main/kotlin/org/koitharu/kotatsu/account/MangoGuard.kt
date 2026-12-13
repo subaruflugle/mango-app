@@ -64,12 +64,21 @@ object MangoGuard {
 				var apk: String? = null
 				for (i in 0 until (assets?.length() ?: 0)) {
 					val a = assets!!.getJSONObject(i)
-					if (a.optString("name").endsWith(".apk")) apk = a.optString("browser_download_url")
+					val n = a.optString("name")
+					if (!n.endsWith(".apk")) continue
+					if (apk == null || n.contains(abiTag())) apk = a.optString("browser_download_url")
 				}
 				val page = json.optString("html_url")
 				Update(name, apk ?: page, page)
 			}
 		}.getOrNull()
+	}
+
+	/** Part of the file name of the build made for this phone: the 64-bit one, the 32-bit one, or the universal one. */
+	fun abiTag(): String = when {
+		Build.SUPPORTED_64_BIT_ABIS.any { it == "arm64-v8a" } -> "arm64-v8a"
+		Build.SUPPORTED_32_BIT_ABIS.any { it == "armeabi-v7a" } -> "armeabi-v7a"
+		else -> "universal"
 	}
 
 	/** True when the release tagged with this version still exists; also true when it cannot be told (offline, rate limit). */
