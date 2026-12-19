@@ -280,10 +280,8 @@
 
 		<!-- Manga grid titles move onto the artwork, in white with a soft drop shadow so they stay
 		     legible over a bright cover. -->
-		<item name="mangaGridTitleStyle">@style/Widget.Kotatsu.MangaGridTitle.Hidden</item>
-		<item name="mangaCoverTitleStyle">@style/Widget.Kotatsu.MangaCoverTitle.Visible</item>
-		<item name="gridTitleTextAppearance">@style/TextAppearance.Kotatsu.GridTitle.OnCover</item>
-		<item name="gridTitleTextAppearanceSmall">@style/TextAppearance.Kotatsu.GridTitle.OnCover.Small</item>
+		<item name="mangaGridTitleStyle">@style/Widget.Kotatsu.MangaGridTitle</item>
+		<item name="mangaCoverTitleStyle">@style/Widget.Kotatsu.MangaCoverTitle</item>
 
 		<!-- Card status cluster: tonal progress ring and a red new-chapter badge. -->
 		<item name="readingProgressStyle">@style/ProgressDrawable.Expressive</item>
