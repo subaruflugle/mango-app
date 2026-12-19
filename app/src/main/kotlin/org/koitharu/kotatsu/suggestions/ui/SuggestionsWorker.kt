@@ -397,7 +397,7 @@ class SuggestionsWorker @AssistedInject constructor(
 		if (e is CloudFlareException) {
 			// Background suggestion fetch: just record state, no headless WebView attempt — would
 			// otherwise pop the captcha overlay on users mid-reading.
-			captchaHandler.handle(e, tryAutoResolve = false)
+			captchaHandler.handle(e, tryAutoResolve = false, notify = false)
 		}
 		e.printStackTraceDebug()
 	}.getOrDefault(emptyList())

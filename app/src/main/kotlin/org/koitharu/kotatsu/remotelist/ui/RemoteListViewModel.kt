@@ -75,6 +75,8 @@ open class RemoteListViewModel @Inject constructor(
 	val onOpenManga = MutableEventFlow<Manga>()
     val onSourceBroken = MutableEventFlow<Unit>()
 	val onCaptchaRequired = MutableEventFlow<CloudFlareProtectedException>()
+	/** The user is in a source that asks for a captcha: the only time a notification about it is sent. */
+	val onCaptchaSeen = MutableEventFlow<CloudFlareProtectedException>()
 
 	protected val repository = mangaRepositoryFactory.create(source)
 	private val mangaList = MutableStateFlow<List<Manga>?>(null)
@@ -211,6 +213,7 @@ open class RemoteListViewModel @Inject constructor(
 			repository.getList(offset = offset, order = filterState.sortOrder, filter = filterState.listFilter)
 		} catch (e: Exception) {
 			val cfException = e.findCloudFlareException() ?: throw e
+			if (cfException is CloudFlareProtectedException) onCaptchaSeen.call(cfException)
 			// Only fire the auto-resolve handoff if the per-source "Disable automatic CAPTCHA solving"
 			// setting is OFF. When it's on we just throw, the standard error state shows, and the user
 			// goes through the normal "Solve" → visible CloudFlareActivity flow.

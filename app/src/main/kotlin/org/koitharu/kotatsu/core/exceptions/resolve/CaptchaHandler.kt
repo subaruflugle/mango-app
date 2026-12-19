@@ -73,8 +73,8 @@ class CaptchaHandler @Inject constructor(
 	private val mutex = Mutex()
 
 	@CheckResult
-	suspend fun handle(exception: CloudFlareException, tryAutoResolve: Boolean = true): Boolean =
-		handleException(exception.source, exception, notify = true, tryAutoResolve = tryAutoResolve)
+	suspend fun handle(exception: CloudFlareException, tryAutoResolve: Boolean = true, notify: Boolean = true): Boolean =
+		handleException(exception.source, exception, notify = notify, tryAutoResolve = tryAutoResolve)
 
 	suspend fun discard(source: MangaSource) {
 		handleException(source, null, notify = true, tryAutoResolve = false)
@@ -93,7 +93,8 @@ class CaptchaHandler @Inject constructor(
 				handleException(
 					source = e.source,
 					exception = e,
-					notify = request.extras[suppressCaptchaKey] != true,
+					// a cover or icon that fails to load is not a reason to notify: only a source the user opens asks for it
+					notify = false,
 					tryAutoResolve = false,
 				)
 			}
@@ -128,12 +129,9 @@ class CaptchaHandler @Inject constructor(
 			dao.setCfState(source.name, exception?.state ?: CloudFlareHelper.PROTECTION_NOT_DETECTED)
 
 			if (notify && context.checkNotificationPermission(CHANNEL_ID)) {
-				val exceptions = dao.findAllCaptchaRequired().mapNotNull {
-					it.source.toMangaSourceOrNull()
-				}.filterNot {
-					SourceSettings(context, it).isCaptchaNotificationsDisabled
-				}.mapNotNull {
-					exceptionMap[it]
+				// only the source the user is in - not every source that was ever found protected
+				val exceptions = listOfNotNull(exceptionMap[source]).filterNot {
+					SourceSettings(context, source).isCaptchaNotificationsDisabled
 				}
 				if (removedException != null) {
 					NotificationManagerCompat.from(context).cancel(TAG, removedException.source.hashCode())

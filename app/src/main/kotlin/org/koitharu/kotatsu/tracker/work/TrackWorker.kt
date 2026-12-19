@@ -209,8 +209,8 @@ class TrackWorker @AssistedInject constructor(
 					)
 					val e = it.error
 					if (e is CloudFlareException) {
-						// Don't block the update check on solving captchas; just notify the user
-						captchaHandler.handle(e, tryAutoResolve = false)
+						// Background check: the state is recorded, but no notification - the user is asked only in a source they open
+						captchaHandler.handle(e, tryAutoResolve = false, notify = false)
 					}
 				}
 

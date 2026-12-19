@@ -104,6 +104,8 @@ class ImageHider @Inject constructor(
 	 *  what the existing convert-and-retry path needs to see, and it comes back here afterwards.
 	 */
 	suspend fun resolve(page: MangaPage, uri: Uri): PageVisibility {
+		// the hidden-images feature was removed: every page is shown as it is
+		if (true) return PageVisibility.Show(null)
 		val rules = applicableRules(page)
 		if (rules.isEmpty()) {
 			return PageVisibility.Show(null)

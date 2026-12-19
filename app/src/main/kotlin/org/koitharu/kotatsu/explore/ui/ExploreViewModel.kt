@@ -56,7 +56,31 @@ class ExploreViewModel @Inject constructor(
 	private val shortcutManager: AppShortcutManager,
 	private val sourceRanker: SourceRanker,
 	private val dismissals: DiscoverDismissals,
+	private val extensionsRuntime: org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime,
+	private val extensionsHealth: org.koitharu.kotatsu.extensions.runtime.ExtensionsHealth,
+	private val extensionsUpdater: org.koitharu.kotatsu.extensions.runtime.ExtensionsAutoUpdater,
 ) : BaseViewModel() {
+
+	/** Bumped when the installed external sources may have changed, so the list is built again. */
+	private val externalRevision = MutableStateFlow(0)
+
+	fun refreshExternal() {
+		externalRevision.value += 1
+	}
+
+	/** The sources of the installed external extensions, shown next to the ordinary ones. */
+	private fun externalSources(): List<MangaSourceInfo> = runCatching {
+		extensionsRuntime.installed().flatMap { ext ->
+			if (ext.error != null || extensionsHealth.isExtensionBroken(ext)) {
+				emptyList()
+			} else {
+				ext.sources.filterNot { extensionsHealth.isBroken(ext, it.id) }
+					.map { org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource(it.id) }
+					.filterNot { settings.isSourceHidden(it.name) }
+					.map { MangaSourceInfo(it, isEnabled = true, isPinned = false) }
+			}
+		}
+	}.getOrDefault(emptyList())
 
 	val isGrid = settings.observeAsStateFlow(
 		key = AppSettings.KEY_SOURCES_GRID,
@@ -106,6 +130,9 @@ class ExploreViewModel @Inject constructor(
 	}.stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, getLoadingStateList())
 
 	init {
+		launchJob(Dispatchers.Default) {
+			if (extensionsUpdater.run()) refreshExternal()
+		}
 		launchJob(Dispatchers.Default) {
 			if (!settings.isSuggestionsEnabled && settings.isTipEnabled(TIP_SUGGESTIONS)) {
 				onShowSuggestionsTip.call(Unit)
@@ -179,7 +206,12 @@ class ExploreViewModel @Inject constructor(
 		}
 	}
 
-	private fun observeSourcesForDisplay(): Flow<List<MangaSourceInfo>> =
+	private fun observeSourcesForDisplay(): Flow<List<MangaSourceInfo>> = combine(
+		observeOrdinarySources(),
+		externalRevision,
+	) { ordinary, _ -> ordinary + kotlinx.coroutines.withContext(Dispatchers.Default) { externalSources() } }
+
+	private fun observeOrdinarySources(): Flow<List<MangaSourceInfo>> =
 		activePresetFlow.flatMapLatest { preset: SourcePreset? ->
 			if (preset != null) {
 				// Same ordering rules as the enabled list, and re-sorted when scores download.

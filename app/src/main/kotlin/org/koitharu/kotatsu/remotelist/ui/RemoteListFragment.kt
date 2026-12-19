@@ -34,6 +34,9 @@ import org.koitharu.kotatsu.search.ui.MangaListActivity
 @AndroidEntryPoint
 class RemoteListFragment : MangaListFragment(), FilterCoordinator.Owner, View.OnClickListener {
 
+    @javax.inject.Inject
+    lateinit var captchaHandler: org.koitharu.kotatsu.core.exceptions.resolve.CaptchaHandler
+
     override val viewModel by viewModels<RemoteListViewModel>()
 
     override val filterCoordinator: FilterCoordinator
@@ -50,6 +53,9 @@ class RemoteListFragment : MangaListFragment(), FilterCoordinator.Owner, View.On
         viewModel.isRandomLoading.observe(viewLifecycleOwner, MenuInvalidator(requireActivity()))
         viewModel.onOpenManga.observeEvent(viewLifecycleOwner) { router.openDetails(it) }
         viewModel.onSourceBroken.observeEvent(viewLifecycleOwner) { showSourceBrokenWarning() }
+        viewModel.onCaptchaSeen.observeEvent(viewLifecycleOwner) { e ->
+            viewLifecycleScope.launch { captchaHandler.handle(e, tryAutoResolve = false, notify = true) }
+        }
         viewModel.onCaptchaRequired.observeEvent(viewLifecycleOwner) { e ->
             viewLifecycleScope.launch {
                 viewModel.setCaptchaResolving(true)

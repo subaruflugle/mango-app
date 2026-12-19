@@ -22,12 +22,6 @@ class ReaderMenuProvider(
 				true
 			}
 
-			// Right where a mistake is noticed: the page it went from is what brings it to mind
-			R.id.action_hidden_images -> {
-				onHiddenImages()
-				true
-			}
-
 			else -> false
 		}
 	}

@@ -13,29 +13,6 @@
 			android:title="@string/mango_color_pick" />
 
 		<ListPreference
-			android:defaultValue="STARS"
-			android:entries="@array/mango_effects"
-			android:entryValues="@array/mango_effect_values"
-			android:icon="@drawable/ic_star_small"
-			android:key="mango_effect"
-			android:title="@string/mango_effects"
-			app:useSimpleSummaryProvider="true" />
-
-		<SwitchPreferenceCompat
-			android:defaultValue="true"
-			android:icon="@drawable/ic_star_small"
-			android:key="koma_tap_fx"
-			android:summary="@string/koma_tap_fx_summary"
-			android:title="@string/koma_tap_fx" />
-
-		<SwitchPreferenceCompat
-			android:defaultValue="true"
-			android:icon="@drawable/ic_star_small"
-			android:key="koma_transition_fx"
-			android:summary="@string/koma_transition_fx_summary"
-			android:title="@string/koma_transition_fx" />
-
-		<ListPreference
 			android:defaultValue="-1"
 			android:entries="@array/themes"
 			android:entryValues="@array/values_theme"

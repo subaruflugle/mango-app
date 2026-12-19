@@ -50,7 +50,7 @@ class HiddenImagesRepository @Inject constructor(
 		return list.map { it.toRule() }.also { parsedRules = list to it }
 	}
 
-	suspend fun getHiddenPages(): Set<Long> = dao.getHiddenPages().toHashSet()
+	suspend fun getHiddenPages(): Set<Long> = emptySet()
 
 	/**
 	 * Saves first and returns only once the rule is live, so that nothing the reader does next - however

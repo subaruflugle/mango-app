@@ -110,7 +110,6 @@ abstract class BaseActivity<B : ViewBinding> :
 
 	/** The screen-to-screen animation is part of the theme, so when the reader turned it off we cancel it here. */
 	private fun noScreenTransitions() {
-		if (org.koitharu.kotatsu.core.ui.space.SpaceFx.enabled(this, org.koitharu.kotatsu.core.ui.space.SpaceFx.KEY_TRANSITION)) return
 		if (android.os.Build.VERSION.SDK_INT >= 34) {
 			overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
 			overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
@@ -122,9 +121,7 @@ abstract class BaseActivity<B : ViewBinding> :
 
 	override fun finish() {
 		super.finish()
-		if (android.os.Build.VERSION.SDK_INT < 34 &&
-			!org.koitharu.kotatsu.core.ui.space.SpaceFx.enabled(this, org.koitharu.kotatsu.core.ui.space.SpaceFx.KEY_TRANSITION)
-		) {
+		if (android.os.Build.VERSION.SDK_INT < 34) {
 			@Suppress("DEPRECATION")
 			overridePendingTransition(0, 0)
 		}
@@ -209,8 +206,6 @@ abstract class BaseActivity<B : ViewBinding> :
 	override fun onPostCreate(savedInstanceState: Bundle?) {
 		super.onPostCreate(savedInstanceState)
 		applyWallpaper()
-		addMangoStars()
-		addSpaceFx()
 		onBackPressedDispatcher.addCallback(actionModeDelegate)
 	}
 

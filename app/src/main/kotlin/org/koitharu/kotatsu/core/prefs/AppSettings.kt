@@ -585,7 +585,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		set(value) = prefs.edit { putBoolean(KEY_WEBTOON_PULL_GESTURE, value) }
 
 	val isReaderEraseGestureEnabled: Boolean
-		get() = prefs.getBoolean(KEY_READER_ERASE_GESTURE, true)
+		get() = false // the hidden-images swipe was removed
 
 	/**
 	 * A saved layout's EXPLORE used to be the list of sources, which is now the SOURCES tab, so it gets
