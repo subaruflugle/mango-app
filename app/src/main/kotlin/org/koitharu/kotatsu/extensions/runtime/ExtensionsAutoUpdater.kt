@@ -3,6 +3,8 @@ package org.koitharu.kotatsu.extensions.runtime
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import org.koitharu.kotatsu.extensions.data.ExtensionsRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,10 +17,14 @@ class ExtensionsAutoUpdater @Inject constructor(
 ) {
 
 	private var lastRun = 0L
+	private val mutex = Mutex()
 
 	/** Returns true when something was updated. At most once in a few hours, and never twice at the same time. */
-	@Synchronized
-	suspend fun run(): Boolean {
+	suspend fun run(): Boolean = mutex.withLock {
+		runLocked()
+	}
+
+	private suspend fun runLocked(): Boolean {
 		val now = System.currentTimeMillis()
 		if (now - lastRun < MIN_INTERVAL) return false
 		lastRun = now
