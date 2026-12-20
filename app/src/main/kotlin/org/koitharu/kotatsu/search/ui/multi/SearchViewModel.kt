@@ -66,6 +66,8 @@ class SearchViewModel @Inject constructor(
 	private val settings: AppSettings,
 	private val presetsRepository: SourcePresetsRepository,
 	private val sourceRanker: SourceRanker,
+	private val extensionsRuntime: org.koitharu.kotatsu.extensions.runtime.ExtensionsRuntime,
+	private val extensionsHealth: org.koitharu.kotatsu.extensions.runtime.ExtensionsHealth,
 ) : BaseViewModel() {
 
 	val query = savedStateHandle.get<String>(AppRouter.KEY_QUERY).orEmpty()
@@ -182,7 +184,7 @@ class SearchViewModel @Inject constructor(
 			appendResult(searchHistory())
 			appendResult(searchFavorites())
 			appendResult(searchLocal())
-			val sources = getPresetSourcesOrDefault().rankedForSweep(batch = 0)
+			val sources = (getPresetSourcesOrDefault() + externalSourcesForSearch()).rankedForSweep(batch = 0)
 			val semaphore = Semaphore(MAX_PARALLELISM)
 			sources.map { source ->
 				launch {
@@ -390,6 +392,22 @@ class SearchViewModel @Inject constructor(
 		val isHot: Boolean,
 		val composite: Double,
 	)
+
+	/** Installed external sources are searched together with the ordinary ones (not in pinned-only or preset searches). */
+	private fun externalSourcesForSearch(): List<MangaSource> {
+		if (pinnedOnly.value || settings.activeSourcePresetId != 0L) return emptyList()
+		return runCatching {
+			extensionsRuntime.installed().flatMap { ext ->
+				if (ext.error != null || extensionsHealth.isExtensionBroken(ext)) {
+					emptyList()
+				} else {
+					ext.sources.filterNot { extensionsHealth.isBroken(ext, it.id) }
+						.map { org.koitharu.kotatsu.extensions.runtime.TachiyomiMangaSource(it.id) }
+						.filterNot { settings.isSourceHidden(it.name) }
+				}
+			}
+		}.getOrDefault(emptyList())
+	}
 
 	private suspend fun getPresetSourcesOrDefault(): List<MangaSource> {
 		val presetId = settings.activeSourcePresetId
