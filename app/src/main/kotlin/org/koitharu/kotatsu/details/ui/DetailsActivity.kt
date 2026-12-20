@@ -446,7 +446,8 @@ class DetailsActivity :
 			showInlineChapters()
 		}
 		viewModel.chapters
-			.map { it.withVolumeHeaders(this) }
+			// Chapters already read are left to the sheet; the list here is what is still to read
+			.map { items -> items.filter { it.isUnread }.withVolumeHeaders(this) }
 			.flowOn(kotlinx.coroutines.Dispatchers.Default)
 			.observe(this) { list ->
 				inlineChaptersAll = list
