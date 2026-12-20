@@ -403,6 +403,53 @@
 					app:layout_constraintStart_toStartOf="parent"
 					app:layout_constraintTop_toBottomOf="@+id/textView_description" />
 
+				<!-- Chapters sit right under the tags, as in Mihon, so they can be read without pulling the sheet up. -->
+				<TextView
+					android:id="@+id/textView_chapters_title"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="@dimen/margin_small"
+					android:layout_marginTop="@dimen/margin_normal"
+					android:gravity="center_vertical|start"
+					android:padding="@dimen/grid_spacing"
+					android:singleLine="true"
+					android:text="@string/chapters"
+					android:textAppearance="?textAppearanceTitleSmall"
+					app:layout_constraintEnd_toEndOf="parent"
+					app:layout_constraintStart_toStartOf="parent"
+					app:layout_constraintTop_toBottomOf="@id/chips_tags" />
+
+				<androidx.recyclerview.widget.RecyclerView
+					android:id="@+id/recyclerView_chapters_inline"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:clipToPadding="false"
+					android:nestedScrollingEnabled="false"
+					android:orientation="vertical"
+					android:overScrollMode="never"
+					android:scrollbars="none"
+					app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+					app:layout_constraintEnd_toEndOf="parent"
+					app:layout_constraintStart_toStartOf="parent"
+					app:layout_constraintTop_toBottomOf="@id/textView_chapters_title" />
+
+				<Button
+					android:id="@+id/button_chapters_all"
+					style="@style/Widget.Kotatsu.Button.More"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="@string/show_all"
+					android:visibility="gone"
+					app:layout_constraintEnd_toEndOf="parent"
+					app:layout_constraintTop_toBottomOf="@id/recyclerView_chapters_inline" />
+
+				<androidx.constraintlayout.widget.Barrier
+					android:id="@+id/barrier_chapters"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					app:barrierDirection="bottom"
+					app:constraint_referenced_ids="recyclerView_chapters_inline,button_chapters_all" />
+
 				<TextView
 					android:id="@+id/textView_scrobbling_title"
 					android:layout_width="0dp"
@@ -417,7 +464,7 @@
 					android:textAppearance="?textAppearanceTitleSmall"
 					app:layout_constraintEnd_toStartOf="@id/button_scrobbling_more"
 					app:layout_constraintStart_toStartOf="parent"
-					app:layout_constraintTop_toBottomOf="@id/chips_tags" />
+					app:layout_constraintTop_toBottomOf="@id/barrier_chapters" />
 
 				<Button
 					android:id="@+id/button_scrobbling_more"

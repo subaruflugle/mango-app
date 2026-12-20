@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.bookmarks.domain.Bookmark
@@ -195,6 +196,8 @@ class DetailsActivity :
 				DetailsBottomSheetCallback(viewBinding.swipeRefreshLayout, checkNotNull(viewBinding.navbarDim)),
 			)
 		}
+
+		setUpInlineChapters()
 
 		val appRouter = router
 		viewModel.mangaDetails.filterNotNull().observe(this, ::onMangaUpdated)
@@ -399,6 +402,63 @@ class DetailsActivity :
 			infoBinding.textViewLocal.isVisible = true
 			infoBinding.textViewLocalLabel.isVisible = true
 		}
+	}
+
+	private var inlineChaptersAdapter: org.koitharu.kotatsu.details.ui.adapter.ChaptersAdapter? = null
+	private var inlineChaptersAll: List<ListModel> = emptyList()
+	private var inlineChaptersExpanded = false
+
+	/** The chapter list lives right under the tags, so it can be read without pulling the bottom sheet up. */
+	private fun setUpInlineChapters() {
+		val rv = viewBinding.recyclerViewChaptersInline
+		val adapter = org.koitharu.kotatsu.details.ui.adapter.ChaptersAdapter(
+			object : OnListItemClickListener<ChapterListItem> {
+				override fun onItemClick(item: ChapterListItem, view: View) {
+					router.openReader(
+						ReaderIntent.Builder(view.context)
+							.manga(viewModel.getMangaOrNull() ?: return)
+							.state(org.koitharu.kotatsu.reader.ui.ReaderState(item.chapter.id, 0, 0))
+							.build(),
+					)
+				}
+			},
+		)
+		inlineChaptersAdapter = adapter
+		rv.addItemDecoration(org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration(this, true))
+		rv.adapter = adapter
+		viewModel.isChaptersInGridView.observe(this) { grid ->
+			rv.layoutManager = if (grid) {
+				androidx.recyclerview.widget.GridLayoutManager(
+					this,
+					org.koitharu.kotatsu.details.ui.pager.chapters.ChapterGridSpanHelper.getSpanCount(rv),
+				).apply {
+					spanSizeLookup =
+						org.koitharu.kotatsu.details.ui.pager.chapters.ChapterGridSpanHelper.SpanSizeLookup(rv)
+				}
+			} else {
+				androidx.recyclerview.widget.LinearLayoutManager(this)
+			}
+		}
+		org.koitharu.kotatsu.details.ui.pager.chapters.ChapterGridSpanHelper.attach(rv)
+		viewBinding.buttonChaptersAll.setOnClickListener {
+			inlineChaptersExpanded = true
+			showInlineChapters()
+		}
+		viewModel.chapters
+			.map { it.withVolumeHeaders(this) }
+			.flowOn(kotlinx.coroutines.Dispatchers.Default)
+			.observe(this) { list ->
+				inlineChaptersAll = list
+				showInlineChapters()
+			}
+	}
+
+	private fun showInlineChapters() {
+		val all = inlineChaptersAll
+		val limited = !inlineChaptersExpanded && all.size > INLINE_CHAPTERS_LIMIT
+		inlineChaptersAdapter?.items = if (limited) all.take(INLINE_CHAPTERS_LIMIT) else all
+		viewBinding.buttonChaptersAll.isVisible = limited
+		viewBinding.textViewChaptersTitle.isVisible = all.isNotEmpty()
 	}
 
 	private fun onRelatedMangaChanged(related: List<MangaListModel>) {
@@ -640,6 +700,8 @@ class DetailsActivity :
 	}
 
 	companion object {
+
+		private const val INLINE_CHAPTERS_LIMIT = 80
 
 		private const val FAV_LABEL_LIMIT = 16
 	}
