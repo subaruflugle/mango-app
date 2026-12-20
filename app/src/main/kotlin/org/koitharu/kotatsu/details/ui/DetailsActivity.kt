@@ -410,7 +410,8 @@ class DetailsActivity :
 
 	/** The chapter list lives right under the tags, so it can be read without pulling the bottom sheet up. */
 	private fun setUpInlineChapters() {
-		val rv = viewBinding.recyclerViewChaptersInline
+		// Only the portrait layout has the inline list; the wide layout keeps the sheet
+		val rv = viewBinding.recyclerViewChaptersInline ?: return
 		val adapter = org.koitharu.kotatsu.details.ui.adapter.ChaptersAdapter(
 			object : OnListItemClickListener<ChapterListItem> {
 				override fun onItemClick(item: ChapterListItem, view: View) {
@@ -440,7 +441,7 @@ class DetailsActivity :
 			}
 		}
 		org.koitharu.kotatsu.details.ui.pager.chapters.ChapterGridSpanHelper.attach(rv)
-		viewBinding.buttonChaptersAll.setOnClickListener {
+		viewBinding.buttonChaptersAll?.setOnClickListener {
 			inlineChaptersExpanded = true
 			showInlineChapters()
 		}
@@ -457,8 +458,8 @@ class DetailsActivity :
 		val all = inlineChaptersAll
 		val limited = !inlineChaptersExpanded && all.size > INLINE_CHAPTERS_LIMIT
 		inlineChaptersAdapter?.items = if (limited) all.take(INLINE_CHAPTERS_LIMIT) else all
-		viewBinding.buttonChaptersAll.isVisible = limited
-		viewBinding.textViewChaptersTitle.isVisible = all.isNotEmpty()
+		viewBinding.buttonChaptersAll?.isVisible = limited
+		viewBinding.textViewChaptersTitle?.isVisible = all.isNotEmpty()
 	}
 
 	private fun onRelatedMangaChanged(related: List<MangaListModel>) {
