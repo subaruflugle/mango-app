@@ -35,13 +35,33 @@
 			android:fitsSystemWindows="true"
 			app:layout_scrollFlags="scroll|enterAlways|snap" />
 
-		<com.google.android.material.search.SearchBar
-			android:id="@+id/search_bar"
+		<!-- The title of the section on the start side; search is only a small pill at the end, so the
+		     bar does not take the whole width of the screen. -->
+		<FrameLayout
+			android:id="@+id/layout_search"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:hint="@string/search_manga"
-			app:forceDefaultNavigationOnClickListener="true"
-			app:layout_scrollFlags="scroll|enterAlways|snap" />
+			app:layout_scrollFlags="scroll|enterAlways|snap">
+
+			<TextView
+				android:id="@+id/textView_title"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_vertical|start"
+				android:paddingStart="@dimen/screen_padding"
+				android:textAppearance="?textAppearanceTitleLarge"
+				tools:ignore="RtlSymmetry"
+				tools:text="@string/history" />
+
+			<com.google.android.material.search.SearchBar
+				android:id="@+id/search_bar"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_vertical|end"
+				android:hint="@null"
+				app:forceDefaultNavigationOnClickListener="true" />
+
+		</FrameLayout>
 
 	</com.google.android.material.appbar.AppBarLayout>
 

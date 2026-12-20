@@ -86,7 +86,7 @@ data class MangaDetails(
     )
 
     private fun mergeChapters(): List<MangaChapter> {
-        val chapters = manga.chapters
+        val chapters = manga.chapters?.filterNot { it.isPaid() }
         val localChapters = local?.manga?.chapters.orEmpty()
         if (chapters.isNullOrEmpty()) {
             return localChapters
@@ -118,4 +118,15 @@ data class MangaDetails(
                 name.contains(lc.getDisplayLanguage(Locale.ENGLISH), ignoreCase = true)
         }
     }
+}
+
+private val PAID_MARKERS = Regex(
+    "[\uD83D\uDD12\uD83D\uDD10\uD83E\uDE99\uD83D\uDCB0\uD83D\uDC8E]|\\b(premium|locked|paid|coins?|vip)\\b",
+    RegexOption.IGNORE_CASE,
+)
+
+/** Chapters that cost money are not shown at all; sources mark them with a lock or a coin in the title. */
+private fun MangaChapter.isPaid(): Boolean {
+    val t = title ?: return false
+    return PAID_MARKERS.containsMatchIn(t)
 }
