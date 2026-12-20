@@ -153,15 +153,11 @@ footer a { color: var(--fg); }
     <div class="ctrl"><button id="prev" aria-label="السابق">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="التالي">›</button></div>
   </section>
 
-  <div class="ad" data-ad="banner"></div>
-
   <section>
     <h2>عن Koma</h2>
     <p class="about">Koma تطبيق لقراءة المانجا والمانهوا على أندرويد. بتدور وتقرا من مئات المصادر في مكان واحد، وتضيف مصادر خارجية بنفسك، وتحمّل الفصول وتقراها من غير نت. وفيه مجتمع جواه تتناقش وتقيّم وتتابع قرّاء تانيين، ومساعد ذكي يرشّحلك أعمال ويجاوب على أسئلتك.</p>
     <div class="grid" id="features"></div>
   </section>
-
-  <div class="ad" data-ad="banner"></div>
 
   <section class="cta">
     <h2>جاهز تبدأ القراءة؟</h2>
@@ -187,16 +183,7 @@ footer a { color: var(--fg); }
     </div>
   </div>
 
-  <div id="wait" role="dialog" aria-live="polite" aria-label="التحميل هيبدأ بعد شوية">
-    <h2>التحميل هيبدأ بعد <span id="secs">30</span> ثانية</h2>
-    <div class="solar" id="solar"><div class="sun"></div></div>
-    <div class="bar"><b id="bar"></b></div>
-    <button id="cancel" type="button">إلغاء</button>
-  </div>
-
-  <div class="ad" id="tallAd"></div>
-
-  <footer><a href="https://discord.gg/FkYe4JKhdK" target="_blank" rel="noopener">ديسكورد</a> · للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام · <a href="https://araplhn.org/4/65d2cb377a9362a673d973b11c5e0635" target="_blank" rel="noopener sponsored">ادعمنا</a></footer>
+  <footer><a href="https://discord.gg/FkYe4JKhdK" target="_blank" rel="noopener">ديسكورد</a> · للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام</footer>
 </main>
 
 <script>
@@ -290,71 +277,17 @@ footer a { color: var(--fg); }
 })();
 </script>
 <script>
-/* Ads: each banner lives in its own iframe so the ad scripts cannot clash; the size follows the screen. */
-(function () {
-  var mobile = ["ce159d56ab19c512db40fd8fe07546da", 320, 50];
-  var wide = ["4065315e2ef3b0f61d8dd5b08ea0cac0", 728, 90];
-  var u = window.innerWidth >= 768 ? wide : mobile;
-  document.querySelectorAll('[data-ad="banner"]').forEach(function (el) {
-    var f = document.createElement("iframe");
-    f.width = u[1]; f.height = u[2]; f.scrolling = "no"; f.frameBorder = "0";
-    f.style.border = "0"; f.style.maxWidth = "100%"; f.loading = "lazy";
-    f.srcdoc = '<body style="margin:0"><script>atOptions={key:"' + u[0] + '",format:"iframe",height:' + u[2] + ',width:' + u[1] + ',params:{}};<\/script>' +
-      '<script src="https://bauval.org/22/' + u[0] + '"><\/script></body>';
-    el.appendChild(f);
-  });
-  var tall = document.getElementById("tallAd");
-  if (tall) {
-    var t = document.createElement("iframe");
-    t.width = 160; t.height = 600; t.scrolling = "no"; t.frameBorder = "0"; t.style.border = "0"; t.loading = "lazy";
-    t.srcdoc = '<body style="margin:0"><script>atOptions={key:"0e6f6911c6098dc419c8c1f11d2077db",format:"iframe",height:600,width:160,params:{}};<\/script>' +
-      '<script src="https://bauval.org/22/0e6f6911c6098dc419c8c1f11d2077db"><\/script></body>';
-    tall.appendChild(t);
-  }
-})();
-</script>
-<script>
-/* Download: an ad link opens, then a 30 second solar-system countdown, then the file starts. */
+/* Download: pick the build, then the file starts straight away. */
 (function () {
   var BASE = "https://github.com/subaruflugle/mango-app/releases/latest/download/";
   var APK = BASE + "Koma.apk";
   var pick = document.getElementById("pick");
-  var AD = "https://araplhn.org/4/65d2cb377a9362a673d973b11c5e0635";
-  var wait = document.getElementById("wait"), secs = document.getElementById("secs"),
-      bar = document.getElementById("bar"), solar = document.getElementById("solar");
-  var sizes = [60, 92, 124, 156, 188, 220, 252, 284], dots = [5, 8, 9, 7, 17, 15, 11, 11], kinds = ["merc", "venus", "earth", "mars", "jup", "sat", "ura", "nep"], speeds = [4, 7, 11, 16, 26, 34, 46, 58];
-  sizes.forEach(function (d, i) {
-    var o = document.createElement("div"); o.className = "orbit";
-    var pct = d / 300 * 100;
-    o.style.cssText = "width:" + pct + "%;height:" + pct + "%;margin:-" + pct / 2 + "% 0 0 -" + pct / 2 + "%;animation-duration:" + speeds[i] + "s";
-    var p = document.createElement("i"); p.className = kinds[i]; p.style.width = p.style.height = dots[i] + "px"; o.appendChild(p); solar.appendChild(o);
-  });
-  var timer = null;
-  function stop() { clearInterval(timer); timer = null; wait.classList.remove("on"); }
-  function ask(e) {
-    e.preventDefault();
-    if (timer) return;
-    pick.classList.add("on");
-  }
-  function start(file) {
-    if (timer) return;
-    APK = BASE + file;
-    pick.classList.remove("on");
-    try { window.open(AD, "_blank", "noopener"); } catch (x) {}
-    var t0 = Date.now();
-    secs.textContent = 30; bar.style.width = "0";
-    wait.classList.add("on");
-    timer = setInterval(function () {
-      var passed = (Date.now() - t0) / 1000;
-      secs.textContent = Math.max(0, Math.ceil(30 - passed)); bar.style.width = Math.min(100, passed / 30 * 100) + "%";
-      if (passed >= 30) { stop(); window.location.href = APK; }
-    }, 250);
-  }
+  function ask(e) { e.preventDefault(); pick.classList.add("on"); }
+  function start(file) { pick.classList.remove("on"); window.location.href = BASE + file; }
   document.querySelectorAll('a.btn[href$="Koma.apk"]').forEach(function (a) { a.addEventListener("click", ask); });
   pick.querySelectorAll(".opt").forEach(function (b) { b.addEventListener("click", function () { start(b.getAttribute("data-file")); }); });
   document.getElementById("pickCancel").addEventListener("click", function () { pick.classList.remove("on"); });
   pick.addEventListener("click", function (ev) { if (ev.target === pick) pick.classList.remove("on"); });
-  document.getElementById("cancel").addEventListener("click", stop);
 })();
 </script>
 </body>
