@@ -9,6 +9,13 @@ const PLANS = { monthly: 30, yearly: 365 };
 const CHUNK = 100 * 1024;
 const MAX_PROGRESS = 8 * 1024 * 1024;
 const ADMIN = "admin";
+// reading history: one record per work, newest first
+const HISTORY_MAX = 2000; // records kept per user; the oldest go past this
+const HISTORY_BULK = 200; // records accepted in one POST /api/history
+const HISTORY_PAGE = 50; // records in one GET /api/history page
+const HISTORY_PAGE_MAX = 100;
+const TOMBSTONE_DAYS = 90; // how long a deleted record is remembered for other devices
+const BACKUP_SLOTS = ["tachibk"]; // saved blobs besides the original "progress" slot
 
 const DISCORD_PUBLIC_KEY = "d78815985f214a6a8499ee808984fadfe0255b68f2043b1dc4595315bbc7d3b1";
 const DISCORD_APP_ID = "1578270837604098129";
@@ -163,6 +170,20 @@ export class Store extends DurableObject {
 		if (pathname === "/api/progress" && m === "GET") return this.getProgress(session.u);
 		if (pathname === "/api/progress" && m === "PUT") return this.putProgress(session.u, await body(request));
 		if (pathname === "/api/progress" && m === "DELETE") return this.deleteProgress(session.u);
+		if (pathname === "/api/sync" && m === "GET") return this.syncInfo();
+		if (pathname === "/api/backup" && m === "GET") return this.listBackups(session.u);
+		const bm = pathname.match(/^\/api\/backup\/([a-z][a-z0-9-]{0,31})$/);
+		if (bm && m === "GET") return this.blobGet(await this.backupPrefix(bm[1]), session.u);
+		if (bm && m === "PUT") return this.blobPut(await this.backupPrefix(bm[1]), session.u, await body(request));
+		if (bm && m === "DELETE") return this.blobDelete(await this.backupPrefix(bm[1]), session.u);
+		if (pathname === "/api/history" && m === "GET") return this.listHistory(session.u, searchParams);
+		if (pathname === "/api/history" && m === "PUT") return this.putHistory(session.u, null, await body(request));
+		if (pathname === "/api/history" && m === "POST") return this.pushHistory(session.u, await body(request));
+		if (pathname === "/api/history" && m === "DELETE") return this.clearHistory(session.u);
+		const hm = pathname.match(/^\/api\/history\/(w[0-9a-f]{8,40})$/);
+		if (hm && m === "GET") return this.getHistory(session.u, hm[1]);
+		if (hm && m === "PUT") return this.putHistory(session.u, hm[1], await body(request));
+		if (hm && m === "DELETE") return this.deleteHistory(session.u, hm[1]);
 		if (pathname === "/api/profile" && m === "POST") return this.editProfile(session.u, await body(request));
 		if (pathname === "/api/account/rename" && m === "POST") return this.renameAccount(session.u, await body(request));
 		if (pathname === "/api/account/delete" && m === "POST") return this.deleteAccount(session.u, await body(request));
@@ -648,39 +669,208 @@ export class Store extends DurableObject {
 		};
 	}
 
-	// --- progress: the app's backup, split into pieces small enough for storage ---
+	// --- saved blobs: a backup split into pieces small enough for storage ---
+	// "p:" is the original slot behind /api/progress (Koma's backup). Other slots live under "bk:<slot>:".
 
-	async getProgress(key) {
-		const meta = await this.s.get("p:" + key);
+	async blobGet(prefix, key) {
+		const meta = await this.s.get(prefix + key);
 		if (!meta) return json({ data: null, updated: null });
-		const keys = Array.from({ length: meta.n }, (_, i) => `p:${key}:${i}`);
+		const keys = Array.from({ length: meta.n }, (_, i) => `${prefix}${key}:${i}`);
 		const parts = await this.s.get(keys);
 		const data = keys.map((k) => parts.get(k) || "").join("");
 		return json({ data, updated: meta.updated });
 	}
 
-	async deleteProgress(key) {
-		const meta = await this.s.get("p:" + key);
-		if (meta) await this.s.delete(["p:" + key, ...Array.from({ length: meta.n }, (_, i) => `p:${key}:${i}`)]);
+	async blobDelete(prefix, key) {
+		const meta = await this.s.get(prefix + key);
+		if (meta) await this.s.delete([prefix + key, ...Array.from({ length: meta.n }, (_, i) => `${prefix}${key}:${i}`)]);
 		return json({ ok: true });
 	}
 
-	async putProgress(key, { data }) {
+	async blobPut(prefix, key, { data }) {
 		if (typeof data !== "string" || data.length === 0) throw new HttpError(400, "Nothing to save");
 		if (data.length > MAX_PROGRESS) throw new HttpError(413, "Too large");
-		const old = await this.s.get("p:" + key);
+		const old = await this.s.get(prefix + key);
 		const n = Math.ceil(data.length / CHUNK);
 		const entries = {};
-		for (let i = 0; i < n; i++) entries[`p:${key}:${i}`] = data.slice(i * CHUNK, (i + 1) * CHUNK);
+		for (let i = 0; i < n; i++) entries[`${prefix}${key}:${i}`] = data.slice(i * CHUNK, (i + 1) * CHUNK);
 		const updated = Date.now();
-		entries["p:" + key] = { n, updated };
+		entries[prefix + key] = { n, updated };
 		// put() takes at most 128 keys at once
 		const all = Object.entries(entries);
 		for (let i = 0; i < all.length; i += 100) await this.s.put(Object.fromEntries(all.slice(i, i + 100)));
 		if (old && old.n > n) {
-			await this.s.delete(Array.from({ length: old.n - n }, (_, i) => `p:${key}:${n + i}`));
+			await this.s.delete(Array.from({ length: old.n - n }, (_, i) => `${prefix}${key}:${n + i}`));
 		}
 		return json({ ok: true, updated });
+	}
+
+	// The original slot, unchanged: Koma saves its backup here and reads it back.
+	async getProgress(key) {
+		return this.blobGet("p:", key);
+	}
+
+	async deleteProgress(key) {
+		return this.blobDelete("p:", key);
+	}
+
+	async putProgress(key, payload) {
+		return this.blobPut("p:", key, payload);
+	}
+
+	// kone's tachibk backup gets its own slot, so the two apps stop overwriting each other.
+	async backupPrefix(slot) {
+		if (!BACKUP_SLOTS.includes(slot)) throw new HttpError(404, "Unknown backup slot");
+		return "bk:" + slot + ":";
+	}
+
+	async listBackups(key) {
+		const names = ["progress", ...BACKUP_SLOTS];
+		const prefixed = (n) => (n === "progress" ? "p:" : "bk:" + n + ":") + key;
+		const metas = await this.s.get(names.map(prefixed));
+		return json({
+			slots: names.map((n) => {
+				const meta = metas.get(prefixed(n));
+				return { name: n, updated: meta?.updated || null, chunks: meta?.n || 0 };
+			}),
+		});
+	}
+
+	// --- reading history: one record per work, newest first ---
+
+	async syncInfo() {
+		return json({
+			version: 2,
+			slots: ["progress", ...BACKUP_SLOTS],
+			history: { max_records: HISTORY_MAX, page_max: HISTORY_PAGE_MAX, bulk_max: HISTORY_BULK },
+			limits: { max_blob_bytes: MAX_PROGRESS, chunk_bytes: CHUNK },
+		});
+	}
+
+	async getHistory(key, work) {
+		const record = await this.s.get("h:" + key + ":" + work);
+		if (!record) throw new HttpError(404, "No history for this work");
+		return json({ record });
+	}
+
+	async listHistory(key, params) {
+		const asked = Math.floor(Number(params.get("limit")) || HISTORY_PAGE);
+		const limit = Math.max(1, Math.min(HISTORY_PAGE_MAX, asked));
+		const since = Math.floor(Number(params.get("since")) || 0);
+		const index = "hx:" + key + ":";
+		const opts = { prefix: index, limit };
+		// the index runs newest first, so "changed since" is everything before that point
+		if (since > 0) opts.end = index + invTime(since - 1) + ":";
+		const cursor = String(params.get("cursor") || "");
+		if (cursor) {
+			// start after the row the last page ended on
+			opts.start = index + cursor;
+			opts.limit = limit + 1;
+		}
+		const page = await this.s.list(opts);
+		const rows = [...page.entries()];
+		if (cursor && rows.length && rows[0][0] === opts.start) rows.shift();
+		rows.length = Math.min(rows.length, limit);
+		const records = await this.recordsFor(key, rows.map(([, work]) => work));
+		const next = rows.length === limit ? rows[rows.length - 1][0].slice(index.length) : null;
+		const out = { records, next };
+		if (since > 0) out.deleted = await this.tombstones(key, since);
+		return json(out);
+	}
+
+	async recordsFor(key, works) {
+		if (!works.length) return [];
+		const found = await this.s.get(works.map((w) => "h:" + key + ":" + w));
+		return works.map((w) => found.get("h:" + key + ":" + w)).filter(Boolean);
+	}
+
+	async putHistory(key, pathWork, payload) {
+		const record = await historyRecord(payload, pathWork);
+		return json(await this.saveHistory(key, record));
+	}
+
+	async pushHistory(key, payload) {
+		const list = Array.isArray(payload) ? payload : Array.isArray(payload?.records) ? payload.records : null;
+		if (!list) throw new HttpError(400, "Send {records: [...]}");
+		if (list.length > HISTORY_BULK) throw new HttpError(413, "Too many records in one call");
+		const saved = [];
+		let stale = 0;
+		// one at a time: the count of records has to stay right
+		for (const item of list) {
+			const done = await this.saveHistory(key, await historyRecord(item, null));
+			if (done.stale) stale++;
+			else saved.push(done.record);
+		}
+		return json({ saved: saved.length, stale, records: saved });
+	}
+
+	async saveHistory(key, record) {
+		const idKey = "h:" + key + ":" + record.work_id;
+		const old = await this.s.get(idKey);
+		// the newest client timestamp wins: an older push never overwrites a newer read
+		if (old && old.updated_at > record.updated_at) return { record: old, stale: true };
+		const now = Date.now();
+		const stored = { ...record, title: record.title || old?.title || null, created_at: old?.created_at || now, server_updated_at: now };
+		if (old) await this.s.delete("hx:" + key + ":" + invTime(old.server_updated_at) + ":" + record.work_id);
+		await this.s.put({ [idKey]: stored, ["hx:" + key + ":" + invTime(now) + ":" + record.work_id]: record.work_id });
+		if (!old) {
+			const count = ((await this.s.get("hc:" + key)) || 0) + 1;
+			await this.s.put("hc:" + key, count);
+			if (count > HISTORY_MAX) await this.trimHistory(key, count - HISTORY_MAX);
+		}
+		return { record: stored, stale: false };
+	}
+
+	async trimHistory(key, over) {
+		const index = "hx:" + key + ":";
+		const oldest = await this.s.list({ prefix: index, reverse: true, limit: Math.min(over, 200) });
+		const keys = [];
+		for (const [k, work] of oldest) keys.push(k, "h:" + key + ":" + work);
+		if (keys.length) await this.s.delete(keys);
+		await this.s.put("hc:" + key, HISTORY_MAX);
+	}
+
+	async deleteHistory(key, work) {
+		const record = await this.s.get("h:" + key + ":" + work);
+		if (record) {
+			await this.s.delete(["h:" + key + ":" + work, "hx:" + key + ":" + invTime(record.server_updated_at) + ":" + work]);
+			const count = (await this.s.get("hc:" + key)) || 0;
+			await this.s.put("hc:" + key, Math.max(0, count - 1));
+		}
+		// a tombstone tells the other device the record went away
+		const now = Date.now();
+		await this.s.put("ht:" + key + ":" + invTime(now) + ":" + work, { work_id: work, deleted_at: now });
+		await this.pruneTombstones(key);
+		return json({ ok: true });
+	}
+
+	async clearHistory(key) {
+		const index = "hx:" + key + ":";
+		let deleted = 0;
+		for (;;) {
+			const page = await this.s.list({ prefix: index, limit: 100 });
+			if (page.size === 0) break;
+			const keys = [];
+			for (const [k, work] of page) keys.push(k, "h:" + key + ":" + work);
+			await this.s.delete(keys);
+			deleted += page.size;
+			if (deleted >= HISTORY_MAX) break;
+		}
+		await this.s.delete("hc:" + key);
+		return json({ ok: true, deleted });
+	}
+
+	async tombstones(key, since) {
+		const index = "ht:" + key + ":";
+		const page = await this.s.list({ prefix: index, limit: 200, end: index + invTime(since - 1) + ":" });
+		return [...page.values()];
+	}
+
+	async pruneTombstones(key) {
+		const index = "ht:" + key + ":";
+		const cutoff = Date.now() - TOMBSTONE_DAYS * DAY;
+		const page = await this.s.list({ prefix: index, limit: 100, start: index + invTime(cutoff) });
+		if (page.size) await this.s.delete([...page.keys()]);
 	}
 
 	// --- comment colours: the name a user shows under comments, tied to their account ---
@@ -1371,6 +1561,70 @@ const AI_PROMPT =
 
 function pad(n) {
 	return String(n).padStart(12, "0");
+}
+
+// Storage keys are read in ascending order, so time is written backwards: newest first.
+function invTime(ts) {
+	return String(Math.max(0, 9999999999999 - Math.floor(Number(ts) || 0))).padStart(13, "0");
+}
+
+// The id kone already uses for a work: sha1 of the lowercased title with everything but letters and digits dropped.
+// Koma sends only a title, so the server makes the same id from it.
+async function historyWorkId(workId, title) {
+	const id = String(workId || "").trim();
+	if (id) {
+		if (!/^w[0-9a-f]{8,40}$/.test(id)) throw new HttpError(400, "Bad work id");
+		return id;
+	}
+	const name = String(title || "").trim();
+	if (!name) throw new HttpError(400, "Send a title or a work id");
+	const normalized = name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "") || name;
+	const digest = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(normalized));
+	const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+	return "w" + hex.slice(0, 16);
+}
+
+// One history record, from whatever the client could send. Everything about the chapter is optional.
+async function historyRecord(payload, pathWork) {
+	if (!payload || typeof payload !== "object") throw new HttpError(400, "Bad request");
+	const title = clip(payload.title ?? payload.manga?.title, 300);
+	const chapter = payload.chapter && typeof payload.chapter === "object" ? payload.chapter : {};
+	const page = intOrNull(payload.page);
+	const pages = intOrNull(payload.pages ?? payload.total_pages);
+	let percent = Number(payload.percent);
+	percent = Number.isFinite(percent) ? Math.round(Math.min(1, Math.max(0, percent)) * 10000) / 10000 : null;
+	if (percent == null && page != null && pages) percent = Math.round((page / pages) * 10000) / 10000;
+	const at = Number(payload.updated_at ?? payload.updatedAt);
+	const now = Date.now();
+	return {
+		work_id: await historyWorkId(pathWork || payload.work_id || payload.workId, title),
+		title: title || null,
+		source: clip(payload.source, 64),
+		source_id: clip(payload.source_id ?? payload.sourceId, 512),
+		chapter: {
+			id: clip(chapter.id ?? payload.chapter_id, 64),
+			name: clip(chapter.name ?? payload.chapter_name, 200),
+			number: clip(chapter.number ?? payload.chapter_number, 32),
+			url: clip(chapter.url ?? payload.chapter_url, 2048),
+		},
+		page,
+		pages,
+		percent,
+		read: payload.read === undefined ? true : !!payload.read,
+		updated_at: Number.isFinite(at) && at > 0 ? Math.min(Math.floor(at), now) : now,
+	};
+}
+
+function clip(v, max) {
+	if (v == null) return null;
+	const s = String(v).trim();
+	return s ? s.slice(0, max) : null;
+}
+
+function intOrNull(v) {
+	const n = Number(v);
+	if (!Number.isFinite(n) || n < 0) return null;
+	return Math.min(1000000, Math.floor(n));
 }
 
 class HttpError extends Error {
