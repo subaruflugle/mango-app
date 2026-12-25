@@ -126,6 +126,10 @@ android {
 				keyAlias System.getenv('MANGO_KEY_ALIAS')
 				keyPassword System.getenv('MANGO_KS_PASS')
 			}
+			// v1, v2 and v3 together: v1 covers Android 7 (minSdk 24), v2 and v3 the versions after it.
+			enableV1Signing true
+			enableV2Signing true
+			enableV3Signing true
 		}
 	}
 	buildTypes {

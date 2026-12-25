@@ -146,11 +146,8 @@ class AppUpdateActivity : BaseActivity<ActivityAppUpdateBinding>(), View.OnClick
 			}
 			return
 		}
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-			permissionRequest.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-		} else {
-			viewModel.startDownload()
-		}
+		// Mango: the app no longer asks for the install permission, so there is nothing to install here
+		openInBrowser()
 	}
 
 	private fun openInBrowser() {
