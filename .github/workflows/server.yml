@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "check: test the live server; deploy: publish it (needs CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_PASSWORD secrets)"
+        description: "check: test the live server; deploy: publish it (needs CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ADMIN_PASSWORD, PROGRESS_KEY secrets)"
         type: choice
         options: [check, deploy]
         default: check
@@ -23,8 +23,10 @@ jobs:
           workingDirectory: server
           secrets: |
             ADMIN_PASSWORD
+            PROGRESS_KEY
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          PROGRESS_KEY: ${{ secrets.PROGRESS_KEY }}
 
   check:
     if: ${{ inputs.action == 'check' }}

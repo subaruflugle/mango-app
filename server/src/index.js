@@ -266,6 +266,8 @@ export class Store extends DurableObject {
 			salt,
 			hash: await hashPassword(password, salt),
 			pro: null,
+			// the id kone's progress server files this account's data under: a username can change, this cannot
+			uid: randomHex(12),
 			created: Date.now(),
 		});
 		return this.issue(key);
@@ -281,7 +283,7 @@ export class Store extends DurableObject {
 			const secret = this.env.ADMIN_PASSWORD || "";
 			ok = secret.length > 0 && safeEqual(String(password || ""), secret);
 			if (ok && !(await this.s.get("u:" + ADMIN))) {
-				await this.s.put("u:" + ADMIN, { name: ADMIN, salt: "", hash: "", pro: null, created: Date.now() });
+				await this.s.put("u:" + ADMIN, { name: ADMIN, salt: "", hash: "", pro: null, uid: randomHex(12), created: Date.now() });
 			}
 		} else {
 			const user = await this.s.get("u:" + key);
@@ -403,7 +405,7 @@ export class Store extends DurableObject {
 			key = original;
 			const nm = profile.shown || (p === "google" ? "Google" : "Discord");
 			// the hash can never match a password hash, so these accounts only sign in through the provider
-			await this.s.put("u:" + key, { name: key, salt: "", hash: "!", pro: null, display: nm, created: Date.now(), oauth: p, ogk: original });
+			await this.s.put("u:" + key, { name: key, salt: "", hash: "!", pro: null, display: nm, uid: randomHex(12), created: Date.now(), oauth: p, ogk: original });
 		}
 		const one = randomHex(24);
 		await this.s.put("oc:" + one, { u: key, ch: st.ch, exp: Date.now() + 2 * 60 * 1000 });
@@ -463,6 +465,23 @@ export class Store extends DurableObject {
 				case "l":
 					if (p[1] === key) {
 						p[1] = nk;
+						nkk = p.join(":");
+					}
+					break;
+				// kone's saved copy and its history records are still keyed by the name on this server until they
+				// are moved to the progress server, and a rename must not leave them behind under the old one
+				case "h":
+				case "hx":
+				case "hc":
+				case "ht":
+					if (p[1] === key) {
+						p[1] = nk;
+						nkk = p.join(":");
+					}
+					break;
+				case "bk":
+					if (p[2] === key) {
+						p[2] = nk;
 						nkk = p.join(":");
 					}
 					break;
@@ -551,6 +570,7 @@ export class Store extends DurableObject {
 
 	async purgeAccount(key) {
 		const all = await this.s.list();
+		const record = all.get("u:" + key) || null;
 		const del = [];
 		const upd = {};
 		const bump = {};
@@ -565,6 +585,16 @@ export class Store extends DurableObject {
 				case "n":
 				case "l":
 					if (p[1] === key) del.push(k);
+					break;
+				// kone's saved copy and history records, while they still live here
+				case "h":
+				case "hx":
+				case "hc":
+				case "ht":
+					if (p[1] === key) del.push(k);
+					break;
+				case "bk":
+					if (p[2] === key) del.push(k);
 					break;
 				case "im":
 				case "cv":
@@ -619,6 +649,25 @@ export class Store extends DurableObject {
 		const entries = Object.entries(upd);
 		for (let i = 0; i < entries.length; i += 100) await this.s.put(Object.fromEntries(entries.slice(i, i + 100)));
 		for (let i = 0; i < del.length; i += 100) await this.s.delete(del.slice(i, i + 100));
+		// kone keeps the account's reading positions and saved copy on its own server: deleting the account has
+		// to reach that server too, or the data outlives the account it belonged to
+		await this.purgeProgress(record?.uid || "");
+	}
+
+	async purgeProgress(uid) {
+		const base = String(this.env.PROGRESS_URL || "").replace(/\/+$/, "");
+		if (!base || !uid || !this.env.PROGRESS_KEY) return;
+		try {
+			await fetch(base + "/internal/purge", {
+				method: "POST",
+				headers: { "Content-Type": "application/json", "X-Progress-Key": this.env.PROGRESS_KEY },
+				body: JSON.stringify({ uid }),
+				signal: AbortSignal.timeout(10000),
+			});
+		} catch (e) {
+			// the account is gone either way; a failure here leaves kone's data behind until the purge is run
+			// again, and it never stops a deletion from finishing
+		}
 	}
 
 	async issue(key) {
@@ -656,10 +705,16 @@ export class Store extends DurableObject {
 	}
 
 	async view(key) {
-		const user = await this.s.get("u:" + key);
+		let user = await this.s.get("u:" + key);
+		// an account made before ids existed gets one on its first look; nothing else about it changes
+		if (user && !user.uid) {
+			user = { ...user, uid: randomHex(12) };
+			await this.s.put("u:" + key, user);
+		}
 		const until = user?.pro?.until || 0;
 		return {
 			username: user?.name || key,
+			uid: user?.uid || null,
 			oauth: !!user?.oauth,
 			isAdmin: key === ADMIN,
 			pro: key === ADMIN || until > Date.now(),

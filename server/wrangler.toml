@@ -3,6 +3,10 @@ main = "src/index.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
 
+# kone's progress server: it is told when an account is deleted, so the data it holds goes with the account.
+[vars]
+PROGRESS_URL = "https://kone-progress.adhm60160.workers.dev"
+
 [[durable_objects.bindings]]
 name = "STORE"
 class_name = "Store"
@@ -11,4 +15,6 @@ class_name = "Store"
 tag = "v1"
 new_sqlite_classes = ["Store"]
 
-# ADMIN_PASSWORD is a secret, set by the deploy workflow from the GitHub secret of the same name.
+# ADMIN_PASSWORD and PROGRESS_KEY are secrets, set by the deploy workflow from the GitHub secrets of the same
+# names. PROGRESS_KEY is the same value the kone progress server holds, and is only used to delete an account's
+# data there.
