@@ -142,7 +142,7 @@ footer a { color: var(--fg); }
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
       تحميل التطبيق
     </a>
-    <p class="note">أندرويد · بتختار 32 بت أو 64 بت أو العادية، وبيتحمّل أحدث إصدار</p>
+    <p class="note">أندرويد · تحميل مباشر لأحدث إصدار، ويشتغل على أي جهاز</p>
   </section>
 
   <section>
@@ -171,17 +171,6 @@ footer a { color: var(--fg); }
       انضم لسيرفر ديسكورد
     </a>
   </section>
-
-  <div id="pick" role="dialog" aria-label="اختار نوع النسخة">
-    <div class="box">
-      <h2>اختار نسخة التطبيق</h2>
-      <p>اختار حسب جهازك. لو مش عارف، خد العادية وهتشتغل على أي جهاز.</p>
-      <button class="opt" type="button" data-file="Koma-arm64-v8a.apk">64 بت<small>لأغلب الأجهزة الحديثة، وأخف حجم</small></button>
-      <button class="opt" type="button" data-file="Koma-armeabi-v7a.apk">32 بت<small>للأجهزة القديمة</small></button>
-      <button class="opt" type="button" data-file="Koma.apk">عادي (الاتنين مع بعض)<small>بتشتغل على أي جهاز، وحجمها أكبر</small></button>
-      <button class="x" id="pickCancel" type="button">إلغاء</button>
-    </div>
-  </div>
 
   <footer><a href="https://discord.gg/FkYe4JKhdK" target="_blank" rel="noopener">ديسكورد</a> · للدعم: <a href="https://t.me/MotgerNot" rel="noopener">@MotgerNot</a> على تلجرام</footer>
 </main>
@@ -273,20 +262,6 @@ footer a { color: var(--fg); }
     if (!still) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-})();
-</script>
-<script>
-/* Download: pick the build, then the file starts straight away. */
-(function () {
-  var BASE = "https://github.com/subaruflugle/mango-app/releases/latest/download/";
-  var APK = BASE + "Koma.apk";
-  var pick = document.getElementById("pick");
-  function ask(e) { e.preventDefault(); pick.classList.add("on"); }
-  function start(file) { pick.classList.remove("on"); window.location.href = BASE + file; }
-  document.querySelectorAll('a.btn[href$="Koma.apk"]').forEach(function (a) { a.addEventListener("click", ask); });
-  pick.querySelectorAll(".opt").forEach(function (b) { b.addEventListener("click", function () { start(b.getAttribute("data-file")); }); });
-  document.getElementById("pickCancel").addEventListener("click", function () { pick.classList.remove("on"); });
-  pick.addEventListener("click", function (ev) { if (ev.target === pick) pick.classList.remove("on"); });
 })();
 </script>
 </body>
