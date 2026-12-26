@@ -50,14 +50,12 @@ android {
         includeInBundle = false
     }
 
-	// ARM only. x86 and x86_64 devices run these through Android's ARM translation. One build gives a 32-bit APK, a
-	// 64-bit APK and a universal one with both, and each phone takes the one that fits it.
+	// ARM only. x86 and x86_64 devices run these through Android's ARM translation. One APK for every phone: it
+	// carries both the 32-bit (armeabi-v7a) and the 64-bit (arm64-v8a) libraries, the same way Kotatsu ships, so
+	// there is a single file to download and a single file in the release. No per-ABI split APKs.
 	splits {
 		abi {
-			enable true
-			reset()
-			include 'armeabi-v7a', 'arm64-v8a'
-			universalApk true
+			enable false
 		}
 	}
 

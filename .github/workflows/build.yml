@@ -81,24 +81,24 @@ jobs:
           chmod +x gradlew && ./gradlew :app:assembleRelease --no-daemon --console=plain
       - name: Verify APK
         run: |
-          ls -la app/build/outputs/apk/release/*.apk
-          cp app/build/outputs/apk/release/*universal*.apk Koma.apk
-          cp app/build/outputs/apk/release/*arm64-v8a*.apk Koma-arm64-v8a.apk
-          cp app/build/outputs/apk/release/*armeabi-v7a*.apk Koma-armeabi-v7a.apk
-          for f in Koma.apk Koma-arm64-v8a.apk Koma-armeabi-v7a.apk; do
-            ls -la $f
-            $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging $f | grep -E "^package|native-code"
-            $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs $f | head -1
+          ls -la app/build/outputs/apk/release/
+          COUNT=$(ls app/build/outputs/apk/release/*.apk | wc -l)
+          if [ "$COUNT" -ne 1 ]; then echo "expected one APK, found $COUNT"; exit 1; fi
+          cp app/build/outputs/apk/release/*.apk Koma.apk
+          ls -la Koma.apk
+          $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging Koma.apk | grep -E "^package|native-code"
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs Koma.apk | head -1
+          # The one file has to carry both ARM architectures, or a phone without one of them cannot install it
+          for abi in arm64-v8a armeabi-v7a; do
+            unzip -l Koma.apk | grep -q "lib/$abi/" || { echo "missing lib/$abi/ in Koma.apk"; exit 1; }
           done
+          echo "ABIs inside Koma.apk: $(unzip -l Koma.apk | grep -o 'lib/[^/]*/' | sort -u | tr '\n' ' ')"
       - uses: actions/upload-artifact@v4
         with:
           name: Koma-apk
-          path: |
-            Koma.apk
-            Koma-arm64-v8a.apk
-            Koma-armeabi-v7a.apk
+          path: Koma.apk
       - name: Publish release
         if: ${{ inputs.publish }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v${{ env.MANGO_VERSION_NAME }} Koma.apk Koma-arm64-v8a.apk Koma-armeabi-v7a.apk --title "Koma ${{ env.MANGO_VERSION_NAME }}" --notes "Koma release build"
+        run: gh release create v${{ env.MANGO_VERSION_NAME }} Koma.apk --title "Koma ${{ env.MANGO_VERSION_NAME }}" --notes "Koma release build (one APK, 32-bit and 64-bit inside)"
